@@ -234,3 +234,44 @@ kullanıldı (`ders/kjjk/figurler.piv`).
 - Zemin boyunca şok dalgası çizgisi.
 - Balistik enkaz: düşer, 6 kare bekler, 4 karede solar.
 - Toparlanma: biri 2 kare geriden gelir. Son pozda bekleme.
+
+## 8. Uygulama: `yumruk.py`
+
+`cikti/yumruk.piv`: 144 kare, 12 fps, 12,4 saniye. Ağırlık yumruk yumruğa çarpışmalarda: toplam 13 ayrı yumruk çarpışması ve bir final çarpışması.
+
+| Kare | Bölüm |
+|---|---|
+| 0–12 | Bekleşme, 4 karelik hazırlık, titreşen aura, dash karesi (sadece hız çizgileri). |
+| 13–18 | İlk çarpışma: temas → siyah zemin/beyaz siluet → beyaz zemin/siyah siluet → 2 kare hit-stop → geri sekme. |
+| 19–51 | Yumruk yağmuru (aşağıda). |
+| 52–59 | Sıçrayarak ayrılma, ayak tozu. |
+| 60–70 | 8 karelik büyük hazırlık (yay germe pozu), giderek yoğunlaşan aura ve yükselen ışık noktaları, dash. |
+| 71–74 | Aşırı yakın çekim (kamera 0.25). Kollar kalın kapsül gibi görünüyor. Tween 3+3+2+1 ile ağır çekim yaklaşma, karakter renginde parıltılar. |
+| 75–86 | 12 karelik impact yağmuru, her kare farklı grafik. |
+| 87–94 | Camgöbeği çatlak 0 → 255 solar, kamera yakından genişe çekilir, dikey yıldırım. |
+| 95–110 | Kilitlenme: titreme, dikey ışınlar, kıvılcımlar, 3 `wind3` nabzı. |
+| 111–113 | Patlama: beyaz flaş → beyaz siluet + halka + `Flair #4` → siyah siluet + çatlak. |
+| 114–143 | Sessizlik: savrulma, kayma, toz, yer çatlağı, şok dalgası çizgisi, enkaz, gardda nefes. |
+
+**Yumruk yağmuru (19–51):**
+- 12 çarpışma. Döngü uzunlukları 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3: giderek hızlanıyor, sonuncusu nefes payı.
+- Kollar sırayla (arka/ön). Yükseklikler değişiyor (−15° … +12°) ve yumruklar her seferinde tam ortada buluşuyor.
+- Her çarpışma: 1 karelik gri ve karakter renginde ışınlar, gri `KJ light`, 3 karelik `Fig 11` kıvılcımı, çift sayılı çarpışmalarda 3 karelik `Sonic boom`, 2 karelik dönme sarsıntısı.
+- Her 4. çarpışma ters renkli impact karesi; üçü de farklı (siyah/beyaz + halka, beyaz/siyah + `Destello 01`, doygun ters bölünmüş zemin + beyaz ışınlar).
+- Vuruş → geri sekme (yumruk yüze döner) → hazırlık → vuruş.
+
+**Impact yağmuru (75–86):**
+1. siyah zemin/beyaz siluet + `KJ light`;
+2. beyaz/siyah + `Destello 01`;
+3. doygun ters bölünmüş zemin + `speedbackground3`;
+4. ardıl görüntüler;
+5. beyaz flaş;
+6. siyah zemin + camgöbeği çatlak;
+7. beyaz zemin + siyah çatlak;
+8. karakter renginde ışınlar;
+9. siyah `KJ light`;
+10. doygun bölünmüş zemin + beyaz ışınlar;
+11. halka;
+12. beyaz flaş.
+
+Ritim ölçümü (`analiz_piv.py --karakter KJ JK`): hareketli dizi medyanı 3 kare (senin dosyanda 3), durgun dizi medyanı 3 kare (seninkinde 4).

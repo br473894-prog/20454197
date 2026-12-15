@@ -82,3 +82,11 @@ eski Pivot 2/3/4 dosyaları.
 - Stil `ders/STIL.md`'deki kurallardan geliyor.
 - Figürler `ders/kjjk/figurler.piv`'den alınıyor.
 - Önizleme: `cikti/clash_onizleme.mp4`.
+
+## Yumruk yumruğa animasyonu (`yumruk.py`)
+
+`python3 yumruk.py` komutu `cikti/yumruk.piv` dosyasını üretir: 144 kare (ara karelerle 149 görüntü), 12 fps, 12,4 saniye.
+Ağırlık yumruk yumruğa çarpışmalarda.
+
+- `clash.py`'deki yardımcıları (figür, efekt, kamera) kullanır.
+- Önizleme: `cikti/yumruk_onizleme.mp4`.

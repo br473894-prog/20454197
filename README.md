@@ -65,3 +65,12 @@ eski Pivot 2/3/4 dosyaları.
 | `ders/vfx_pack.piv` | Kullanıcının VFX paketi: 351 figür tipi, 12 fps. |
 | `ders/NOTLAR.md` | Paketin incelemesi: aşama aşama (flipbook) VFX, görünmez segmentler, zamanlama kuralları. |
 | `ders/katalog/` | Tüm figürlerin kataloğu ve örnek diziler (12 fps GIF). Yeniden üretmek için: `python3 katalog_yap.py`. |
+
+## Ders 2 – "KJ vs JK" stil incelemesi (`ders/STIL.md`)
+
+| Dosya | İçerik |
+|---|---|
+| `render_piv.py` | Herhangi bir Pivot 5 animasyonunu kare kare çizip MP4'e çevirir. Ara kareler, kamera, gradyan ve resimli arka planlar, bükülme, sprite, yazı ve saydamlık desteklenir. Örnek: `python3 render_piv.py girdi.piv cikti.mp4 --numara` |
+| `analiz_piv.py` | Stili ölçer: beklemeler, efekt ömürleri, büyüme ve solma, kamera sarsıntısı. Örnek: `python3 analiz_piv.py girdi.piv --karakter KJ JK` |
+| `ders/STIL.md` | Kullanıcının stilinden çıkarılan kurallar. |
+| `ders/kjjk/` | Rapor, kare sayfaları ve 10 saniyelik örnek video. |

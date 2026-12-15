@@ -332,11 +332,14 @@ class Instance:
         iid, tidx, scale = r.take("IHf")
         x24 = r.bytes(4)
         x28 = r.take("B")
-        if tidx < 2:
-            raise ValueError("kamera/yerlesik nesneler desteklenmiyor")
-        fig = figs[tidx - 2]
-        obj_byte = r.take("B") if (fig.images or fig.texts) else None
-        n = len(fig.segments)
+        if tidx == 1:          # Pivot'un yerlesik varsayilan cop adami (12 parca, dosyada tanimi yok)
+            fig, n = None, 12
+        elif tidx < 1:
+            raise ValueError("yerlesik nesne turu 0 desteklenmiyor")
+        else:
+            fig = figs[tidx - 2]
+            n = len(fig.segments)
+        obj_byte = r.take("B") if (fig is not None and (fig.images or fig.texts)) else None
         ang = r.arr("d", n)
         x, y = r.take("ff")
         lengths = values2 = None
@@ -361,9 +364,10 @@ class Frame:
     background2: Optional[int] = None
     order: Optional[List[int]] = None
     camera: Optional[bytes] = None   # None = varsayilan kamera
+    bg_mix: int = 1                  # ikinci arka plan varken saklanan bayt (0'dan buyuk; gecis orani olabilir)
 
     def to_bytes(self) -> bytes:
-        out = bytearray(struct.pack("<HB", self.tween, 0 if self.background2 is None else 1))
+        out = bytearray(struct.pack("<HB", self.tween, 0 if self.background2 is None else self.bg_mix))
         out += struct.pack("<H", self.background)
         if self.background2 is not None:
             out += struct.pack("<H", self.background2)
@@ -384,7 +388,7 @@ class Frame:
         insts = [Instance.read(r, figs) for _ in range(n)]
         order = [r.take("H") for _ in range(n)]
         camera = None if r.take("B") else r.bytes(20)
-        return Frame(insts, tween, bg, bg2, order, camera)
+        return Frame(insts, tween, bg, bg2, order, camera, has2 or 1)
 
 
 @dataclass
@@ -412,13 +416,19 @@ class Animation:
         out = bytearray(struct.pack("<BII", 5, self.width, self.height))
         out += struct.pack("<H", len(self.backgrounds) + 1)
         for data, name in self.backgrounds:
-            out += data + self._name(name)
+            if data[:1] in (b"\x00", b"\x01"):   # resim: tur | u64 mutlak bitis | resim
+                out += data[:1] + struct.pack("<Q", len(out) + 9 + len(data) - 1) + data[1:]
+            else:
+                out += data
+            out += self._name(name)
         out += struct.pack("<H", len(self.figures) + 2)
         for fig in self.figures:
             out += fig.to_bytes(len(out)) + self._name(fig.name)
         out += struct.pack("<I", len(self.frames))
         for k, fr in enumerate(self.frames):
             for inst in fr.instances:
+                if inst.type_index < 2:
+                    continue
                 n = len(self.figures[inst.type_index - 2].segments)
                 if len(inst.angles) != n or (inst.lengths and len(inst.lengths) != n):
                     raise ValueError(f"kare {k}: '{self.figures[inst.type_index - 2].name}' "
@@ -448,10 +458,15 @@ class Animation:
         bgs = []
         for _ in range(r.take("H") - 1):
             kind = r.raw[r.pos]
-            size = {2: 5, 3: 25}.get(kind)
-            if size is None:
-                raise ValueError("resimli arka planlar desteklenmiyor")
-            data = r.bytes(size)
+            if kind in (0, 1):     # resim (0 PNG, 1 JPEG): u64 = dosyadaki mutlak bitis konumu
+                r.take("B")
+                end = r.take("Q")
+                data = bytes([kind]) + r.bytes(end - r.pos)
+            else:                  # 2 duz renk, 3 dogrusal gradyan, 4 radyal gradyan
+                size = {2: 5, 3: 25, 4: 25}.get(kind)
+                if size is None:
+                    raise ValueError(f"bilinmeyen arka plan turu {kind}")
+                data = r.bytes(size)
             bgs.append((data, name()))
         figs = []
         for _ in range(r.take("H") - 2):

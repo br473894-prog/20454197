@@ -1,29 +1,34 @@
 """
-Pivot Animator 4/5 dosya okuyucu / yazici (.stk figur ve .piv animasyon).
+Pivot Animator 5 dosya okuyucu / yazici (.stk figur ve .piv animasyon).
 
-Format, Pivot 5.2 ile gelen ornek dosyalardan bayt duzeyinde cozuldu.
-Yazici, Pivot'un kendi run.piv ve archer_man.stk dosyalarini birebir
-(bayt bayt) yeniden uretebiliyor -> bkz. test_roundtrip.py
+Format, Pivot 5.2'nin kendi kayit kodundan (pivot.exe makine kodu) ve ornek
+dosyalarindan cozuldu. Yazici, Pivot'un ornek dosyalarini bayt bayt ayni
+yeniden uretir -> bkz. test_roundtrip.py
 
 Koordinatlar ekran koordinatidir (y asagi dogru artar). Acilar radyan ve
 MUTLAK'tir: 0 = saga, -pi/2 = yukari, +pi/2 = asagi.
 
 .stk  = b'z' + zlib( figur )
-.piv  = zlib( 05 | genislik u32 | yukseklik u32 | gradyanlar | figurler | kareler | fps )
+.piv  = zlib( u8 5 | u32 genislik | u32 yukseklik
+              | u16 arkaplan+1 | arkaplanlar
+              | u16 figur+2   | figurler (figur + u8 uzunluklu isim)
+              | u32 kare sayisi | kareler
+              | u32 fps | u8 0 )
 
-figur (bayrak 0xA8 surumu):
-    u8  bayrak (0xA8)
-    u16 segment sayisi
-    her segment (23 bayt):
-        u16 ebeveyn eklem   (segment i, eklem[ebeveyn] -> eklem[i+1] arasinda)
-        f32 uzunluk
-        f64 aci (radyan, mutlak)
-        f32 kalinlik
-        u8  tur  (0 = cizgi, 1 = daire)
-        u8  dolgu (daire icin 1 = dolu)
-        u8  R, u8 G, u8 B
-    u16 0, u16 0 (poligon sayisi = 0)
-    u16 x segment sayisi : cizim sirasi
+FIGUR
+    u8  bayraklar  -- her bit "bu alan tum parcalarda varsayilan, YAZILMADI" demek:
+          0x01 tur baytı yok (hepsi cizgi)      0x02 dolgu baytı yok
+          0x04 renk yok (hepsi siyah)           0x08 0x28 baytı yok
+          0x10 cizim sirasi yok (sirali)        0x20 cocuk eklem yok (= i+1)
+          0x40 figur sonunda ek blok VAR        0x80 0x24 blogu yok
+    u16 parca sayisi
+    her parca:
+        u16 ebeveyn eklem   [u16 cocuk eklem]   f32 uzunluk   f64 aci   f32 kalinlik
+        [u8 tur] [u8 dolgu] [3 bayt RGB] [u8 x28] [u8 var? + 3 bayt + u8]
+    u16 sifir-olmayan ek deger sayisi + (u16 indeks, f64)...
+    u16 ek nesne sayisi (desteklenmiyor, 0 olmali)
+    [u16 x parca : her parcanin cizim sirasi (z)]
+    [f32, 3 bayt, u8 : 0x40 ise]
 """
 import math
 import struct
@@ -31,20 +36,42 @@ import zlib
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
-FIG_FLAGS = 0xA8
+# bayrak bitleri
+F_NO_KIND, F_NO_FILL, F_NO_COLOR, F_NO_X28 = 0x01, 0x02, 0x04, 0x08
+F_NO_ORDER, F_NO_CHILD, F_EXTRA, F_NO_X24 = 0x10, 0x20, 0x40, 0x80
 
 
 def wrap_angle(a: float) -> float:
-    """Aciyi Pivot'un bekledigi (-pi, pi] araligina getirir.
-    Pivot'un kendi dosyalarindaki tum acilar bu araliktadir; disindaki
-    degerler karelerin bozuk (X isaretli) gorunmesine yol acar.
-    Zaten aralikta olan degerlere dokunulmaz (bayt bayt ayni kalsin diye)."""
+    """Aciyi (-pi, pi] araligina getirir (Pivot arayuzunun urettigi gibi).
+    Zaten aralikta olan degerlere dokunulmaz."""
     if -math.pi < a <= math.pi:
         return a
     a = math.fmod(a + math.pi, 2 * math.pi)
     if a <= 0:
         a += 2 * math.pi
     return a - math.pi
+
+
+class Reader:
+    def __init__(self, raw: bytes, pos: int = 0):
+        self.raw, self.pos = raw, pos
+
+    def take(self, fmt: str):
+        v = struct.unpack_from("<" + fmt, self.raw, self.pos)
+        self.pos += struct.calcsize("<" + fmt)
+        return v if len(v) > 1 else v[0]
+
+    def arr(self, ch: str, n: int) -> list:
+        v = list(struct.unpack_from(f"<{n}{ch}", self.raw, self.pos))
+        self.pos += struct.calcsize(f"<{n}{ch}")
+        return v
+
+    def bytes(self, n: int) -> bytes:
+        b = self.raw[self.pos:self.pos + n]
+        if len(b) != n:
+            raise ValueError("dosya beklenenden kisa")
+        self.pos += n
+        return b
 
 
 @dataclass
@@ -56,51 +83,100 @@ class Segment:
     kind: int = 0               # 0 cizgi, 1 daire
     fill: int = 0               # daire icin 1 = dolu
     color: Tuple[int, int, int] = (0, 0, 0)
+    child: Optional[int] = None  # None = i+1 (normal)
+    x28: int = 0
+    x24: Optional[bytes] = None  # 4 bayt (3 + 1) ya da None
 
 
 @dataclass
 class Figure:
     name: str
     segments: List[Segment]
-    draw_order: Optional[List[int]] = None
-    flags: int = FIG_FLAGS
-    poly_header: bytes = b"\x00\x00\x00\x00"
+    draw_order: Optional[List[int]] = None   # her parcanin z-sirasi; None = sirali
+    extra_values: List[Tuple[int, float]] = field(default_factory=list)
+    tail: Optional[bytes] = None              # 0x40 blogu (8 bayt)
 
-    def order(self):
-        return self.draw_order if self.draw_order is not None else list(range(len(self.segments)))
+    def flags(self) -> int:
+        """Pivot'un kendi hesapladigi sekilde bayraklari uretir."""
+        segs = self.segments
+        f = 0
+        if all(s.kind == 0 for s in segs):
+            f |= F_NO_KIND
+        if all(s.fill == 0 for s in segs):
+            f |= F_NO_FILL
+        if all(tuple(s.color) == (0, 0, 0) for s in segs):
+            f |= F_NO_COLOR
+        if all(s.x28 == 0 for s in segs):
+            f |= F_NO_X28
+        if self.draw_order is None or list(self.draw_order) == list(range(len(segs))):
+            f |= F_NO_ORDER
+        if all(s.child is None or s.child == i + 1 for i, s in enumerate(segs)):
+            f |= F_NO_CHILD
+        if self.tail is not None:
+            f |= F_EXTRA
+        if all(s.x24 is None for s in segs):
+            f |= F_NO_X24
+        return f
 
-    # ---- ikili yazim -------------------------------------------------
     def to_bytes(self) -> bytes:
+        f = self.flags()
         n = len(self.segments)
-        out = bytearray(struct.pack("<BH", self.flags, n))
-        for s in self.segments:
-            r, g, b = s.color
-            out += struct.pack("<HfdfBBBBB", s.parent, s.length, s.angle, s.width,
-                               s.kind, s.fill, r, g, b)
-        out += self.poly_header
-        order = self.order()
-        assert sorted(order) == list(range(n)), "cizim sirasi 0..n-1 permutasyonu olmali"
-        out += struct.pack(f"<{n}H", *order)
+        out = bytearray(struct.pack("<BH", f, n))
+        for i, s in enumerate(self.segments):
+            if s.kind in (2, 5):
+                raise ValueError("poligon parcalari desteklenmiyor")
+            out += struct.pack("<H", s.parent)
+            if not f & F_NO_CHILD:
+                out += struct.pack("<H", i + 1 if s.child is None else s.child)
+            out += struct.pack("<fdf", s.length, s.angle, s.width)
+            if not f & F_NO_KIND:
+                out += bytes([s.kind])
+            if not f & F_NO_FILL:
+                out += bytes([s.fill])
+            if not f & F_NO_COLOR:
+                out += bytes(s.color)
+            if not f & F_NO_X28:
+                out += bytes([s.x28])
+            if not f & F_NO_X24:
+                out += b"\x00" if s.x24 is None else b"\x01" + s.x24
+        out += struct.pack("<H", len(self.extra_values))
+        for idx, val in self.extra_values:
+            out += struct.pack("<Hd", idx, val)
+        out += struct.pack("<H", 0)                      # ek nesne yok
+        if not f & F_NO_ORDER:
+            order = list(self.draw_order)
+            assert sorted(order) == list(range(n)), "cizim sirasi 0..n-1 permutasyonu olmali"
+            out += struct.pack(f"<{n}H", *order)
+        if f & F_EXTRA:
+            out += self.tail
         return bytes(out)
 
     @staticmethod
-    def from_bytes(raw: bytes, offset: int = 0, name: str = "") -> Tuple["Figure", int]:
-        flags, n = struct.unpack_from("<BH", raw, offset)
-        if flags != FIG_FLAGS:
-            raise ValueError(f"desteklenmeyen figur bayragi 0x{flags:02x} (yalnizca 0xA8)")
-        o = offset + 3
+    def read(r: Reader, name: str = "") -> "Figure":
+        f, n = r.take("BH")
         segs = []
-        for _ in range(n):
-            p, L, a, w, k, f, r, g, b = struct.unpack_from("<HfdfBBBBB", raw, o)
-            segs.append(Segment(p, L, a, w, k, f, (r, g, b)))
-            o += 23
-        poly = raw[o:o + 4]
-        if poly[2:4] != b"\x00\x00":
-            raise ValueError("poligonlu figurler desteklenmiyor")
-        o += 4
-        order = list(struct.unpack_from(f"<{n}H", raw, o))
-        o += 2 * n
-        return Figure(name, segs, order, flags, poly), o
+        for i in range(n):
+            parent = r.take("H")
+            child = None if f & F_NO_CHILD else r.take("H")
+            L, a, w = r.take("fdf")
+            kind = 0 if f & F_NO_KIND else r.take("B")
+            fill = 0 if f & F_NO_FILL else r.take("B")
+            color = (0, 0, 0) if f & F_NO_COLOR else tuple(r.bytes(3))
+            x28 = 0 if f & F_NO_X28 else r.take("B")
+            x24 = None
+            if not f & F_NO_X24 and r.take("B"):
+                x24 = r.bytes(4)
+            if kind in (2, 5):
+                raise ValueError("poligon parcalari desteklenmiyor")
+            if child == i + 1:
+                child = None
+            segs.append(Segment(parent, L, a, w, kind, fill, color, child, x28, x24))
+        extra = [r.take("Hd") for _ in range(r.take("H"))]
+        if r.take("H") != 0:
+            raise ValueError("ek nesneli (yazi/resim) figurler desteklenmiyor")
+        order = None if f & F_NO_ORDER else r.arr("H", n)
+        tail = r.bytes(8) if f & F_EXTRA else None
+        return Figure(name, segs, order, extra, tail)
 
     # ---- .stk ---------------------------------------------------------
     def save_stk(self, path: str):
@@ -112,19 +188,22 @@ class Figure:
         data = open(path, "rb").read()
         if data[:1] != b"z":
             raise ValueError("eski (Pivot 2/3) stk bicimi desteklenmiyor")
-        fig, _ = Figure.from_bytes(zlib.decompress(data[1:]))
-        return fig
+        return Figure.read(Reader(zlib.decompress(data[1:])))
 
     # ---- geometri -----------------------------------------------------
     def joints(self, root_xy, angles, scale=1.0):
         """Verilen mutlak acilarla tum eklem konumlarini hesaplar."""
-        pts = [None] * (len(self.segments) + 1)
-        pts[0] = root_xy
+        pts = {0: root_xy}
         for i, s in enumerate(self.segments):
             px, py = pts[s.parent]
             L = s.length * scale
-            pts[i + 1] = (px + L * math.cos(angles[i]), py + L * math.sin(angles[i]))
+            pts[i + 1 if s.child is None else s.child] = (px + L * math.cos(angles[i]),
+                                                          py + L * math.sin(angles[i]))
         return pts
+
+    def end_joint(self, i):
+        s = self.segments[i]
+        return i + 1 if s.child is None else s.child
 
 
 @dataclass
@@ -136,35 +215,74 @@ class Instance:
     x: float
     y: float
     scale: float = 1.0
-    pre: bytes = b"\x00" * 5    # olcekten sonraki 5 bayt (hep sifir)
-    post: bytes = b"\x00" * 5   # u16 uzunluk-degisikligi sayisi (0) + 3 bayt
+    x24: float = 0.0
+    x28: int = 0
+    lengths: Optional[List[float]] = None    # kare-ici parca uzunluklari
+    values2: Optional[List[float]] = None
+    tail: Optional[Tuple[int, int]] = None
 
     def to_bytes(self) -> bytes:
-        out = bytearray(struct.pack("<IHf", self.inst_id, self.type_index, self.scale))
-        out += self.pre
-        out += struct.pack(f"<{len(self.angles)}d", *(wrap_angle(a) for a in self.angles))
+        out = bytearray(struct.pack("<IHffB", self.inst_id, self.type_index, self.scale,
+                                    self.x24, self.x28))
+        out += struct.pack(f"<{len(self.angles)}d", *self.angles)
         out += struct.pack("<ff", self.x, self.y)
-        out += self.post
+        for arr, fmt in ((self.lengths, "f"), (self.values2, "d")):
+            if arr:
+                out += struct.pack("<H", 1) + struct.pack(f"<{len(arr)}{fmt}", *arr)
+            else:
+                out += struct.pack("<H", 0)
+        out += b"\x00" if self.tail is None else struct.pack("<BHH", 1, *self.tail)
         return bytes(out)
+
+    @staticmethod
+    def read(r: Reader, figs: List[Figure]) -> "Instance":
+        iid, tidx, scale, x24, x28 = r.take("IHffB")
+        if tidx < 2:
+            raise ValueError("kamera/yerlesik nesneler desteklenmiyor")
+        n = len(figs[tidx - 2].segments)
+        ang = r.arr("d", n)
+        x, y = r.take("ff")
+        lengths = values2 = None
+        if r.take("H"):
+            lengths = r.arr("f", n)
+        if r.take("H"):
+            values2 = r.arr("d", n)
+        tail = r.take("HH") if r.take("B") else None
+        return Instance(iid, tidx, ang, x, y, scale, x24, x28, lengths, values2, tail)
 
 
 @dataclass
 class Frame:
     instances: List[Instance]
     tween: int = 0              # sonraki kareye kadar ara kare sayisi
-    head_rest: bytes = b"\x00\x00\x00\x00"
+    background: int = 0         # 0 = arka plan yok
+    background2: Optional[int] = None
     order: Optional[List[int]] = None
-    tail: int = 1
+    camera: Optional[bytes] = None   # None = varsayilan kamera
 
     def to_bytes(self) -> bytes:
-        out = bytearray(struct.pack("<B", self.tween)) + self.head_rest
+        out = bytearray(struct.pack("<HB", self.tween, 0 if self.background2 is None else 1))
+        out += struct.pack("<H", self.background)
+        if self.background2 is not None:
+            out += struct.pack("<H", self.background2)
         out += struct.pack("<H", len(self.instances))
         for inst in self.instances:
             out += inst.to_bytes()
         order = self.order if self.order is not None else list(range(len(self.instances)))
         out += struct.pack(f"<{len(order)}H", *order)
-        out += struct.pack("<B", self.tail)
+        out += b"\x01" if self.camera is None else b"\x00" + self.camera
         return bytes(out)
+
+    @staticmethod
+    def read(r: Reader, figs) -> "Frame":
+        tween, has2 = r.take("HB")
+        bg = r.take("H")
+        bg2 = r.take("H") if has2 else None
+        n = r.take("H")
+        insts = [Instance.read(r, figs) for _ in range(n)]
+        order = [r.take("H") for _ in range(n)]
+        camera = None if r.take("B") else r.bytes(20)
+        return Frame(insts, tween, bg, bg2, order, camera)
 
 
 @dataclass
@@ -174,22 +292,29 @@ class Animation:
     figures: List[Figure]
     frames: List[Frame] = field(default_factory=list)
     fps: int = 16
+    backgrounds: List[Tuple[bytes, str]] = field(default_factory=list)  # (ham veri, isim)
+    last_byte: int = 0
 
     def type_index(self, fig: Figure) -> int:
         return self.figures.index(fig) + 2
 
+    @staticmethod
+    def _name(s: str) -> bytes:
+        nm = s.encode("utf-8")
+        return struct.pack("<B", len(nm)) + nm
+
     def to_bytes(self) -> bytes:
         out = bytearray(struct.pack("<BII", 5, self.width, self.height))
-        out += struct.pack("<H", 1)                       # gradyan arka plan yok
+        out += struct.pack("<H", len(self.backgrounds) + 1)
+        for data, name in self.backgrounds:
+            out += data + self._name(name)
         out += struct.pack("<H", len(self.figures) + 2)
         for fig in self.figures:
-            out += fig.to_bytes()
-            nm = fig.name.encode("latin-1")
-            out += struct.pack("<B", len(nm)) + nm
+            out += fig.to_bytes() + self._name(fig.name)
         out += struct.pack("<I", len(self.frames))
         for fr in self.frames:
             out += fr.to_bytes()
-        out += struct.pack("<BI", self.fps, 0)
+        out += struct.pack("<IB", self.fps, self.last_byte)
         return bytes(out)
 
     def save_piv(self, path: str):
@@ -198,53 +323,32 @@ class Animation:
 
     @staticmethod
     def from_bytes(raw: bytes) -> "Animation":
-        ver, w, h, ngrad = struct.unpack_from("<BIIH", raw, 0)
-        if ver != 5 or ngrad != 1:
-            raise ValueError("yalnizca gradyansiz Pivot 5 animasyonlari okunur")
-        o = 11
-        nfig = struct.unpack_from("<H", raw, o)[0] - 2
-        o += 2
+        r = Reader(raw)
+        ver, w, h = r.take("BII")
+        if ver != 5:
+            raise ValueError(f"surum {ver} desteklenmiyor (yalnizca Pivot 5)")
+
+        def name():
+            return r.bytes(r.take("B")).decode("utf-8", "replace")
+
+        bgs = []
+        for _ in range(r.take("H") - 1):
+            kind = r.raw[r.pos]
+            size = {2: 5, 3: 25}.get(kind)
+            if size is None:
+                raise ValueError("resimli arka planlar desteklenmiyor")
+            data = r.bytes(size)
+            bgs.append((data, name()))
         figs = []
-        for _ in range(nfig):
-            fig, o = Figure.from_bytes(raw, o)
-            L = raw[o]
-            fig.name = raw[o + 1:o + 1 + L].decode("latin-1")
-            o += 1 + L
+        for _ in range(r.take("H") - 2):
+            fig = Figure.read(r)
+            fig.name = name()
             figs.append(fig)
-        nframes = struct.unpack_from("<I", raw, o)[0]
-        o += 4
-        frames = []
-        for _ in range(nframes):
-            tween = raw[o]
-            head_rest = raw[o + 1:o + 5]
-            ninst = struct.unpack_from("<H", raw, o + 5)[0]
-            o += 7
-            insts = []
-            for _ in range(ninst):
-                iid, tidx, sc = struct.unpack_from("<IHf", raw, o)
-                o += 10
-                pre = raw[o:o + 5]
-                o += 5
-                nseg = len(figs[tidx - 2].segments)
-                ang = list(struct.unpack_from(f"<{nseg}d", raw, o))
-                o += 8 * nseg
-                x, y = struct.unpack_from("<ff", raw, o)
-                o += 8
-                if raw[o:o + 2] != b"\x00\x00":
-                    raise ValueError("kare-ici uzunluk degisiklikleri desteklenmiyor")
-                post = raw[o:o + 5]
-                o += 5
-                insts.append(Instance(iid, tidx, ang, x, y, sc, pre, post))
-            order = list(struct.unpack_from(f"<{ninst}H", raw, o))
-            o += 2 * ninst
-            tail = raw[o]
-            o += 1
-            frames.append(Frame(insts, tween, head_rest, order, tail))
-        fps, zero = struct.unpack_from("<BI", raw, o)
-        o += 5
-        if o != len(raw) or zero != 0:
+        frames = [Frame.read(r, figs) for _ in range(r.take("I"))]
+        fps, last = r.take("IB")
+        if r.pos != len(raw):
             raise ValueError("beklenmeyen dosya sonu")
-        return Animation(w, h, figs, frames, fps)
+        return Animation(w, h, figs, frames, fps, bgs, last)
 
     @staticmethod
     def load_piv(path: str) -> "Animation":

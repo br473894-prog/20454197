@@ -54,7 +54,11 @@ def make_man() -> Figure:
     s[CAP_BRIM] = Segment(3, 28, D(0), 8, color=CAP)
     order = [UARM_F, FARM_F, THIGH_F, SHIN_F, SHOE_F, TORSO1, TORSO2, NECK, HEAD,
              CAP_DOME, CAP_BRIM, THIGH_N, SHIN_N, SHOE_N, UARM_N, FARM_N]
-    return Figure("coparkadas", s, order)
+    # Pivot her parcanin z-sirasini saklar: z[parca] = cizim sirasindaki yeri
+    z = [0] * len(s)
+    for pos, seg in enumerate(order):
+        z[seg] = pos
+    return Figure("coparkadas", s, z)
 
 
 def make_ground() -> Figure:
@@ -71,7 +75,10 @@ def make_sun() -> Figure:
     for k in range(SUN_RAYS):
         segs.append(Segment(0, 52, wrap_angle(D(k * 360 / SUN_RAYS)), 5, color=orange))
     order = list(range(2, 2 + SUN_RAYS)) + [0, 1]
-    return Figure("gunes", segs, order)
+    z = [0] * len(segs)
+    for pos, seg in enumerate(order):
+        z[seg] = pos
+    return Figure("gunes", segs, z)
 
 
 # ---------------------------------------------------------------- pozlar
@@ -93,7 +100,7 @@ def pose(torso=-90, tilt=0,
     a[THIGH_N], a[SHIN_N] = thigh_n, thigh_n + knee_n
     a[SHOE_F] = a[SHIN_F] - 90
     a[SHOE_N] = a[SHIN_N] - 90
-    return [D(v + spin) for v in a]
+    return [wrap_angle(D(v + spin)) for v in a]
 
 
 POSE_KEYS = ["torso", "tilt", "uarm_f", "elbow_f", "uarm_n", "elbow_n",
@@ -237,7 +244,7 @@ def build_animation():
     sun_x, sun_y = 565.0, 70.0
     for i, (x, y, ang) in enumerate(man_frames):
         rot = D(1.5 * i)
-        sun_ang = [D(-90), D(90)] + [D(k * 360 / SUN_RAYS) + rot for k in range(SUN_RAYS)]
+        sun_ang = [D(-90), D(90)] + [wrap_angle(D(k * 360 / SUN_RAYS) + rot) for k in range(SUN_RAYS)]
         anim.frames.append(Frame([
             Instance(1, anim.type_index(ground), [0.0], -40.0, GROUND_Y, 1.0),
             Instance(2, anim.type_index(sun), sun_ang, sun_x, sun_y, 1.0),
@@ -257,9 +264,10 @@ def render(anim: Animation, ss=2):
             inst = fr.instances[idx]
             fig = anim.figures[inst.type_index - 2]
             pts = fig.joints((inst.x, inst.y), inst.angles, inst.scale)
-            for si in fig.order():
+            z = fig.draw_order or list(range(len(fig.segments)))
+            for si in sorted(range(len(fig.segments)), key=lambda k: z[k]):
                 seg = fig.segments[si]
-                (x0, y0), (x1, y1) = pts[seg.parent], pts[si + 1]
+                (x0, y0), (x1, y1) = pts[seg.parent], pts[fig.end_joint(si)]
                 w = seg.width * inst.scale
                 if seg.kind == 1:
                     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2

@@ -27,11 +27,11 @@ yeni sahneler eklemek için `build_keyposes()` fonksiyonunu düzenlemen yeterli.
 
 `pivot_format.py`, formatı belgeler ve okur/yazar:
 
-- `.stk` = `'z'` + zlib( bayrak `0xA8`, segment sayısı, her segment: ebeveyn eklem, uzunluk, açı, kalınlık, daire/dolgu, RGB; çizim sırası )
+- `.stk` = `'z'` + zlib( bayraklar (hangi alanların yazıldığını söyler), segment sayısı, her segment: ebeveyn eklem, uzunluk, açı, kalınlık, daire/dolgu, RGB; çizim sırası )
 - `.piv` = zlib( sürüm 5, genişlik, yükseklik, figürler + isimleri, kareler (her figür için mutlak açılar + kök konumu), fps )
 
-Doğrulama: yazıcı, Pivot 5.2 ile gelen `archer_man.stk` ve `run.piv` dosyalarını **bayt bayt aynı**
+Doğrulama: format Pivot 5.2'nin kendi kayıt kodundan çıkarıldı; yazıcı Pivot'un 40 örnek dosyasını **bayt bayt aynı**
 yeniden üretiyor (`python3 test_roundtrip.py <pivot klasörü>`).
 
-Desteklenmeyenler: poligonlar, resim (sprite) figürler, gradyan arka planlar, ara kare (tween) ayarları,
-eski Pivot 2/3 dosyaları.
+Desteklenmeyenler: poligonlar, yazı/resim nesneli figürler, resimli arka planlar, kamera,
+eski Pivot 2/3/4 dosyaları.

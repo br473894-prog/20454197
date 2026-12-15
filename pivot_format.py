@@ -254,7 +254,9 @@ class Instance:
 @dataclass
 class Frame:
     instances: List[Instance]
-    tween: int = 0              # sonraki kareye kadar ara kare sayisi
+    # Saklanan deger = ara kare sayisi + 1. Pivot en az 1 kabul eder (arayuzde "Inbetweens 0");
+    # 0 yazilirsa arayuz -1 gosterir ve oynatici kareyi ATLAR.
+    tween: int = 1
     background: int = 0         # 0 = arka plan yok
     background2: Optional[int] = None
     order: Optional[List[int]] = None

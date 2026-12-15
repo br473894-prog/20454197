@@ -216,14 +216,14 @@ class Instance:
     y: float
     scale: float = 1.0
     x24: float = 0.0
-    x28: int = 0
+    transparency: int = 0       # 0 = opak, 255 = gorunmez (Pivot'ta 'Opacity')
     lengths: Optional[List[float]] = None    # kare-ici parca uzunluklari
     values2: Optional[List[float]] = None
     tail: Optional[Tuple[int, int]] = None
 
     def to_bytes(self) -> bytes:
         out = bytearray(struct.pack("<IHffB", self.inst_id, self.type_index, self.scale,
-                                    self.x24, self.x28))
+                                    self.x24, self.transparency))
         out += struct.pack(f"<{len(self.angles)}d", *self.angles)
         out += struct.pack("<ff", self.x, self.y)
         for arr, fmt in ((self.lengths, "f"), (self.values2, "d")):
@@ -314,7 +314,12 @@ class Animation:
         for fig in self.figures:
             out += fig.to_bytes() + self._name(fig.name)
         out += struct.pack("<I", len(self.frames))
-        for fr in self.frames:
+        for k, fr in enumerate(self.frames):
+            for inst in fr.instances:
+                n = len(self.figures[inst.type_index - 2].segments)
+                if len(inst.angles) != n or (inst.lengths and len(inst.lengths) != n):
+                    raise ValueError(f"kare {k}: '{self.figures[inst.type_index - 2].name}' "
+                                     f"{n} parca bekliyor, {len(inst.angles)} aci verildi")
             out += fr.to_bytes()
         out += struct.pack("<IB", self.fps, self.last_byte)
         return bytes(out)

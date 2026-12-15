@@ -24,6 +24,18 @@ Arka plan Pivot'un gökyüzü gradyanı. Üretmek için: `python3 make_3d.py`
 
 ![3d önizleme](cikti/onizleme_3d.gif)
 
+## Savaş sahnesi
+
+`savas.piv` (24 fps, ~13 sn, ağır çekim dahil): pelerinli kahraman ile baltalı kara şövalyenin düellosu.
+Şarj → kalkan bloğu → kalkan itişi → kılıç kombosu → baltanın üstünden takla → tekme → öfke hücumu →
+ağır çekim "içinden geçerek" final kesişi → çöküş → zafer.
+Efektler: kılıç/balta izi, kıvılcım, flaş, kesik çizgisi, ekran flaşı, toz, kor, havadayken gölge,
+darbe sarsıntısı, sinematik kamera (takip + yakınlaşma + paralaks katmanları).
+Arka plan: alacakaranlık gradyanı, güneş, iki kat tepe, duman, uzakta savaşan askerler, oklar, sancaklar, ön plan silüetleri.
+Solan efektler Pivot'un figür opaklığını kullanıyor. Üretmek için: `python3 battle.py`
+
+![savaş önizleme](cikti/onizleme_savas.gif)
+
 ## Kendin üret
 
 ```bash

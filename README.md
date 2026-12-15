@@ -57,3 +57,11 @@ yeniden üretiyor (`python3 test_roundtrip.py <pivot klasörü>`).
 
 Desteklenmeyenler: poligonlar, yazı/resim nesneli figürler, resimli arka planlar, kamera,
 eski Pivot 2/3/4 dosyaları.
+
+## Ders 1 – VFX paketi (`ders/`)
+
+| Dosya | İçerik |
+|---|---|
+| `ders/vfx_pack.piv` | Kullanıcının VFX paketi: 351 figür tipi, 12 fps. |
+| `ders/NOTLAR.md` | Paketin incelemesi: aşama aşama (flipbook) VFX, görünmez segmentler, zamanlama kuralları. |
+| `ders/katalog/` | Tüm figürlerin kataloğu ve örnek diziler (12 fps GIF). Yeniden üretmek için: `python3 katalog_yap.py`. |

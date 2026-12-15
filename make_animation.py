@@ -254,16 +254,17 @@ def build_animation():
 
 
 # ---------------------------------------------------------------- onizleme
-def render(anim: Animation, ss=2):
+def render(anim: Animation, ss=2, background=None):
     """Pivot'a yakin bir gorunumle kareleri cizer (yuvarlak uclu kalin cizgiler)."""
     images = []
     for fr in anim.frames:
-        img = Image.new("RGB", (anim.width * ss, anim.height * ss), (255, 255, 255))
+        img = (background.copy() if background is not None
+               else Image.new("RGB", (anim.width * ss, anim.height * ss), (255, 255, 255)))
         dr = ImageDraw.Draw(img)
         for idx in (fr.order or range(len(fr.instances))):
             inst = fr.instances[idx]
             fig = anim.figures[inst.type_index - 2]
-            pts = fig.joints((inst.x, inst.y), inst.angles, inst.scale)
+            pts = fig.joints((inst.x, inst.y), inst.angles, inst.scale, inst.lengths)
             z = fig.draw_order or list(range(len(fig.segments)))
             for si in sorted(range(len(fig.segments)), key=lambda k: z[k]):
                 seg = fig.segments[si]
@@ -271,7 +272,7 @@ def render(anim: Animation, ss=2):
                 w = seg.width * inst.scale
                 if seg.kind == 1:
                     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-                    r = seg.length * inst.scale / 2
+                    r = (inst.lengths[si] if inst.lengths else seg.length) * inst.scale / 2
                     if seg.fill:
                         R = (r + w / 2) * ss
                         dr.ellipse([cx * ss - R, cy * ss - R, cx * ss + R, cy * ss + R], fill=seg.color)

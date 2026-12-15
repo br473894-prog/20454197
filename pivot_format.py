@@ -191,12 +191,12 @@ class Figure:
         return Figure.read(Reader(zlib.decompress(data[1:])))
 
     # ---- geometri -----------------------------------------------------
-    def joints(self, root_xy, angles, scale=1.0):
+    def joints(self, root_xy, angles, scale=1.0, lengths=None):
         """Verilen mutlak acilarla tum eklem konumlarini hesaplar."""
         pts = {0: root_xy}
         for i, s in enumerate(self.segments):
             px, py = pts[s.parent]
-            L = s.length * scale
+            L = (lengths[i] if lengths else s.length) * scale
             pts[i + 1 if s.child is None else s.child] = (px + L * math.cos(angles[i]),
                                                           py + L * math.sin(angles[i]))
         return pts

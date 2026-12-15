@@ -14,6 +14,16 @@ Python ile doğrudan **Pivot Animator 4/5** dosyaları üretir.
 | `zemin.stk` | Yeşil zemin çizgisi |
 | `onizleme.gif` | Animasyonun önizlemesi (bizim çizicimizle çizildi) |
 
+## 3D 360° kamera testi
+
+`kamera360.piv`: Python'da gerçek 3D olarak kurulan bir sahne (ızgara zemin, küp, piramit, kule,
+kutu ve el sallayan çöp adam). Kamera 7,5 saniyede sahnenin etrafında tam tur atıyor ve başa sorunsuz bağlanıyor.
+Her karede 3D çizgiler ekrana izdüşürülüp Pivot parçalarına çevriliyor (açı + kare içi uzunluk).
+Perspektif için nesne ölçeği uzaklığa göre ayarlanıyor; Pivot ölçeği hem uzunluğa hem kalınlığa uyguluyor.
+Arka plan Pivot'un gökyüzü gradyanı. Üretmek için: `python3 make_3d.py`
+
+![3d önizleme](cikti/onizleme_3d.gif)
+
 ## Kendin üret
 
 ```bash

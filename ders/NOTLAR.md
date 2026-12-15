@@ -92,3 +92,21 @@ sürümü var: tek parça bir sürüm (`skk 3`) ve parçalanmış bir sürüm (`
 3. VFX'leri aşama aşama çiz. Hızlı atak, uzun dağılma. Dolu ve kırık sürümleri
    dönüşümlü kullan, görünmez iskelet kullan.
 4. Siluet okunurluğu. Arka plan sade kalsın.
+
+## Araştırma: dövüş animasyonu zamanlaması (12 fps)
+
+- **Twos'ta animasyon.** Anime çoğunlukla "twos" ile canlandırılır: 24 fps'de her çizim
+  2 kare kalır, bu da saniyede yaklaşık 12 çizim demek. Darbenin gücü çizim sayısından
+  çok zamanlamadan gelir.
+- **Yumruk kalıbı.** 1–2 kare ön hazırlık (anticipation), 1 kare smear, sonra temas.
+  Temas erken gelirse darbe daha sert hissettirir.
+- **Smear karesi.** Tek bir smear karesi çoğu zaman yeter. Hareketin yönünü gösterir,
+  silueti bozmaz.
+- **Hit-stop.** Temastan sonra iki karakter birkaç kare donar. Bu, darbeye ağırlık verir
+  (Street Fighter ve God of War gibi oyunlarda da aynı kural var).
+- **Easing.** Gerçek hareket aniden başlamaz: önce hızlanır, sonra yavaşlar.
+- **Konu.** Paketteki adlar The Strongest Battlegrounds'a gönderme yapıyor:
+  - KJ: hızlı, ağır vuruşlu yakın dövüşçü.
+  - Hamleler: Ravage, Swift Sweep, Collateral Ruin, Stoic Bomb.
+  - Ultimate modu: 20 Series.
+  - Saitama: The Strongest Hero.

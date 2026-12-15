@@ -11,7 +11,7 @@ import os
 
 from PIL import Image, ImageDraw
 
-from pivot_format import Animation, Figure, Frame, Instance, Segment
+from pivot_format import Animation, Figure, Frame, Instance, Segment, wrap_angle
 
 D = math.radians
 W, H = 640, 360
@@ -69,7 +69,7 @@ def make_sun() -> Figure:
     segs = [Segment(0, 25, D(-90), 2, color=yellow),            # gizli tasiyici
             Segment(1, 50, D(90), 6, kind=1, fill=1, color=yellow)]  # merkezi kokte daire
     for k in range(SUN_RAYS):
-        segs.append(Segment(0, 52, D(k * 360 / SUN_RAYS), 5, color=orange))
+        segs.append(Segment(0, 52, wrap_angle(D(k * 360 / SUN_RAYS)), 5, color=orange))
     order = list(range(2, 2 + SUN_RAYS)) + [0, 1]
     return Figure("gunes", segs, order)
 
@@ -294,6 +294,19 @@ def main():
     assert back.to_bytes() == anim.to_bytes()
     for fig in anim.figures:
         assert Figure.load_stk(os.path.join(OUT, fig.name + ".stk")).to_bytes() == fig.to_bytes()
+
+    # teshis icin sade surum: tek figur (yalnizca adam), ilk 40 kare (yuruyus)
+    simple = Animation(W, H, [MAN], fps=FPS)
+    for fr in anim.frames[:40]:
+        man = fr.instances[2]
+        simple.frames.append(Frame([Instance(1, 2, man.angles, man.x, man.y, 1.0)]))
+    simple.save_piv(os.path.join(OUT, "test_sadece_adam.piv"))
+
+    # en sade surum: tek kare, ayakta duran adam
+    stand = pose(**STAND)
+    one = Animation(W, H, [MAN], fps=FPS)
+    one.frames.append(Frame([Instance(1, 2, stand, 320.0, grounded_root_y(stand), 1.0)]))
+    one.save_piv(os.path.join(OUT, "test_tek_kare.piv"))
 
     frames = render(anim)
     frames[0].save(os.path.join(OUT, "onizleme.gif"), save_all=True, append_images=frames[1:],

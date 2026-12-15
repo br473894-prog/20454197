@@ -34,6 +34,19 @@ from typing import List, Optional, Tuple
 FIG_FLAGS = 0xA8
 
 
+def wrap_angle(a: float) -> float:
+    """Aciyi Pivot'un bekledigi (-pi, pi] araligina getirir.
+    Pivot'un kendi dosyalarindaki tum acilar bu araliktadir; disindaki
+    degerler karelerin bozuk (X isaretli) gorunmesine yol acar.
+    Zaten aralikta olan degerlere dokunulmaz (bayt bayt ayni kalsin diye)."""
+    if -math.pi < a <= math.pi:
+        return a
+    a = math.fmod(a + math.pi, 2 * math.pi)
+    if a <= 0:
+        a += 2 * math.pi
+    return a - math.pi
+
+
 @dataclass
 class Segment:
     parent: int                 # baslangic ekleminin indeksi
@@ -129,7 +142,7 @@ class Instance:
     def to_bytes(self) -> bytes:
         out = bytearray(struct.pack("<IHf", self.inst_id, self.type_index, self.scale))
         out += self.pre
-        out += struct.pack(f"<{len(self.angles)}d", *self.angles)
+        out += struct.pack(f"<{len(self.angles)}d", *(wrap_angle(a) for a in self.angles))
         out += struct.pack("<ff", self.x, self.y)
         out += self.post
         return bytes(out)

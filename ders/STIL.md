@@ -147,3 +147,90 @@ Her karakterin efektleri **kendi renginde**.
    zeminde.
 6. **Kurgu:** ara sıra tepki yakın çekimi (göz/kaş). Arka plan sade, büyük anlarda
    resimli.
+
+## 6. Clash (çarpışma) incelemesi
+
+Yumruk yumruğa çarpışmalar kare 1036–1054, 1147–1164, 2600–2652 ve 2936–2953 arasında
+(kaynak kare numaraları).
+
+### Kalıp
+
+1. **Ayna simetrisi.** İki karakter birbirinin aynası pozlarda geri çekilir
+   (3995–3996).
+2. **Arka arkaya impact frame'ler.** Her biri 1 kare ve her biri farklı bir grafik
+   (3997–4002, 1252–1271):
+   - beyaz zemin, siyah siluet (`#000000` renk değişikliği);
+   - siyah zemin, üst üste binen beyaz ardıl görüntüler (3–4 kopya, saydamlık 212);
+   - parıltılı versiyon (`KJ light`);
+   - ters renkli versiyon;
+   - yalnızca kontur;
+   - tam beyaz flaş.
+
+   Uzun çarpışmada (1252–1271) buna ışınsal çizgiler (`Destello`), çapraz kalın beyaz
+   vuruş izi, yağmur çizgileri, yumruk resmi ve karakter renginde ışın patlaması da
+   karışıyor. Yaklaşık 16 kare boyunca her kare farklı bir kompozisyon.
+3. **Ağır çekim yaklaşma.** Yakın çekimde yumruklar birbirine doğru ilerler. Burada
+   **tween** kullanılıyor (8, 3 ve 5 ara kare). Temas anında kamera geri çekilir
+   (4003–4019).
+4. **Temas noktası efekti.**
+   - Camgöbeği (#00ffff) çatlak ya da şimşek patlaması.
+   - Doğrusal solma: 0 → 63 → 127 → 191 → 255.
+   - Aynı anda 5 karelik dönme sarsıntısı: −1,7° → +1,1° → −1,1° → +0,6° → −0,5°.
+   - Sonra temas noktasından geçen dikey bir yıldırım sütunu yaklaşık 12 kare kalıyor.
+5. **Kilitlenme.**
+   - İki gri `wind3` konisi yumrukların iki yanında ayna gibi duruyor.
+   - Her 9 karede bir nabız atıyor: 3 karede saydamlık 0 → 55 → 150.
+   - Kollar boyunca karakter renginde `Effect` ışınları (4280–4291).
+6. **Bölünmüş arka plan.** Her karakterin tarafı kendi renginde, karanlık bir gradyan
+   (4156–4180). Bir yerde de kırmızıdan maviye doymuş bir gradyan kullanılmış (1243).
+7. **Sessizlik.** Patlamadan sonra boş, geniş bir plan geliyor; ufukta tek bir ince gri
+   şok dalgası çizgisi yaklaşık 2 saniyede soluyor (1272–1299). Dalış ve çarpma
+   sahnelerinde ise kırık ekran (çatlak impact frame) 40 kare tutulup kamera yavaşça
+   içeri giriyor (3343–3393).
+
+### Diğer gözlemler
+
+- **Düşüş ve dalış:** hareket yönünde çapraz hız çizgileri; kamera karakterleri takip
+  ediyor (1374–1394).
+- **Zemin:** 808080 griye boyanmış, 20 ölçekli tek bir `Effect` çizgisi (420 px kalın).
+- **Pivot sayıları** (dosyaya yazarken):
+  - `lengths_tag` = varsayılandan farklı uzunluktaki segment sayısı.
+  - `values2_tag` = sıfır olmayan bükülme sayısı.
+
+## 7. Uygulama: `clash.py`
+
+`cikti/clash.piv`: 100 kare, 12 fps, 8,3 saniye. Senin KJ/JK figürlerin ve efektlerin
+kullanıldı (`ders/kjjk/figurler.piv`).
+
+| Kare | Bölüm |
+|---|---|
+| 0–13 | Bekleşme: poz → 2 karede nefes → 4 kare bekleme. Süzülen toz ve tek karelik rüzgâr çizgileri. |
+| 14–21 | 8 karelik yavaş hazırlık. Kamera hafif içeri girer; karakter renginde titreşen aura çizgileri, ayak tozu. |
+| 22 | Dash karesi: beden yok, karakter renginde hız çizgisi bulutu ve gri izler. |
+| 23 | Temas: gri ve renkli ışınlar, gri kıvılcım. Dönme sarsıntısı (2°, ×0.6) ve dikey sıçrama. |
+| 24–28 | Impact dizisi. |
+| 29–58 | Kilitlenme (aşağıda). |
+| 59–61 | Patlama: flaş, beyaz siluet + `Destello` + halka, sonra siyah siluet + çatlak. |
+| 62–99 | Geri kayma ve sessizlik (aşağıda). |
+
+**Impact dizisi (24–28):**
+1. siyah zemin, beyaz siluet, halka;
+2. beyaz zemin, siyah siluet, `Destello 01`;
+3. ardıl görüntü katmanı;
+4. hız çizgileri;
+5. beyaz flaş.
+
+**Kilitlenme (29–58):**
+- Bölünmüş karanlık arka plan, sürekli titreme.
+- Her karede yeni enerji çizgileri; sayıları ve boyları zamanla artıyor.
+- Dışarı uçan kıvılcım noktaları.
+- Her 9 karede `wind3` nabzı.
+- 38–39'da 2 karelik aşırı yakın çekim, 44–45'te impact ara karesi.
+
+**Geri kayma ve sessizlik (62–99):**
+- Ease-out kayma, ayak tozu.
+- Ortada duman ve yer çatlağı.
+- Genişleyen gri halka.
+- Zemin boyunca şok dalgası çizgisi.
+- Balistik enkaz: düşer, 6 kare bekler, 4 karede solar.
+- Toparlanma: biri 2 kare geriden gelir. Son pozda bekleme.

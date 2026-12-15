@@ -74,3 +74,11 @@ eski Pivot 2/3/4 dosyaları.
 | `analiz_piv.py` | Stili ölçer: beklemeler, efekt ömürleri, büyüme ve solma, kamera sarsıntısı. Örnek: `python3 analiz_piv.py girdi.piv --karakter KJ JK` |
 | `ders/STIL.md` | Kullanıcının stilinden çıkarılan kurallar. |
 | `ders/kjjk/` | Rapor, kare sayfaları ve 10 saniyelik örnek video. |
+
+## Clash animasyonu (`clash.py`)
+
+`python3 clash.py` komutu `cikti/clash.piv` dosyasını üretir: 100 kare, 12 fps, KJ vs JK yumruk çarpışması.
+
+- Stil `ders/STIL.md`'deki kurallardan geliyor.
+- Figürler `ders/kjjk/figurler.piv`'den alınıyor.
+- Önizleme: `cikti/clash_onizleme.mp4`.

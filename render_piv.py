@@ -10,8 +10,11 @@ Pivot'un cizim kurallari (pivot.exe'nin SVG disa aktarma kodundan cozuldu):
   daire: merkez = iki eklemin ortasi, yaricap = uzunluk / 2, kalinlik = segment kalinligi.
   segment x28 = baslangic saydamligi (0 opak .. 255 gorunmez),
           x24 = gradyan bitis rengi (RGB) + bitis saydamligi.
-  bukulme (bend): figurde extra_values, karede values2; deger = yay ile kiris arasindaki aci
-          (merkez acisinin yarisi).
+  bukulme (bend): figurde extra_values, karede values2; deger = yayin MERKEZ acisi (pi = yarim
+          daire; kalp figurunun loblari tam pi). Yon: pozitif deger segment yonune gore sola (ekran
+          koordinatinda) bukulur. Dolgu (polygon) kenarlari iki eklemi baglayan bukulu segmenti izler
+          (Pivot 5 surum notu: "Polygons with bent lines").
+  yerlesik nesne turu 1 = Pivot'un varsayilan cop adami (12 parca, dosyada tanimi yok).
   nesne x24 = renk degisikligi (RGB + ff), 00000000 = figurun kendi renkleri.
   kare sirasi = nesne indekslerinin cizim sirasi (ilk = en alt).
   kamera = f32 x, f32 y, f64 donus, f32 boyut (kucuk = yakin).
@@ -31,7 +34,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pivot_format import Animation  # noqa: E402
+from pivot_format import Animation, Figure, Segment  # noqa: E402
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -74,31 +77,53 @@ def text_info(raw):
     return raw[p + 8:p + 8 + 2 * m].decode("utf-16-le", "replace"), size
 
 
-def arc_points(A, B, bend, steps=20):
-    """A'dan B'ye, kiris-teget acisi `bend` olan yay."""
-    if abs(bend) < 1e-3:
+def arc_points(A, B, bend, steps=None):
+    """A'dan B'ye dairesel yay. `bend` = yayin isaretli MERKEZ acisi (pi = yarim daire).
+    Pozitif deger, A->B yonune gore ekranda SOLA (y asagi koordinatta saat yonunun tersine) siser."""
+    a = abs(bend)
+    if a < 1e-3:
         return [A, B]
-    cx, cy = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2
     dx, dy = B[0] - A[0], B[1] - A[1]
     c = math.hypot(dx, dy)
     if c < 1e-6:
         return [A, B]
-    s = math.sin(bend)
-    if abs(s) < 1e-6:
-        return [A, B]
-    r = c / (2 * s)                     # isaretli yaricap
-    h = r * math.cos(bend)              # kiris ortasindan merkeze uzaklik
-    nx, ny = -dy / c, dx / c
-    ox, oy = cx + nx * h, cy + ny * h
-    a0 = math.atan2(A[1] - oy, A[0] - ox)
-    sweep = -2 * bend
-    return [(ox + abs(r) * math.cos(a0 + sweep * i / steps), oy + abs(r) * math.sin(a0 + sweep * i / steps))
-            for i in range(steps + 1)]
+    a = min(a, 2 * math.pi - 1e-3)
+    sg = 1.0 if bend > 0 else -1.0
+    ux, uy = dx / c, dy / c
+    nbx, nby = uy * sg, -ux * sg                 # sisme yonu (sol normal * isaret)
+    R = c / (2 * math.sin(a / 2))
+    d = R * math.cos(a / 2)                     # kiris ortasindan merkeze (sismenin tersine)
+    mx, my = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2
+    cx, cy = mx - nbx * d, my - nby * d
+    a0 = math.atan2(A[1] - cy, A[0] - cx)
+    peak = (mx + nbx * (R - d), my + nby * (R - d))
+    t = 1.0
+    pm = (cx + R * math.cos(a0 + a / 2), cy + R * math.sin(a0 + a / 2))
+    if math.dist(pm, peak) > math.dist((cx + R * math.cos(a0 - a / 2), cy + R * math.sin(a0 - a / 2)), peak):
+        t = -1.0
+    n = steps or max(6, int(a * 8) + 2)
+    pts = [(cx + R * math.cos(a0 + t * a * i / n), cy + R * math.sin(a0 + t * a * i / n)) for i in range(n + 1)]
+    pts[0], pts[-1] = A, B
+    return pts
 
 
 def lerp_angle(a, b, t):
     d = (b - a + math.pi) % (2 * math.pi) - math.pi
     return a + d * t
+
+
+def builtin_stickman():
+    """Pivot'un yerlesik varsayilan cop adami (nesne turu 1). Dosyada tanimi yoktur.
+    12 parca: 0-1 govde, 2 boyun, 3 dolu kafa dairesi, 4/6 arka kol, 5/7 on kol, 8/10 ve 9/11 bacaklar.
+    Uzunluklar Pivot'un kaydettigi varsayilanlar (32 32 33 20 38 38 40 40 50 50 50 50); siyah."""
+    spec = [(0, 32, 14, 0), (1, 32, 14, 0), (2, 33, 14, 0), (3, 20, 20, 3), (2, 38, 14, 0), (2, 38, 14, 0),
+            (5, 40, 14, 0), (6, 40, 14, 0), (0, 50, 14, 0), (0, 50, 14, 0), (9, 50, 14, 0), (10, 50, 14, 0)]
+    segs = [Segment(parent=p, length=float(L), angle=0.0, width=float(w), kind=k, fill=1 if k == 3 else 0)
+            for p, L, w, k in spec]
+    return Figure("<yerlesik>", segs)
+
+
+BUILTIN = builtin_stickman()
 
 
 # ------------------------------------------------------------------ cizici
@@ -155,10 +180,10 @@ class Renderer:
 
     def draw_instance(self, img, inst, P, z):
         a = self.a
-        if inst.type_index < 2:
+        if inst.type_index < 1:
             return
         fi = inst.type_index - 2
-        fig = a.figures[fi]
+        fig = a.figures[fi] if fi >= 0 else BUILTIN
         n = len(fig.segments)
         lengths = inst.lengths if inst.lengths else [s.length for s in fig.segments]
         pts = {0: (inst.x, inst.y)}
@@ -184,6 +209,13 @@ class Renderer:
         else:
             d = ImageDraw.Draw(img)
         S = {j: P(p) for j, p in pts.items()}
+        edge = getattr(fig, "_edge_map", None)
+        if edge is None:                      # (eklem, eklem) -> segment: dolgu kenari bukulu segmenti izler
+            edge = {}
+            for j in range(n):
+                edge.setdefault((fig.segments[j].parent, fig.end_joint(j)), (j, False))
+                edge.setdefault((fig.end_joint(j), fig.segments[j].parent), (j, True))
+            fig._edge_map = edge
         items = []
         if fig.draw_order:
             items = [(fig.draw_order[j], 0, j) for j in range(n)]
@@ -195,7 +227,19 @@ class Renderer:
         for _, typ, j in items:
             if typ == 1:
                 pg = fig.polygons[j]
-                q = [S[v] for v in pg.joints if v in S]
+                js = [v for v in pg.joints if v in S]
+                q = []
+                for i, u in enumerate(js):
+                    v = js[(i + 1) % len(js)]
+                    hit = edge.get((u, v))
+                    if hit is not None and bends[hit[0]]:
+                        sj, rev = hit
+                        arc = arc_points(S[fig.segments[sj].parent], S[fig.end_joint(sj)], bends[sj])
+                        if rev:
+                            arc = arc[::-1]
+                        q.extend(arc[:-1])
+                    else:
+                        q.append(S[u])
                 if len(q) >= 3:
                     col = tuple(over) if over else pg.color
                     d.polygon(q, fill=col + ((255,) if layered else ()))

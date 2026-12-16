@@ -150,16 +150,20 @@ def hermite_io(tp, pp, ta, pa, tb, pb, tn, pn, s):
     """'io' yumusatmasinin akici hali: anahtardan gecerken durmaz.
 
     Komsu anahtarlar (tp,pp) ve (tn,pn) ayni yone gidiyorsa o anahtardaki hiz sifir degil,
-    egimlerin harmonik ortalamasi (monoton: asma yapmaz). Yon degisiyor, durus var ya da komsu
+    egimlerin ortalamasi (Fritsch-Carlson sinirli: asma yapmaz). Yon degisiyor, durus var ya da komsu
     yoksa (None) hiz sifir: bu durumda sonuc tam olarak 'io' ile aynidir.
     """
     h = tb - ta
     d = (pb - pa) / h
 
     def tan(d0, d1):
+        # Fritsch-Carlson: ortalama egim, asma yapmamasi icin en kucuk egimin 3 katiyla sinirli.
+        # Hizli bir hareket yavas bir araliga girerken hiz o araliga yayilir: "tak" diye durmaz.
         if d0 is None or d1 is None or d0 * d1 <= 0:
             return 0.0
-        return 2 * d0 * d1 / (d0 + d1)
+        m = (d0 + d1) / 2
+        lim = 3 * min(abs(d0), abs(d1))
+        return max(-lim, min(lim, m))
     ma = tan(None if tp is None else (pa - pp) / (ta - tp), d)
     mb = tan(d, None if tn is None else (pn - pb) / (tn - tb))
     s2, s3 = s * s, s * s * s
@@ -264,14 +268,88 @@ class Actor:
     def torso_dir(name, lean, chest):
         return lean + chest if name in Actor.ARMS else lean
 
+    # ---------------------------------------------------------- kanal kanal doldurma (smooth)
+    CH = ("x", "h", "lean", "chest", "neck")
+
+    def channel_fill(self, max_gap=12):
+        """smooth aktorde anahtarlar kanal kanal yorumlanir:
+
+        - Govde: govde degeri (x, h, lean, chest, neck) icermeyen bir anahtar govde icin yok sayilir;
+          govde onceki ve sonraki govde anahtari arasinda akar (yalniz kol/ayak anahtari govdeyi
+          dondurmaz). Govde anahtarinda verilmeyen deger eskisi gibi onceki degerde kalir.
+        - FK uzuv: uzvun verilmedigi anahtar, iki yanindaki FK degerleri arasindan doldurulur;
+          yalnizca bu iki deger birbirine yakin zamanliysa (max_gap kare). Uzak ise eskisi gibi
+          bekler (uzun tutusta uzuv yavasca kaymasin).
+        smooth degilse bos sozluk: eski davranis.
+        """
+        if not self.smooth:
+            return {}
+        raw = sorted(self.raw, key=lambda r: r[0])
+        fill = {f: {} for f, _ in raw}
+        # govde anahtarinda verilmeyen tek kanal: o kanalin iki yanindaki acik degeri yakin
+        # zamanliysa (max_gap) arasindan akar (or. yalniz boyun veren anahtar x'i dondurmaz)
+        for a in self.CH:
+            spec = [(f, kw[a]) for f, kw in raw if a in kw]
+            for f, kw in raw:
+                if a in kw or not any(c in kw for c in self.CH):
+                    continue
+                pv = [s for s in spec if s[0] < f]
+                nx = [s for s in spec if s[0] > f]
+                if not (pv and nx):
+                    continue
+                (f0, v0), (f1, v1) = pv[-1], nx[0]
+                if f1 - f0 <= max_gap:
+                    u = EASE["io"]((f - f0) / (f1 - f0))
+                    w1 = v0 + wrap(v1 - v0) if a == "lean" else v1
+                    fill[f][a] = v0 + (w1 - v0) * u
+        # govde anahtarlari (tutma kurallariyla tam degerler)
+        bodyk, cur = [], None
+        for f, kw in raw:
+            if cur is None:
+                cur = {a: getattr(Key(f), a) for a in self.CH}
+            if any(a in kw for a in self.CH) or not bodyk:
+                cur = {a: kw.get(a, fill[f].get(a, cur[a])) for a in self.CH}
+                bodyk.append((f, dict(cur)))
+        for f, kw in raw:
+            if any(a in kw for a in self.CH):
+                continue
+            pv = [b for b in bodyk if b[0] < f]
+            nx = [b for b in bodyk if b[0] > f]
+            if not (pv and nx):
+                continue
+            (f0, v0), (f1, v1) = pv[-1], nx[0]
+            u = EASE["io"]((f - f0) / (f1 - f0))
+            for a in self.CH:
+                w1 = v0[a] + wrap(v1[a] - v0[a]) if a == "lean" else v1[a]
+                fill[f][a] = v0[a] + (w1 - v0[a]) * u
+        # FK uzuvlar
+        for name in ("ba", "fa", "bl", "fl"):
+            spec = [(f, kw[name]) for f, kw in raw if name in kw]
+            for f, kw in raw:
+                if name in kw:
+                    continue
+                pv = [s for s in spec if s[0] < f]
+                nx = [s for s in spec if s[0] > f]
+                if not (pv and nx):
+                    continue
+                (f0, v0), (f1, v1) = pv[-1], nx[0]
+                if isinstance(v0, tuple) and isinstance(v1, tuple) and f1 - f0 <= max_gap:
+                    u = EASE["io"]((f - f0) / (f1 - f0))
+                    fill[f][name] = tuple(a + wrap(b - a) * u for a, b in zip(v0, v1))
+        return fill
+
     # ---------------------------------------------------------- yalniz govde (dongusuz referans)
     def resolve_body(self):
         if self.bkeys is not None:
             return
         self.bkeys = []
         prev = None
+        fill = self.channel_fill()
         for f, kw in sorted(self.raw, key=lambda r: r[0]):
             k = Key(f) if prev is None else Key(f, *(getattr(prev, a) for a in BODY))
+            for a, v in fill.get(f, {}).items():
+                if a in self.CH:
+                    setattr(k, a, v)
             for a in BODY + ("ease", "arc"):
                 if a in kw:
                     setattr(k, a, kw[a])
@@ -347,11 +425,16 @@ class Actor:
         self._busy = True
         keys = []
         prev = None
+        fill = self.channel_fill()
         for f, kw in sorted(self.raw, key=lambda r: r[0]):
             if prev is None:
                 k = Key(f)
             else:
                 k = Key(f, *(getattr(prev, a) for a in BODY), "io", 0.0, False, 26.0, None, 0, dict(prev.limbs))
+            kfill = fill.get(f, {})
+            for a, v in kfill.items():
+                if a in self.CH:
+                    setattr(k, a, v)
             for a in BODY + ("ease", "arc", "slide", "lift", "color", "tr"):
                 if a in kw:
                     setattr(k, a, kw[a])
@@ -369,6 +452,8 @@ class Actor:
                 if name + "_ease" in kw:
                     k.lease[name] = kw[name + "_ease"]
                 trel = None
+                if spec is None and name in kfill and old is not None and old.mode == "fk" and old.trel is None:
+                    spec = kfill[name]                     # smooth: FK uzuv kendi anahtarlari arasinda akar
                 if spec is None:
                     if old is None:
                         raise ValueError(f"{self.name} {name} ilk anahtarda verilmeli")

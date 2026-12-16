@@ -161,12 +161,19 @@ def choreo(mkr, ig, by):
     ig.k(tl + 6, x=xi, ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
 
     # MKR aparkattan iner: kaldirdigi on ayak yere basar, aparkat kolu bukulerek iner
-    mkr.k(3, x=236, h=95, lean=4, chest=2, neck=8, ba=(46, -126), ba_hint=(0, 1), fa=(100, -14),
-          fl=Foot(210), bl=Foot(256), ease="i")
-    mkr.k(6, x=234, h=93, lean=7, chest=4, neck=12, ba=(58, -118), ease="io")   # yumruk cenede bir an
-    mkr.k(10, x=233, h=94, lean=6, chest=3, neck=12, ba=(84, -32), fa=(96, -22), ease="io")
-    mkr.k(12, h=96, lean=5, chest=2, neck=10, ease="io")
+    # Tek akista: on ayak basar, agirlik dizlerde emilir (kalca bir kez coker, yavasca kalkar);
+    # aparkat kolu once dirsekten duser (yumruk yuzun onunden gecer), sonra azalan hizla asagi
+    # salinir. Hicbir kanal bir anahtarda durup yeniden hizlanmaz; kafa I.G'yi yere kadar izler.
+    mkr.k(3, x=236, h=95, lean=3.4, chest=1.4, neck=8, ba=(20, -92), fa=(104, -19),
+          fl=Foot(210), bl=Foot(256), ease="io")
+    mkr.k(6, x=234.2, h=92.8, lean=4.6, chest=1.9, neck=11, ba=(62, -112), fa=(99, -20.5), ease="io")
+    mkr.k(10, x=233.3, h=94.6, lean=5, chest=2, neck=15, ba=(80, -70), fa=(97, -21.5), ease="io")
+    mkr.k(16, x=233.0, h=95.8, neck=19.5, ba=(84, -32), fa=(96, -22), ease="io")
+    mkr.k(20, h=96, neck=21, ease="io")             # yerdeki I.G'ye bakar
     xm = 233.0
+    # bakisi I.G'yi izler: I.G dogrulup ayaga kalkarken basini kaldirir
+    mkr.k(tl + 18, neck=21, ease="io")
+    mkr.k(tl + 33, neck=9, ease="io")
 
 
     # ================= B. I.G kalkar: dirsekler -> oturur -> comelir -> ayakta; geri cekilir
@@ -177,8 +184,8 @@ def choreo(mkr, ig, by):
     ig.k(t, x=xi + 2, h=10, lean=-30, chest=8, neck=0, ba=(16, -8), fa=(24, -14),
          bl=Foot(xi + 44), bl_hint=(0.3, -1), fl=Foot(xi + 50), fl_hint=(0.3, -1), ease="io")   # dogrulup oturur
     t += 5
-    ig.k(t, x=xi + 24, h=42, lean=32, chest=8, neck=-16, ba=Rel(12, 40), ba_hint=(0, 1), fa=Rel(18, 34),
-         fa_hint=(0, 1), bl_hint=(1, -0.3), fl_hint=(1, -0.3), ease="io")   # one atilip comelir
+    ig.k(t, x=xi + 24, h=42, lean=32, chest=8, neck=-16, ba=(80, -26), fa=(74, -22),
+         bl_hint=(1, -0.3), fl_hint=(1, -0.3), ease="io")                  # one atilip comelir
     t += 6
     x_st = xi + 26
     ig.k(t, x=x_st, h=94, lean=6, chest=2, neck=-4, ba=(88, -10), fa=(86, -16), bl=Foot(x_st - 26),
@@ -195,18 +202,22 @@ def choreo(mkr, ig, by):
     # MKR'nin bakisi altinda geri cekilir (once arka ayak, sonra on ayak): menzil disina
     t += 5
     n_back = 3
+    x0r = x_st - 3
+    T = 4 * n_back + 4                      # son adimdan sonra 4 karede yavaslayip durur
+    xr = lambda k: x0r - (x0r - x_s) * rig.EASE["io"](k / T)
     step_b = (x_st - x_s) / n_back
     for i in range(n_back):
         xb = x_st - step_b * (i + 1)
-        ig.k(t + 2, x=xb + step_b * 0.45, h=93, bl=Foot(xb - 24), lift=10, ease="io")
-        ig.k(t + 4, x=xb, h=94, fl=Foot(xb + 22), lift=8, ease="io")
-        t += 4
+        ig.k(t + 4 * i + 2, x=xr(4 * i + 2), h=93, bl=Foot(xb - 24), lift=10, ease="io")
+        ig.k(t + 4 * i + 4, x=xr(4 * i + 4), h=94, fl=Foot(xb + 22), lift=8, ease="io")
+    ig.k(t + T, x=x_s, ease="io")
+    t += 4 * n_back
     bl_ig = x_s - 24
     # agzindaki kani siler, eline bakar, yumrugunu sikip gardini alir
     ig.k(t + 3, fa=Rel(12, -20), fa_hint=(0, 1), neck=0, ease="io")
     ig.k(t + 6, fa=Rel(44, -6), fa_hint=(0, 1), neck=-6, ease="o")
-    ig.k(t + 10, fa=Rel(26, 14), fa_hint=(0, 1), neck=18, ease="io")   # elindeki kana bakar
-    ig.k(t + 14, neck=16, ease="io")
+    ig.k(t + 11, fa=Rel(26, 14), fa_hint=(0, 1), neck=18, ease="io")   # elindeki kana bakar
+    ig.k(t + 15, neck=16, ease="io")
     t += 17
     ig.k(t, h=92, lean=4, chest=2, neck=-8, ba=Rel(12, -26), ba_hint=(0, 1), fa=Rel(26, -22),
          fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
@@ -282,12 +293,14 @@ def choreo(mkr, ig, by):
     ig.k(tl2 + 6, x=xl - slide(6), ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
     xf = xl - slide(8)
     ig.k(tl2 + 8, x=xf, ease="io")                                        # kayar, durur
-    # MKR: dizi indirir (one basar), birakir, dogrulur
-    mkr.k(tk + 3, bl=(-th_k + 20, 100), fa=(100, -30), ease="o")
-    mkr.k(tk + 7, x=xmk - 8, h=93, lean=6, chest=4, neck=10, bl=Foot(xmk - 36), lift=6, ba=(84, -30),
-          fa=(94, -24), ease="io")
+    # MKR: dizi indirip one basar, birakir; govde azalan hizla (sonumlenerek) dogrulur
+    mkr.k(tk + 3, x=xmk - 1, lean=-5, chest=0, neck=16, bl=(-th_k + 20, 100), fa=(100, -30), ease="o")
+    mkr.k(tk + 6, x=xmk - 4.5, h=93, lean=2, chest=3, neck=13, bl=Foot(xmk - 36), lift=6, ba=(80, -36),
+          fa=(97, -27), ease="io")
+    mkr.k(tk + 10, x=xmk - 7, h=94.8, lean=4.4, chest=2.4, neck=11, ba=(82, -32), fa=(95, -25), ease="io")
+    mkr.k(tk + 15, x=xmk - 7.8, h=95.7, lean=4.9, chest=2.1, neck=10.2, ba=(84, -30), fa=(94, -24), ease="io")
+    mkr.k(tk + 20, x=xmk - 8, h=96, lean=5, chest=2, neck=10, ease="io")
     xm2 = xmk - 8
-    mkr.k(tk + 11, h=96, lean=5, chest=2, neck=10, ease="io")
 
     # ================= F. I.G kalkmaya calisir, coker; MKR yavasca gelir, ustunde durur
     t = tl2 + 17
@@ -302,8 +315,9 @@ def choreo(mkr, ig, by):
     stride = (xm2 - stand) / steps
     end_f, end_x, _ = walk(mkr, tk + 26, xm2, -1, steps, frames=10, stride=stride, lead="bl", lean=8,
                            chest=3, neck=10, arm_swing=8.0, first_contact=False, smooth=True)
-    mkr.k(end_f + 4, x=end_x - 4, lean=12, chest=6, neck=26, ba=(84, -30), fa=(94, -26),
+    mkr.k(end_f + 4, x=end_x - 3, lean=10.5, chest=5, neck=21, ba=(84, -30), fa=(94, -26),
           ease="io")                                                     # agirligi one verip asagi bakar
+    mkr.k(end_f + 10, x=end_x - 4, lean=12, chest=6, neck=26, ease="io")    # yavaslayarak yerlesir
     global N
     N = end_f + 20
     mkr.k(N, ease="io")                                                  # sabit tutus (nefes yok)

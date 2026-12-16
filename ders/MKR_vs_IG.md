@@ -138,3 +138,32 @@ Gerçekçilik puanı (STIL §11, /10):
   Önceden ayak yere basarken bacak ve kollar tek karede seğiriyordu.
 - Bu seçenekler varsayılan olarak kapalı. `dovus.piv` bayt bayt aynı kaldı.
 - Denetim (`jitter.py`, eklem hızının kare kare yön değiştirmesi): I.G'de 3+ eklemin birden ters döndüğü kareler yalnızca kasıtlı hareketlerde kaldı. Bunlar yumruk hazırlığı, savrulurken bacakların toplanıp açılması ve uzanan kol.
+
+### Yere inişten sonra "tak diye durma" (kullanıcı: "ama bak tak diye durdu mkr yere indikten sonra")
+
+Sorun: MKR aparkattan inince ön ayağını basıp ~12 karede donuyordu.
+- Ayak basma anahtarı 'i' ile tam hızda varıyordu, sonraki aralık sıfır hızla başlıyordu.
+- Kol çeneye gelip 4 kare bekliyor, sonra yeniden hızlanıp iniyordu.
+- 1042'den yakalamaya (1112) kadar beden tamamen sabitti.
+
+Düzeltme:
+- İniş tek akış:
+  - ön ayak basar, kalça bir kez çöker (h 95→92,8) ve yavaşça kalkar;
+  - yalın, eğilme, göğüs ve x hiç geri dönmez (monoton);
+  - kol önce dirsekten düşer, yumruk yüzün önünden geçer, sonra azalan hızla aşağı sallanır;
+  - yumruk hızı (px/kare): 8, 17, 16, 12, 10, 8, 9, 11, 12, 10, 8, 7, 6, 5, 3, 1, 0. Arada durup yeniden kalkma yok.
+  - Beden ~1 sn'de (1046) sönümlenerek yerleşir.
+- Bakış: MKR'nin başı uçan I.G'yi yere kadar izler (boyun 8→21, aşağı bakar). I.G doğrulup ayağa kalkarken (1059–1074) başını kaldırır (21→9).
+  Bu nefes ya da boşta kıpırtı değil; amaçlı, yavaş bir hareket.
+- `hermite_io` teğetleri Fritsch–Carlson: komşu eğimlerin ortalaması, küçük eğimin 3 katıyla sınırlı. Aşma ve titreme olmaz; yavaşlama yumuşak.
+- `Actor.channel_fill()` (yalnız smooth aktörde), anahtarlar kanal kanal yorumlanır:
+  - Gövde değeri vermeyen anahtar (yalnız kol/ayak) gövdeyi dondurmaz. Gövde önceki ve sonraki gövde anahtarı arasında akar.
+  - Gövde anahtarında verilmeyen tek kanal, o kanalın iki yanındaki açık değeri ≤12 kare aralıklıysa arasından akar.
+    Örnek hata: yalnız boyun veren silme anahtarı I.G'nin geri çekilme x'ini 3 kare dondurup sonra tek karede 9 px sıçratıyordu (1096). Düzeldi.
+  - Uzak aralıkta eski tutma kuralı geçerli. İlk denemede her kanal 80 kare boyunca kayıyordu, bu yüzden sınır konuldu.
+  - FK uzuv, iki yanındaki FK değeri ≤12 kare aralıklıysa arasından dolar.
+- I.G'nin çömelme kolları içeri çekildi: (80,−26)/(74,−22). Kalkarken eli MKR'nin kaval kemiğine değmiyor (1067–68 teması gitti).
+- Denetim (`stops.py`: bir karede >3 px giden eklemin sonraki karede %35'in altına düşmesi):
+  - MKR'de inişten sonra yalnız ön ayağın yere basması kaldı (doğal temas).
+  - Kalanlar kasıtlı: yakalama, diz darbesi, ayak basmaları.
+  - `dovus.piv` md5'i değişmedi (27dfaf25…).

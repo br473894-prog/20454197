@@ -13,8 +13,8 @@ Kaynak dosya: kullanıcının `MKR_vs_IG_MAIN.piv` dosyası. Dosya depoya eklenm
 |---|---|---|
 | **MKR** | Pivot'un yerleşik çöp adamı, siyah (renk değişikliği yok). Silahı tırpan ("Scythe of MidKnight"), siyaha boyanmış. | Bilgisayar virüsü, kötü karakter. |
 | **I.G** | Yerleşik çöp adam, koyu zeytin `#646400`. Güçlenince açık sarı-zeytin `#919100`. Silahı glaive (mızrak). | Antivirüs ("I.G Software"), kahraman. |
-| **TK** | Yerleşik çöp adam, açık zeytin `#808000`. | I.G'nin kız kardeşi ("Yo, sister"). |
-| **YETO** | Yeşil. Silahı "Split Soul Katana". Her cümlesi "Ga" diye başlar. | MKR'nin yardımcısı. |
+| **TK** | Yerleşik çöp adam, açık zeytin `#808000`. | I.G'nin **ablası** ("Yo, sister"). |
+| **YETO** | Yeşil. Silahı "Split Soul Katana". Her cümlesi "Ga" (aga) diye başlar. | MKR'nin **ağası** (abisi); MKR de ona "Ga" der. |
 
 Diğer ortak noktalar:
 - Etiketler (MKR, I.G, TK, YETO) kafanın üstünde küçük yazı figürleri olarak durur.
@@ -32,15 +32,15 @@ Diğer ortak noktalar:
    - YETO, I.G'yi "MUDA MUDA" yumruk yağmuruyla ezer. I.G: "THIS IS NOT GOOD... I'M GONNA DIE!".
 4. **420–546** (kullanıcının kısmı başlar).
    - MKR, TK'yi duvara çiviler ve gider. TK kurtulur.
-   - I.G karanlık bir boşluğa düşer. TK onu yerde bulur ve enerjiyle iyileştirir.
+   - I.G karanlık bir boşluğa düşer. TK onu yerde bulur; ikisi **güçlerini birleştirir**.
    - Güçlenen I.G, YETO'yu tek yumrukta öldürür (kan efekti).
 5. **548–674.** MKR arkadan gelip TK'yi öldürür.
    - I.G: "How dare you take away her life?! HOW DARE YOU!" MKR güler: "ouhhahah".
    - I.G sarı parlayarak güçlenir, büyük patlamalar olur.
 6. **676–798.** MKR yerde oturuyor. "MKR: Look I.G. This is your last chance. Join me."
-   - I.G el sıkışır ("You made the right decision"), sonra ihanet eder: MKR'nin kafasına vurur, kan çıkar, ekranda "404" yazar.
+   - I.G el sıkışır ("You made the right decision"), sonra ihanet eder: MKR'nin **kolunu koparır/parçalar**, kan çıkar, ekranda "404" yazar.
 7. **800–946.** Mavi ekran: ":( Your PC ran into a problem". Sonra ":) you need to suffer", ekran kırmızıya döner.
-   - MKR bozuk (glitch) hâlde ayağa kalkar ve beyaz siluetlerle dönüşür.
+   - MKR glitch'lenir, **rejenerasyonla kollarını yeniden çıkarır**, beyaz siluetlerle dönüşür.
    - I.G uzaktan bakarken MKR kırmızı aura ve uçan kayalarla güç toplar.
 8. **948–1030.** MKR ışınlanıp I.G'yi duvara yapıştırır.
    - Geri dönüşler: reddedilen teklif, YETO'nun ölümü, el sıkışma ihaneti.
@@ -49,6 +49,9 @@ Diğer ortak noktalar:
    - 1023–1028: I.G'yi yakalayıp savurur. Siyah-beyaz siluet impact kareleri ve savurma izi var.
    - 1029–1030: zemin kadrajdan çıkar (havadayız). MKR kolu yukarıda, aparkatla I.G'yi havaya fırlatmış.
    - **Devam buradan:** I.G havada, MKR altında. Konumlar: I.G (134,145), MKR (240,167), ikisinin de ölçeği 1.0.
+   - Durum (kullanıcı): MKR aşırı sinirli ve I.G'yi dövüyor. Silah yok, artık el ele dövüş var.
+     Sonu kullanıcı belirleyecek ("sonunda farklı şeyler düşünüyorum").
+   - Kullanıcının stilinde durgunluk %60, ama bunu kopyalamak zorunlu değil ("sende yapmana gerek yok").
 
 ## Kullanıcının stili (kare 420–1030 ölçümü)
 
@@ -77,3 +80,46 @@ Kullanıcı, render'larımda bazı figürlerin bozuk göründüğünü söyledi.
    - Kanıt: kalp figürünün lobları tam π değerinde, yani yarım daire. Değerler 4,75'e kadar çıkıyor.
    - Eski yay fonksiyonu ayrıca yalnızca yarım dairede B noktasında bitiyordu.
 3. **Dolgular (polygon) bükülü kenarları izlemiyordu.** Pivot 5 sürüm notu: "Polygons with bent lines". Bu yüzden smear, kan ve tırpan sivri üçgenlere dönüyordu.
+
+## Devam, parça 1: kare 1031–1200 (`mkr_devam.py`)
+
+Kullanıcının dosyası olduğu gibi okunur, sonuna 170 kare eklenir (18 fps'te ≈ 9,4 sn).
+İlk anahtar, kare 1030'daki iki pozdan birebir çıkarılır (açı hatası 0), yani geçişte sıçrama yok.
+
+```
+python3 mkr_devam.py MKR_vs_IG_MAIN.piv   ->  cikti/MKR_vs_IG_devam.piv
+```
+
+| Kareler | Olay |
+|---|---|
+| 1031–1047 | I.G aparkatın hızıyla (x −3,3, h +4,2 kare başına; 1029→1030'dan ölçüldü) yer çekimiyle düşer, sırtüstü çarpar, seker. Toz + küçük sarsıntı. MKR kaldırdığı dizi indirir, yumruğu bir an çenede tutup indirir. |
+| 1047–1072 | I.G sersem yatar, kafasını kaldırır, oturur, çömelir, ayağa kalkar. MKR yalnızca ağır soluyarak bakar. |
+| 1072–1110 | I.G MKR'nin bakışı altında üç adım geri çekilir (yumruk menziline göre hesaplanır). Ağzındaki kanı siler, eline bakar, gardını alır. |
+| 1110–1118 | I.G atılıp düz yumruk atar. MKR yumruğu yüzünün ~46 px önünde avucunda yakalar. İkisi de zorlanır. |
+| 1118–1132 | MKR yumruğu burup aşağı bastırır, I.G acıyla tek dizine çöker. MKR öne adım alır, arka ayağı kalkar, diz alttan gelir. |
+| 1132–1135 | **Diz yüzüne.** Kullanıcının impact kareleri: siyah zemin + beyaz karakter + gri yaylar, sonra ters renk (beyaz/siyah yaylar). Beyaz parlama halkaları, kan, büyük sarsıntı. |
+| 1135–1150 | I.G geriye savrulur, sırtüstü düşer, kayar. MKR dizini indirir, doğrulur. |
+| 1150–1200 | I.G kafasını kaldırıp elini uzatır, kalkamaz, çöker. MKR iki ağır adımla gelir, ayaklarının dibinde durup ona bakar. **Son kullanıcının.** |
+
+Teknik notlar:
+
+- Havadaki her kare fizikle hesaplanır (`fly`): yer çekimi 3 px/kare², yere değdiği karede durur. Uzuvlar ara pozdan geçer: bacaklar toplanır, uzanıp MKR'ye değmez.
+- `rig.Actor.k` aynı kareye verilen ikinci anahtarı artık birleştirir. Eskiden sıfır uzunluklu bir ara oluşuyordu ve pozda sıçrama yapıyordu. `dovus.piv` bundan etkilenmedi (bayt bayt aynı).
+- Kamera kullanıcının sahnesindeki gibi sabittir. Yalnızca yerde kayan I.G kadrajdan taşacakken yumuşakça sola kayar. Sarsıntılar kullanıcının ölçüsündedir (~2–3°, sönüm 0,65).
+- 1029–1030'da zemin yok (kullanıcının kareleri), 1031'de zemin geri gelir.
+
+Denetim (her karede otomatik, `qa.py`):
+
+- zeminin altına giren uzuv;
+- iki karakterin istenmeyen teması;
+- yerdeki ayağın kayması;
+- dirsek/diz ters dönmesi;
+- tek karede 55°'den büyük açı sıçraması.
+
+217 bulgudan 27'ye inildi. Kalanlar kasıtlıdır: yakalama/diz temasları ve otururken ayakların içe çekilmesi.
+
+Gerçekçilik puanı (STIL §11, /10):
+
+| Fizik/ağırlık | Uzuv/poz | Hareket sebebi | Vuruş | Okunurluk/zamanlama | Kamera/VFX |
+|---|---|---|---|---|---|
+| 8 | 7 | 8 | 7 | 7 | 8 |

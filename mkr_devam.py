@@ -1,0 +1,445 @@
+"""
+MKR vs I.G – kullanicinin projesine devam (kare 1031'den itibaren).
+
+    python3 mkr_devam.py "MKR_vs_IG_MAIN.piv"   -> cikti/MKR_vs_IG_devam.piv
+
+Kullanicinin dosyasi oldugu gibi okunur, sonuna yeni kareler eklenir (onceki kareler degismez).
+Tuval 400x300, 18 fps. Karakterler Pivot'un yerlesik cop adami (nesne turu 1):
+    MKR  siyah (renk degisikligi yok), olcek 1.01, nesne kimligi 2706
+    I.G  #646400, olcek 1.0, nesne kimligi 2422
+Ilk anahtar kare, dosyanin son karesindeki (1030) pozlardan birebir cikarilir: gecis kesintisiz.
+
+Parca 1 (kullanici: "MKR asiri sinirli ve I.G'yi dovuyor, silah yok, el ele dovus"):
+  A  I.G aparkatin hiziyla havada; yercekimiyle sirtustu yere carpar, seker.  MKR yere iner, solur.
+  B  I.G kalkar (oturur, comelir, ayaga), MKR'nin bakisi altinda geri cekilir, kanini siler, gard alir.
+  C  I.G atilip yumruk atar; MKR yumrugu avucunda yakalar, ikisi de zorlanir.
+  D  MKR yumrugu burup asagi bastirir; I.G aciyla tek dizine coker.
+  E  MKR one adim alip yuzune diz atar: impact kareleri, kan, sarsinti; I.G geriye savrulur.
+  F  I.G kalkmaya calisir, coker.  MKR iki agir adimla gelip ayaklarinin dibinde durur.  (son kullanicinin)
+"""
+import math
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rig  # noqa: E402
+from pivot_format import Animation, Frame, Instance  # noqa: E402
+from render_piv import BUILTIN  # noqa: E402
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+FPS = 18
+G = 265.0                         # ayaklarin bastigi cizgi (kullanicinin sahnesinde olculen)
+rig.configure(ground=G, scale=1.0)
+from rig import Actor, P, Rel, Tr, Foot, Ref, body_points, walk  # noqa: E402
+
+MKR_ID, IG_ID = 2706, 2422
+IG_COL = (0x64, 0x64, 0x00)
+BLOOD = (0xC0, 0x00, 0x00)
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+GRAV = 3.0                        # px / kare^2 (boy ~217 px = 2.17 m, 18 fps)
+BG_BLACK = 7                      # kullanicinin "siayh" arka plani (impact kareleri)
+N = 0                             # yeni kare sayisi (choreo() belirler)
+
+
+def fwd_deg(theta, face):
+    """Dunya acisi (radyan) -> one bakan uzayda derece (rig'in A() donusumunun tersi)."""
+    return math.degrees(math.atan2(math.sin(theta), math.cos(theta) * face))
+
+
+def pose_of(ins, face):
+    """Kullanicinin yerlesik cop adam nesnesinden rig anahtar degerleri."""
+    d = [fwd_deg(t, face) for t in ins.angles]
+    out = dict(x=ins.x, h=G - ins.y, face=face, lean=d[0] + 90, chest=rig.wrap(d[1] - d[0]),
+               neck=rig.wrap(d[2] - d[1]))
+    for name, (up, lo, _) in list(Actor.ARMS.items()) + list(Actor.LEGS.items()):
+        out[name] = (d[up], rig.wrap(d[lo] - d[up]))
+    return out
+
+
+def place(face, lean, chest, neck, point, target):
+    """Govde noktasi (`point`: chest/head/...) `target`a gelsin diye kalca (x, h)."""
+    p = body_points(0.0, 0.0, face, lean, chest, neck)[point]
+    return target[0] - p[0], p[1] - target[1]
+
+
+# ------------------------------------------------------------------ efekt kayitlari
+EFFECTS = []      # (t, kind, params)
+SHAKES = []       # (t, derece, kare)
+IMPACT = {}       # t -> 'black' | 'invert'
+
+
+def blood(t, at, direction, s0=0.3, s1=0.55, n=4):
+    """Kullanicinin kan efekti (blood violence 6): kucuk baslar, buyurken solar. direction: ekran derecesi."""
+    for i in range(n):
+        u = i / max(1, n - 1)
+        EFFECTS.append((t + i, "blood", dict(at=at, rot=direction - 221.0, scale=s0 + (s1 - s0) * u,
+                                             tr=int(255 * u ** 1.5))))
+
+
+def glow(t, at):
+    """Impact karesinde beyaz halkalar (kullanicinin 1028. karesindeki gibi)."""
+    for sc, tr in ((1.45, 70), (2.25, 124), (4.3, 180)):
+        EFFECTS.append((t, "glow", dict(at=at, scale=sc, tr=tr)))
+
+
+def arcs(t, root, base_deg, color, scale=1.8):
+    """Impact karesinde savrulma yaylari: kullanicinin 1023-1027. karelerindeki ucluyle ayni
+    (iki bukulu +-0.54, ortada duz ve biraz kisa; acilar +-16 derece)."""
+    for da, ln, sc, bend in ((-16, 86.9, 1.0, 0.54), (16, 86.9, 1.0, -0.54), (0, 76.6, 1.1, 0.0)):
+        EFFECTS.append((t, "arc", dict(at=root, deg=base_deg + da, scale=scale * sc, bend=bend,
+                                       color=color, length=ln, key=(da, scale))))
+
+
+def dust(t, at, s0=0.25, s1=0.5, n=5):
+    """Yere carpista kalkan gri toz (Explosion Smoke 2), buyurken solar."""
+    for i in range(n):
+        u = i / max(1, n - 1)
+        EFFECTS.append((t + i, "dust", dict(at=at, scale=s0 + (s1 - s0) * u, tr=int(110 + 140 * u))))
+
+
+def shake(t, deg, n=6):
+    SHAKES.append((t, deg, n))
+
+
+# ------------------------------------------------------------------ koreografi
+DEBUG = {}
+
+
+def fly(a, t0, x0, h0, vx, vh, lean0, lean1, h_land, lim0, lim1, body0=None, body1=None, lease="o",
+        limm=None):
+    """Havadaki govde: her kare bir anahtar. Yukseklik yercekimiyle, yere degdigi karede durur.
+    lim0/lim1: uzuvlarin (FK) basta ve iniste degerleri; aradaki kareler `lease` ile.
+    Donus: (inis karesi, inis x)."""
+    n = 1
+    while h0 + vh * n - 0.5 * GRAV * n * n > h_land:
+        n += 1
+    for s in range(1, n + 1):
+        u = s / n
+        ul = rig.EASE[lease](u)
+        kw = dict(x=x0 + vx * s, h=max(h_land, h0 + vh * s - 0.5 * GRAV * s * s),
+                  lean=lean0 + (lean1 - lean0) * u, ease="lin")
+        for nm, v1 in lim1.items():
+            v0, w = lim0[nm], ul
+            if limm and nm in limm:                      # ara poz: once ona, sonra inis pozuna
+                if u <= 0.5:
+                    v1, w = limm[nm], rig.EASE[lease](u * 2)
+                else:
+                    v0, w = limm[nm], rig.EASE[lease](u * 2 - 1)
+            kw[nm] = (v0[0] + (v1[0] - v0[0]) * w, v0[1] + (v1[1] - v0[1]) * w)
+        for nm, v1 in (body1 or {}).items():
+            kw[nm] = body0[nm] + (v1 - body0[nm]) * ul
+        a.k(t0 + s, **kw)
+    return t0 + n, x0 + vx * n
+
+
+# sirtustu yatan I.G (yuz +1: kafa solda, ayaklar sagda); dizler hafif kalkik
+LIE = dict(h=10, lean=-90, chest=0, neck=10)
+LIE_LIMBS = dict(ba=(-166, 2), fa=(182, 2), bl=(-40, 80), fl=(-30, 70))
+KNEE_UP = dict(bl_hint=(0.3, -1), fl_hint=(0.3, -1))         # yatarken dizler yukari bakar
+ARMS_SIDE = dict(ba=(-8, 4), fa=(-4, 2))                       # yatarken kollar govde boyunca
+
+
+def choreo(mkr, ig, by):
+    cast = {"MKR": mkr, "IG": ig}
+    m0 = pose_of(by[MKR_ID], -1)
+    g0 = pose_of(by[IG_ID], 1)
+    mkr.k(0, ease="lin", **m0)
+    ig.k(0, ease="lin", **g0)
+
+    # ================= A. I.G aparkatla havada -> sirtustu yere (fizik)
+    # 1029->1030 arasi olculen hiz: kare basina x -3.3, h +4.2
+    lim0 = {n: g0[n] for n in ("ba", "fa", "bl", "fl")}
+    tl, xi = fly(ig, 0, g0["x"], g0["h"], -3.3, 4.2, g0["lean"], -88, LIE["h"], lim0, LIE_LIMBS,
+                 dict(chest=g0["chest"], neck=g0["neck"]), dict(chest=0, neck=-6), lease="io",
+                 limm=dict(bl=(30, 120), fl=(14, 120), ba=(-70, -50), fa=(150, -40)))
+    shake(tl, 1.4, 4)
+    dust(tl, (xi - 40, G))
+    ig.k(tl + 2, x=xi - 3, h=18, lean=-84, neck=4, ba=(-150, -16), fa=(176, -10), bl=(-52, 96), fl=(-30, 52),
+         ease="o", **KNEE_UP)                                            # sekme
+    xi -= 5
+    ig.k(tl + 4, x=xi, ease="i", **LIE, **LIE_LIMBS, **KNEE_UP)
+    ig.k(tl + 7, chest=3, neck=12, ease="io")                           # sersem
+
+    # MKR aparkattan iner: kaldirdigi on ayak yere basar, aparkat kolu bukulerek iner
+    mkr.k(3, x=236, h=95, lean=4, chest=2, neck=8, ba=(46, -126), ba_hint=(0, 1), fa=(100, -14),
+          fl=Foot(210), bl=Foot(256), ease="i")
+    mkr.k(6, x=234, h=93, lean=7, chest=4, neck=12, ba=(58, -118), ease="io")   # yumruk cenede bir an
+    mkr.k(10, x=233, h=94, lean=6, chest=3, neck=12, ba=(84, -32), fa=(96, -22), ease="io")
+    mkr.k(12, h=96, lean=5, chest=2, neck=10, ease="io")
+    xm = 233.0
+
+    def breathe(t0, t1, period=6):
+        """Agir, ofkeli soluk: omuzlar (gogus) ve kafa birlikte inip kalkar; yumruklar sikili."""
+        t, up = t0, True
+        while t + period // 2 <= t1:
+            t += period // 2
+            c = 6 if up else 1
+            mkr.k(t, chest=c, neck=9 + c, ba=(84, -28 - c), fa=(94, -22 - c), ease="io")
+            up = not up
+        return t
+
+    # ================= B. I.G kalkar: dirsekler -> oturur -> comelir -> ayakta; geri cekilir
+    t = tl + 14
+    ig.k(t - 4, neck=18, ba=(-110, 80), fa=(-116, 86), ease="io")       # kollar dirsekten bukulup gelir
+    ig.k(t, h=11, lean=-84, neck=26, chest=4, ease="io", **ARMS_SIDE)  # kafasini kaldirir, kollar yanda
+    t += 6
+    ig.k(t, x=xi + 2, h=10, lean=-30, chest=8, neck=0, ba=(16, -8), fa=(24, -14),
+         bl=Foot(xi + 44), bl_hint=(0.3, -1), fl=Foot(xi + 50), fl_hint=(0.3, -1), ease="io")   # dogrulup oturur
+    t += 5
+    ig.k(t, x=xi + 24, h=42, lean=32, chest=8, neck=-16, ba=Rel(12, 40), ba_hint=(0, 1), fa=Rel(18, 34),
+         fa_hint=(0, 1), bl_hint=(1, -0.3), fl_hint=(1, -0.3), ease="io")   # one atilip comelir
+    t += 6
+    x_st = xi + 26
+    ig.k(t, x=x_st, h=94, lean=6, chest=2, neck=-4, ba=(88, -10), fa=(86, -16), bl=Foot(x_st - 26),
+         bl_hint=(1, 0.15), fl_hint=(1, 0.15), lift=12, ease="io")      # ayaga kalkar, arka ayak geri
+    t_up = t
+    ig.k(t + 3, x=x_st - 3, h=92, neck=6, chest=4, ease="io")          # sendeler
+    # yumruk menzili: MKR'nin yakalayacagi nokta yuzunun ~46 px onunde, I.G'nin kolu neredeyse duz
+    mkr_lean, mkr_chest, mkr_neck = 3, 2, 8
+    head_m = body_points(xm, 96, -1, mkr_lean, mkr_chest, mkr_neck)["head"]
+    catch = (head_m[0] - 46, head_m[1] + 6)
+    lean_p, chest_p = 12, 6
+    x_ig = rig.reach_x(1, 92, lean_p, chest_p, catch, rig.ARM_REACH * 0.97)
+    x_s = x_ig - 30                                   # atilma adimi ~30 px
+    # MKR'nin bakisi altinda geri cekilir (once arka ayak, sonra on ayak): menzil disina
+    t += 5
+    n_back = 3
+    step_b = (x_st - x_s) / n_back
+    for i in range(n_back):
+        xb = x_st - step_b * (i + 1)
+        ig.k(t + 2, x=xb + step_b * 0.45, h=93, bl=Foot(xb - 24), lift=10, ease="io")
+        ig.k(t + 4, x=xb, h=94, fl=Foot(xb + 22), lift=8, ease="io")
+        t += 4
+    bl_ig = x_s - 24
+    # agzindaki kani siler, eline bakar, yumrugunu sikip gardini alir
+    ig.k(t + 3, fa=Rel(12, -20), fa_hint=(0, 1), neck=0, ease="io")
+    ig.k(t + 6, fa=Rel(44, -6), fa_hint=(0, 1), neck=-6, ease="o")
+    ig.k(t + 10, fa=Rel(26, 14), fa_hint=(0, 1), neck=18, ease="io")   # elindeki kana bakar
+    ig.k(t + 14, neck=16, ease="io")
+    t += 17
+    ig.k(t, h=92, lean=4, chest=2, neck=-8, ba=Rel(12, -26), ba_hint=(0, 1), fa=Rel(26, -22),
+         fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
+    breathe(10, t + 2)
+
+    # ================= C. atilip yumruk; MKR avucunda yakalar
+    t += 4
+    ig.k(t, h=88, lean=0, chest=-4, neck=-6, ba=Rel(10, -14), ba_hint=(0, 1), ease="io")   # hazirlik: yumruk geri
+    tp = t + 3
+    DEBUG.update(xi=xi, x_st=x_st, x_s=x_s, x_ig=x_ig, catch=catch, tl=tl, tp=tp)
+    ig.k(tp, x=x_ig, h=92, lean=lean_p, chest=chest_p, neck=-6, ba=P(*catch), ba_strike=True,
+         fa=Rel(20, -24), fl=Foot(x_ig + 28), lift=10, ease="o3")
+    mkr.k(tp - 3, h=96, lean=mkr_lean, chest=mkr_chest, neck=mkr_neck, ease="io")
+    mkr.k(tp, fa=P(catch[0] + 3, catch[1]), fa_hint=(-0.3, 1), fa_hold=True, neck=6, ease="o",
+          fa_delay=0.0)
+    shake(tp, 0.8, 3)
+    # I.G itmeye devam eder, iki kol da zorlanir
+    for i, d in enumerate((2.0, -1.0, 1.5, -0.5, 1.0)):
+        ig.k(tp + 1 + i, ba=P(catch[0] + d, catch[1] + d * 0.4), ba_hold=True, ease="lin")
+        mkr.k(tp + 1 + i, fa=P(catch[0] + 3 + d, catch[1] + d * 0.4), fa_hold=True, ease="lin")
+    t = tp + 6
+
+    # ================= D. MKR yumrugu sikip burer; I.G aciyla tek dizine coker
+    t += 5
+    xk = x_ig + 6
+    hold = (xm - 46, G - 124)
+    ig.k(t, x=xk, h=50, lean=26, chest=10, neck=-10, ba=P(hold[0] - 3, hold[1]), ba_hold=True,
+         fa=Rel(20, 10), fa_hint=(0, 1), bl=P(bl_ig, G - 3), bl_hint=(0.2, 1),
+         fl=Foot(x_ig + 28), ease="o")
+    mkr.k(t, h=94, lean=8, chest=6, neck=16, fa=P(*hold), fa_hold=True, fa_hint=(0.2, 1), ease="o")
+    tq = t
+    # ================= E. MKR one gelip yuzune diz atar (en buyuk vurus: impact kareleri)
+    head_k = body_points(xk, 50, 1, 22, 10, -6)["head"]
+    knee_pt = (head_k[0] + 10, head_k[1] + 8)
+    kh = G - knee_pt[1]
+    th_k = math.degrees(math.asin(max(-1, min(1, (kh - 95) / 50))))
+    xmk = knee_pt[0] + 50 * math.cos(math.radians(th_k))
+    DEBUG.update(xk=xk, knee=knee_pt, th_k=th_k, xmk=xmk)
+    # one adim: on ayak ileri, kalca on ayagin ustune; arka ayak yerde
+    grip = lambda x: (x - 30, G - 130)                 # MKR'nin tuttugu yumruk (kalcasinin onunde)
+    t = tq + 4
+    xm_s = xmk + 10
+    mkr.k(t, x=xm_s, h=92, lean=4, chest=4, neck=14, fl=Foot(xmk + 2), lift=8, fa=P(*grip(xm_s)),
+          fa_hold=True, ease="io")
+    ig.k(t, x=xk + 2, h=50, lean=22, chest=10, neck=-6, ba=P(grip(xm_s)[0] - 3, grip(xm_s)[1]),
+         ba_hold=True, ease="io")
+    # diz: arka ayak kalkar, diz alttan one-yukari
+    t += 2
+    mkr.k(t, x=xmk + 5, h=93, lean=0, chest=2, neck=16, bl=P(xmk + 46, G - 34), bl_hint=(1, 0.15), ease="io")
+    t += 2
+    mkr.k(t, x=xmk + 2, h=94, lean=-4, bl=(40, 104), ease="i")
+    tk = t + 2
+    mkr.k(tk, x=xmk, h=95, lean=-10, chest=-2, neck=18, bl=(-th_k, 112), ease="o")     # DIZ
+    ig.k(tk, x=xk + 2, h=50, lean=22, chest=10, neck=-6, ease="io")    # darbe anina kadar yerinde
+    IMPACT[tk + 1] = "black"
+    IMPACT[tk + 2] = "invert"
+    glow(tk + 1, (head_k[0] - 4, head_k[1]))
+    arcs(tk + 1, (knee_pt[0] + 6, knee_pt[1] + 6), 205, (0xCB, 0xCB, 0xCB))
+    arcs(tk + 2, (knee_pt[0] + 6, knee_pt[1] + 6), 205, WHITE)
+    arcs(tk + 2, (knee_pt[0] + 20, knee_pt[1] + 12), 205, BLACK, scale=2.26)
+    blood(tk + 3, (head_k[0] - 2, head_k[1]), 235, 0.35, 0.8, 5)
+    shake(tk + 3, 3.0, 7)
+    # I.G geriye savrulur: kafa once, govde arkadan; sirtustu yere
+    g_hit = dict(ba=(150, -20), fa=(170, -30), bl=(90, 90), fl=(50, 110))
+    ig.k(tk + 1, x=xk - 4, h=58, lean=-12, chest=-10, neck=-44, ease="o3", **g_hit)
+    tl2, xl = fly(ig, tk + 1, xk - 4, 58.0, -8.0, 8.0, -12, -88, LIE["h"], g_hit,
+                  dict(ba=(-170, -10), fa=(184, -16), bl=(-40, 80), fl=(-30, 70)),
+                  dict(chest=-10, neck=-44), dict(chest=0, neck=-4),
+                  limm=dict(bl=(60, 120), fl=(40, 130)))
+    shake(tl2, 1.6, 4)
+    dust(tl2, (xl - 40, G), 0.3, 0.6)
+    ig.k(tl2 + 2, x=xl - 10, h=18, lean=-82, neck=2, ba=(-150, -20), fa=(176, -10), bl=(-54, 100),
+         fl=(-30, 56), ease="o", **KNEE_UP)
+    ig.k(tl2 + 4, x=xl - 17, ease="i", **LIE, **LIE_LIMBS, **KNEE_UP)
+    xf = xl - 30
+    ig.k(tl2 + 9, x=xf, ease="o")                                         # kayar, durur
+    # MKR: dizi indirir (one basar), birakir, dogrulur
+    mkr.k(tk + 3, bl=(-th_k + 20, 100), fa=(100, -30), ease="o")
+    mkr.k(tk + 7, x=xmk - 8, h=93, lean=6, chest=4, neck=10, bl=Foot(xmk - 36), lift=6, ba=(84, -30),
+          fa=(94, -24), ease="io")
+    xm2 = xmk - 8
+    mkr.k(tk + 11, h=96, lean=5, chest=2, neck=10, ease="io")
+
+    # ================= F. I.G kalkmaya calisir, coker; MKR yavasca gelir, ustunde durur
+    t = tl2 + 17
+    ig.k(t - 4, neck=14, ba=(-110, 80), fa=(-116, 86), ease="io")
+    ig.k(t, neck=18, chest=4, ease="io", **ARMS_SIDE)
+    t += 6
+    ig.k(t, h=11, lean=-78, chest=6, neck=30, fa=(-40, -30), ease="io")   # basini kaldirir, eli MKR'ye uzanir
+    ig.k(t + 6, h=11, lean=-74, chest=8, neck=32, fa=(-52, -20), ease="io")   # kalkamaz
+    ig.k(t + 11, ease="i", **LIE, **ARMS_SIDE)                            # coker
+    ig.k(t + 24, chest=3, neck=14, ease="io")
+    breathe(tk + 12, tk + 24)
+    stand = xf + 122                     # on ayagi I.G'nin ayaklarinin hemen onunde
+    steps = 2
+    stride = (xm2 - stand) / steps
+    end_f, end_x, _ = walk(mkr, tk + 26, xm2, -1, steps, frames=10, stride=stride, lead="bl", lean=8,
+                           chest=3, neck=10, arm_swing=8.0, first_contact=False)
+    mkr.k(end_f + 4, lean=12, chest=6, neck=26, ba=(84, -30), fa=(94, -26), ease="io")   # asagi bakar
+    global N
+    N = end_f + 20
+    mkr.k(N, chest=8, neck=28, ease="io")
+    ig.k(N, chest=2, neck=12, ease="io")
+    DEBUG.update(tk=tk, tl2=tl2, xl=xl, xf=xf, end=end_f, end_x=end_x, N=N)
+    return cast
+
+
+# ------------------------------------------------------------------ cizim
+def find_fig(anim, name):
+    for i, f in enumerate(anim.figures):
+        if f.name == name:
+            return i + 2, f
+    raise KeyError(name)
+
+
+def colb(c):
+    return bytes(c) + b"\xff"
+
+
+def effect_instances(anim, t, next_id):
+    out = []
+    for (te, kind, p) in EFFECTS:
+        if te != t:
+            continue
+        if kind == "blood":
+            ti, f = find_fig(anim, "blood violence 6")
+            ang = [s.angle + math.radians(p["rot"]) for s in f.segments]
+            out.append(Instance(next_id(("blood", p["at"])), ti, ang, p["at"][0], p["at"][1],
+                                p["scale"], colb(BLOOD), p["tr"]))
+        elif kind == "dust":
+            ti, f = find_fig(anim, "Explosion Smoke 2")
+            out.append(Instance(next_id(("dust", p["at"])), ti, [s.angle for s in f.segments],
+                                p["at"][0], p["at"][1], p["scale"], colb((0x80, 0x80, 0x80)), p["tr"]))
+        elif kind == "glow":
+            ti, f = find_fig(anim, "charge stage 12")
+            out.append(Instance(next_id(("glow", p["scale"])), ti, [s.angle for s in f.segments],
+                                p["at"][0], p["at"][1], p["scale"], colb(WHITE), p["tr"]))
+        elif kind == "arc":
+            ti, f = find_fig(anim, "çıbuk")
+            out.append(Instance(next_id(("arc", p["key"])), ti, [math.radians(p["deg"])], p["at"][0],
+                                p["at"][1], p["scale"], colb(p["color"]), 0, lengths=[p["length"]],
+                                values2=[p["bend"]] if p["bend"] else None))
+    return out
+
+
+def camera_bytes(ox, rot, size):
+    return struct.pack("<ffdf", ox, 0.0, math.radians(rot), size)
+
+
+def camera_track(cast):
+    """Kullanicinin sahnesi sabit kamerali (kare 1030: kamera yok). Kamera yerinde durur; bir
+    karakter kadrajdan tasacak olursa yumusakca kayar. Vuruslarda sarsinti (kullanicinin olcusu)."""
+    want = []
+    for t in range(1, N + 1):
+        xs = []
+        for a in cast.values():
+            J, _ = a.joints_at(t, cast)
+            xs += [p[0] for p in J.values()]
+        lo, hi = min(xs) - 44, max(xs) + 30
+        off = 0.0 if lo >= 0 and hi <= 400 else (lo if lo < 0 else hi - 400)
+        want.append(min(0.0, off))
+    # ileriye bakan yumusatma: kamera tasmadan once kaymaya baslar
+    out, ox = [], 0.0
+    for t in range(1, N + 1):
+        tgt = min(want[t - 1:t + 8])
+        ox += (tgt - ox) * 0.22
+        rot = 0.0
+        for (ts, deg, n) in SHAKES:
+            if ts <= t < ts + n:
+                k = t - ts
+                rot += deg * (0.65 ** k) * (1 if k % 2 == 0 else -1)
+        out.append(camera_bytes(ox, rot, 1.0))
+    return out
+
+
+def build(anim):
+    last = anim.frames[-1]
+    by = {i.inst_id: i for i in last.instances}
+    mkr, ig = make_actors()
+    cast = choreo(mkr, ig, by)
+    # zemin: kullanicinin gri zemin cubugu (kare 1022'deki nesne)
+    ground = next(i for i in anim.frames[1022].instances if i.inst_id == 1841)
+    ids = {}
+    base = max(i.inst_id for fr in anim.frames for i in fr.instances) + 1
+
+    def next_id(key):
+        if key not in ids:
+            ids[key] = base + len(ids)
+        return ids[key]
+
+    cams = camera_track(cast)
+    frames = []
+    for t in range(1, N + 1):
+        mode = IMPACT.get(t)
+        if mode == "black":
+            chars = [ig.inst(t, cast, color=WHITE), mkr.inst(t, cast, color=WHITE)]
+            insts, bg = chars, BG_BLACK
+        elif mode == "invert":
+            chars = [ig.inst(t, cast, color=BLACK), mkr.inst(t, cast, color=BLACK)]
+            insts, bg = chars, 0
+        else:
+            chars = [ig.inst(t, cast, color=IG_COL), mkr.inst(t, cast)]
+            insts, bg = [ground] + chars, 0
+        insts = insts + effect_instances(anim, t, next_id)
+        frames.append(Frame(insts, tween=1, background=bg, camera=cams[t - 1]))
+    return frames, cast
+
+
+def make_actors():
+    mkr = Actor("MKR", MKR_ID, None, fig=BUILTIN, type_index=1, scale=1.01)
+    ig = Actor("IG", IG_ID, IG_COL, fig=BUILTIN, type_index=1, scale=1.0)
+    return mkr, ig
+
+
+if __name__ == "__main__":
+    src = sys.argv[1] if len(sys.argv) > 1 else "MKR_vs_IG_MAIN.piv"
+    anim = Animation.load_piv(src)
+    n0 = len(anim.frames)
+    new, _ = build(anim)
+    anim.frames.extend(new)
+    out = os.path.join(ROOT, "cikti", "MKR_vs_IG_devam.piv")
+    anim.save_piv(out)
+    back = Animation.load_piv(out)
+    assert back.to_bytes() == anim.to_bytes()
+    print(out, f"{n0} + {len(new)} kare; yeni kisim {len(new) / FPS:.1f} sn")

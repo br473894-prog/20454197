@@ -45,6 +45,21 @@ L_NECK = 33 * SCALE
 L_ARM = (38 * SCALE, 40 * SCALE)
 L_LEG = (50 * SCALE, 50 * SCALE)
 HEAD_R = 24.0            # kafanin dis yaricapi (cizgi kalinligi dahil)
+HEAD_OFF = 27.5          # omuzdan kafa merkezine (KJ/JK icin olculen deger)
+
+
+def configure(ground, scale):
+    """Baska bir proje icin zemin ve olcek (or. MKR vs I.G: 400x300 tuval, yerlesik cop adam 1.0)."""
+    global G, SCALE, L_TORSO, L_NECK, L_ARM, L_LEG, HEAD_R, HEAD_OFF, ARM_REACH, LEG_REACH
+    G, SCALE = ground, scale
+    L_TORSO = (32 * scale, 32 * scale)
+    L_NECK = 33 * scale
+    L_ARM = (38 * scale, 40 * scale)
+    L_LEG = (50 * scale, 50 * scale)
+    HEAD_R = 20 * scale
+    HEAD_OFF = 23 * scale
+    ARM_REACH = sum(L_ARM)
+    LEG_REACH = sum(L_LEG)
 BODY_POINTS = ("hip", "belly", "chest", "neck", "head")
 
 
@@ -165,7 +180,7 @@ def body_points(x, h, face, lean, chest, neck):
     j1 = (hip[0] + L_TORSO[0] * d0[0], hip[1] + L_TORSO[0] * d0[1])
     sh = (j1[0] + L_TORSO[1] * d1[0], j1[1] + L_TORSO[1] * d1[1])
     nk = (sh[0] + L_NECK * d2[0], sh[1] + L_NECK * d2[1])
-    hd = (sh[0] + 27.5 * d2[0], sh[1] + 27.5 * d2[1])
+    hd = (sh[0] + HEAD_OFF * d2[0], sh[1] + HEAD_OFF * d2[1])
     return dict(hip=hip, belly=j1, chest=sh, neck=nk, head=hd)
 
 
@@ -173,10 +188,11 @@ class Actor:
     ARMS = {"ba": (4, 6, 7), "fa": (5, 7, 8)}       # ust seg, alt seg, uc eklem
     LEGS = {"bl": (8, 10, 11), "fl": (9, 11, 12)}
 
-    def __init__(self, name, iid, color):
+    def __init__(self, name, iid, color, fig=None, type_index=None, scale=None):
         self.name = name
-        self.fig = FIG[name]
-        self.type = TYPE[name]
+        self.fig = fig if fig is not None else FIG[name]
+        self.type = type_index if type_index is not None else TYPE[name]
+        self.scale = scale              # None = modulun SCALE degeri
         self.iid = iid
         self.color = color
         self.raw = []
@@ -186,7 +202,13 @@ class Actor:
         self._cache = {}
 
     def k(self, f, **kw):
-        self.raw.append((f, kw))
+        # ayni kareye ikinci anahtar verilirse birlestir (sifir uzunluklu ara = pozda sicrama olurdu)
+        for i, (g, old) in enumerate(self.raw):
+            if g == f:
+                self.raw[i] = (f, {**old, **kw})
+                break
+        else:
+            self.raw.append((f, kw))
         self.keys = self.bkeys = None
         self._cache = {}
         return self
@@ -396,7 +418,8 @@ class Actor:
         def A(deg):
             r = math.radians(deg)
             return math.atan2(math.sin(r), math.cos(r) * face)
-        a = [0.0] * 14
+        n = len(self.fig.segments)
+        a = [0.0] * max(n, 14)
         a[0] = A(-90 + st["lean"])
         a[1] = A(-90 + st["lean"] + st["chest"])
         a[2] = A(-90 + st["lean"] + st["chest"] + st["neck"])
@@ -406,7 +429,7 @@ class Actor:
             up, lo, _ = (self.ARMS.get(name) or self.LEGS[name])
             u, r = st["limbs"][name]
             a[up], a[lo] = A(u), A(u + r)
-        return a
+        return a[:n]
 
     def joints_at(self, t, cast):
         st = self.state(t, cast)
@@ -417,7 +440,7 @@ class Actor:
                 up, lo, _ = self.ARMS[name]
                 lengths[up] *= k
                 lengths[lo] *= k
-        return self.fig.joints((st["x"], G - st["h"]), self.angles(st), SCALE, lengths), st
+        return self.fig.joints((st["x"], G - st["h"]), self.angles(st), self.scale or SCALE, lengths), st
 
     def point_at(self, name, t, cast=None):
         if name in BODY_POINTS:
@@ -437,7 +460,7 @@ class Actor:
                 up, lo, _ = self.ARMS[name]
                 lengths[up] *= k
                 lengths[lo] *= k
-        return Instance(iid or self.iid, self.type, self.angles(st), st["x"], G - st["h"], SCALE,
+        return Instance(iid or self.iid, self.type, self.angles(st), st["x"], G - st["h"], self.scale or SCALE,
                         col(c) if c else NOCOL, st["tr"] if tr is None else tr, lengths=lengths)
 
 

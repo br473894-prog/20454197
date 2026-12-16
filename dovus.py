@@ -1,5 +1,5 @@
 """
-KJ vs JK – yakin dovus (12 fps, 180 kare, her kare ayri cizilir).
+KJ vs JK – yakin dovus (12 fps, ~30 sn, her kare ayri cizilir; ara kareler elle).
 
     python3 dovus.py        -> cikti/dovus.piv
 
@@ -16,10 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clash import LIB, W, H, RED, PURPLE, WHITE, BLACK, GREY, fx, line, col, cam, shake_seq, bg_solid  # noqa: E402
 from pivot_format import Animation, Frame  # noqa: E402
 from rig import (Actor, P, Rel, Tr, Foot, Ref, G, reach_x, body_points, ARM_REACH, LEG_REACH,  # noqa: E402
-                 HEAD_R)
+                 HEAD_R, walk)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-N = 180
+N = 220
 rnd = random.Random(5)
 
 kj = Actor("KJ", 11, RED)
@@ -49,17 +49,28 @@ def bp(actor, f, name):
     return actor.point_at(name, f)
 
 
-# efekt / kamera kayitlari
-FXL = {f: dict(back=[], front=[]) for f in range(N)}
-SHAKE = [[0.0, 0.0] for _ in range(N)]
-IMPACT = {}          # kare -> (arka plan, karakter rengi)
-ORDER = {}           # kare -> one cizilecek karakter adi
+def place_shoulder(face, lean, chest, S):
+    """Omuz S noktasina gelsin diye govde (x, h): bukulu vuruslarda (aparkat) kol bicimini korur."""
+    sh = body_points(0.0, 0.0, face, lean, chest, 0.0)["chest"]
+    return S[0] - sh[0], sh[1] - S[1]
+
+
+# ------------------------------------------------------------------ zamanlama
+# Koreografi "vurus zamani"nda (orijinal kare numaralari) yazilir. Cikti kareleri bu zamandan
+# ornekleme ile uretilir: hizli araliklara ara kare eklenir (elle tween), vuruslarda tutus yapilir.
+SLOW = {}            # orijinal kare f -> f..f+1 araligi icin cikti kare sayisi (elle)
+HOLD = {}            # orijinal kare f -> o pozda kac ek kare durulsun (vurus tutusu)
+EVENTS = []          # (f, off, katman, instance): f aninin ilk cikti karesinden off kare sonra
+SHAKES = []          # (f, derece, kare, sicrama)
+SMEARS = []          # (aktor, eklem, f, kalinlik)
+IMPACT = {}          # orijinal kare -> (arka plan, karakter rengi): tek cikti karesi
+ORDER = {}           # orijinal kare -> one cizilecek karakter adi
 CAM_OVERRIDE = {}
+MAX_STEP = 52.0      # bir cikti karesinde bir eklemin gidebilecegi en fazla yol (piksel)
 
 
-def put(f, layer, ins):
-    if 0 <= f < N:
-        FXL[f][layer].append(ins)
+def put(f, layer, ins, off=0):
+    EVENTS.append((f, off, layer, ins))
 
 
 def spark(f, C, n=5, size=1.0, palette=((70, 70, 70),), jolt_dir=None):
@@ -73,28 +84,20 @@ def spark(f, C, n=5, size=1.0, palette=((70, 70, 70),), jolt_dir=None):
         put(f, "front", line(p, q, rnd.uniform(2, 4.5) * size, rnd.choice(palette)))
 
 
-def dust(f, x, s=0.35, n=1, spread=10):
+def dust(f, x, s=0.35, n=1, spread=10, off=0):
     for _ in range(n):
         xx = x + rnd.uniform(-spread, spread)
         rot = rnd.uniform(-0.5, 0.5)
         for i, (k, tr) in enumerate(((1.0, 83), (1.4, 177), (1.8, 233))):
-            put(f + i, "back", fx("Fig 11", xx, G - 10 * s / 0.35, s * k, rot, (157, 157, 157), tr))
+            put(f, "back", fx("Fig 11", xx, G - 10 * s / 0.35, s * k, rot, (157, 157, 157), tr), off + i)
 
 
 def shake(f, deg, n=4, jolt=0.0):
-    for i, (r, y) in enumerate(shake_seq(deg, n, 0.6, jolt)):
-        if f + i < N:
-            SHAKE[f + i][0] += r
-            SHAKE[f + i][1] += y
+    SHAKES.append((f, deg, n, jolt))
 
 
-def smear(actor, joint, f, width=6, color=None, steps=4, tr0=120):
-    """Hizli uzvun arkasinda tek karelik ince iz (bir onceki kareden bu kareye)."""
-    pts = [actor.point_at(joint, f - 1 + i / steps, CAST) for i in range(steps + 1)]
-    c = color or actor.color
-    for i in range(steps):
-        w = width * (0.35 + 0.65 * (i + 1) / steps)
-        put(f, "back", line(pts[i], pts[i + 1], w, c, tr0 + (steps - 1 - i) * 30))
+def smear(actor, joint, f, width=6):
+    SMEARS.append((actor, joint, f, width))
 
 
 # ================================================================== A: bekleses (0-14)
@@ -119,38 +122,38 @@ def section_a():
     jk.k(10, h=104, lean=12, chest=8, fa=Rel(90, -14), fa_hint=(-0.2, 1), ease="o")   # yalanci cab
     jk.k(11, h=108, lean=3, chest=4, fa=Rel(50, -18), fa_hint=(-0.35, 1))
     jk.k(13, h=103, lean=5)
-    jk.k(14, x=566, h=104, fl=Foot(522), slide=True)                 # kayarak yaklas
+    jk.k(14, x=568, h=103, lean=5, fl=Foot(510), lift=12)              # adim adim yaklas: on ayak
 
 
 # ================================================================== B: kroşe, kacis, karsi kombo (15-34)
 def section_b():
     # JK yaklasir; KJ'nin buyuk kroşesinin altindan egilir; karin-karin-aparkat
-    jk.k(15, x=548, h=106, bl=Foot(580), slide=True)
-    jk.k(16, x=524, h=104, fl=Foot(472), slide=True)
-    jk.k(17, x=500, h=106, bl=Foot(532), slide=True)
+    jk.k(15, x=552, h=107, lean=4, bl=Foot(578), lift=12)             # arka ayak gelir
+    jk.k(16, x=528, h=103, lean=6, fl=Foot(470), lift=12)
+    jk.k(17, x=504, h=107, lean=4, bl=Foot(536), lift=12)
     jk.k(18, x=502, h=98, lean=12, chest=4, neck=6, ba=Rel(16, -14), fa=Rel(30, -12))
     jk.k(19, x=506, h=70, lean=24, chest=8, neck=10, bl=Foot(540), ease="o")        # altindan egil
     jk.k(20, x=516, h=72, lean=18, chest=6, neck=6)
     jk.k(21, x=524, h=84, lean=14, chest=4, neck=2, ba=Rel(6, 4), fa=Rel(22, 0))
 
-    # KJ: buyuk sag kroşe (arka kol)
-    kj.k(16, h=97, lean=2, chest=-10, neck=-4, ba=Rel(-24, -28), ba_hint=(-1, -0.2), fa=Rel(44, -30))
-    kj.k(17, x=306, h=95, lean=-2, chest=-14, ba=Rel(-36, -20), ba_hint=(-1, 0.1), ease="o")
-    kj.k(18, x=326, h=97, lean=6, chest=-6, ba=Rel(-30, -28), fl=Foot(384), ease="i")
-    kj.k(19, x=344, h=98, lean=16, chest=8, neck=-2, ba=Rel(64, -30), ba_hint=(0.1, -1),
-         fa=Rel(16, -12), fa_hint=(-0.3, 1), ease="lin")
-    kj.k(20, x=352, h=95, lean=22, chest=10, neck=4, ba=Rel(70, 10), ba_hint=(0.4, -1),
+    # KJ: buyuk sag kros (arka kol); JK altindan egilir
+    kj.k(16, h=97, lean=2, chest=-10, neck=-4, ba=Rel(16, -28), ba_hint=(0, 1), fa=Rel(56, -24), fa_hint=(0, 1))
+    kj.k(17, x=306, h=95, lean=-4, chest=-14, ba=Rel(12, -26), ease="o")
+    kj.k(18, x=326, h=97, lean=2, chest=-8, ba=Rel(14, -26), fa=Rel(50, -22), fl=Foot(384), ease="i")
+    kj.k(19, x=344, h=98, lean=16, chest=8, neck=-2, ba=Rel(90, -12), ba_hint=(-0.4, 1),
+         fa=Rel(20, -26), fa_hint=(0, 1), ease="lin")
+    kj.k(20, x=352, h=95, lean=22, chest=10, neck=4, ba=Rel(88, 8), ba_hint=(-0.4, 1),
          bl=Foot(286), ease="o")
-    kj.k(21, x=354, h=93, lean=22, chest=10, neck=6, ba=Rel(54, 30), ba_hint=(0.2, -1))
+    kj.k(21, x=354, h=93, lean=22, chest=10, neck=6, ba=Rel(60, 30), ba_hint=(-0.4, 1))
     kj.k(22, x=354, h=93, lean=21, chest=9, neck=6, ba=Rel(42, 32), fa=Rel(20, -6))
     kj.k(23, x=342, h=90, lean=30, chest=10, neck=16, ba=Rel(28, 28), ba_hint=(-0.5, 1),
          fa=Rel(22, 22), ease="o")                                    # 1. karin darbesi
     kj.k(24, x=340, lean=30)
     kj.k(25, x=330, h=87, lean=34, chest=12, neck=18, fl=Foot(366), ease="o")   # 2. darbe, geri adim
-    kj.k(26, x=328, h=88, lean=30, chest=10, neck=12)
-    kj.k(27, x=332, h=112, lean=-12, chest=-16, neck=-46, ba=Rel(-24, -52), ba_hint=(-1, 0),
-         fa=Rel(14, -62), fa_hint=(0, 1), ease="o3")                  # aparkat: kafa geri
-    kj.k(28, x=322, h=108, lean=-22, chest=-12, neck=-32, ba=Rel(-30, -40), fa=Rel(6, -50))
+    kj.k(26, x=330, h=93, lean=18, chest=6, neck=10, ease="io")        # dogrulurken aparkat gelir
+    kj.k(27, x=330, h=110, lean=-12, chest=-16, neck=-46, ba=Rel(-34, -10), ba_hint=(-1, 0.3),
+         fa=Rel(10, -34), fa_hint=(0, 1), ease="o3")                  # aparkat: kafa geri, kollar acilir
+    kj.k(28, x=320, h=106, lean=-22, chest=-12, neck=-32, ba=Rel(-40, 4), fa=Rel(0, -30))
     kj.k(29, x=310, h=104, lean=-16, chest=-8, neck=-20, fl=Foot(350), ba=Rel(-8, -14),
          fa=Rel(26, -26))
     kj.k(30, x=300, h=100, lean=-6, chest=-2, neck=-10, bl=Foot(248), ba=Rel(10, -18), fa=Rel(30, -24))
@@ -169,12 +172,16 @@ def section_b():
     x24 = reach_x(-1, 86, 18, 12, (t[0] + 14, t[1]), ARM_REACH * 0.98)
     jk.k(24, x=x24, h=86, lean=18, chest=12, ba=Ref("KJ", "belly", 14, 0), ba_hint=(-0.3, 1),
          bl=Foot(x24 + 34), ease="o")
-    jk.k(25, x=x24 + 2, h=80, lean=22, chest=4, ba=Rel(18, -12), fa=Rel(8, 46), fa_hint=(-1, 0.2))
+    # aparkat: JK coker, yumruk kalca hizasinda (dirsek geride-asagida), sonra alttan yukari;
+    # temasta on kol dik, ust kol one-asagi (kirik kol, duz kol degil)
+    jk.k(25, x=x24 + 2, h=80, lean=22, chest=4, ba=Rel(18, -16), ba_hint=(0, 1),
+         fa=Rel(16, 26), fa_hint=(-0.6, 1))
     t = bp(kj, 26, "head")
-    x26 = reach_x(-1, 114, 4, -8, (t[0] + 12, t[1] + 22), ARM_REACH * 0.88)
-    jk.k(26, x=x26, h=114, lean=4, chest=-8, neck=-6, fa=Ref("KJ", "head", 12, 22), fa_hint=(0.6, 1),
-         ease="o3")
-    jk.k(27, x=x26 + 2, h=116, lean=-2, chest=-10, fa=Rel(22, -86), fa_hint=(0.3, 1))
+    chin = (t[0] + 12, t[1] + 20)
+    x26, h26 = place_shoulder(-1, 12, -2, (chin[0] + 50, chin[1] + 12))
+    jk.k(26, x=x26, h=h26, lean=12, chest=-2, neck=-8, fa=P(*chin), fa_hint=(0, 1), fa_strike=False,
+         ba=Rel(20, -20), fl=Foot(x26 - 30), ease="o3")
+    jk.k(27, x=x26 + 4, h=112, lean=-2, chest=-10, fa=Rel(30, -84), fa_hint=(0.3, 1))
     jk.k(28, h=108, lean=2, chest=2, fa=Rel(42, -30), fa_hint=(-0.35, 1), ba=Rel(22, -22))
     xb = x26 + 36
     jk.k(30, x=xb, h=102, arc=12, lean=4, bl=Foot(xb + 34), fl=Foot(xb - 28))   # geri sekme
@@ -238,10 +245,10 @@ def section_c():
     # carpisma noktasi M: iki kalca buradan geriye hesaplanir (kollar acik bulussun)
     M = (398.0, G - 172.0)
     R = ARM_REACH * 0.9
-    xk = reach_x(1, 96, 24, 10, (M[0] - 9, M[1]), R)
-    xj46 = reach_x(-1, 100, 20, 10, (M[0] + 9, M[1]), R)
+    xk = reach_x(1, 96, 16, 8, (M[0] - 9, M[1]), R)
+    xj46 = reach_x(-1, 100, 14, 8, (M[0] + 9, M[1]), R)
     kj.k(44, x=xk - 10, h=100, fl=Foot(xk + 40), lift=30, lean=12, **kj_guard())   # agir adim
-    kj.k(45, x=xk - 14, h=98, bl=Foot(xk - 62), lean=14, ba=Rel(-8, -22), ba_hint=(-1, 0.3))   # arka kol geri
+    kj.k(45, x=xk - 14, h=98, bl=Foot(xk - 62), lean=12, chest=-4, ba=Rel(12, -26), ba_hint=(0, 1))   # arka kol geri
     dust(38, 336, 0.3)
     dust(38, 234, 0.25)
     dust(40, 312, 0.25)
@@ -252,15 +259,15 @@ def section_c():
     jk.k(45, x=xj46 + 14, h=104, lean=4, fa=Rel(24, -18), fl=Foot(xj46 - 8), bl=Foot(xj46 + 50),
          ease="o")
     m = M
-    kj.k(46, x=xk, h=96, lean=24, chest=10, neck=-4, ba=P(M[0] - 9, M[1]), ba_hint=(-0.3, 1),
+    kj.k(46, x=xk, h=96, lean=16, chest=8, neck=-4, ba=P(M[0] - 9, M[1]), ba_hint=(-0.3, 1),
          fl=Foot(xk + 50), fa=Rel(22, -24), ease="o3")
-    jk.k(46, x=xj46, h=100, lean=20, chest=10, neck=-2, fa=P(M[0] + 9, M[1]), fa_hint=(-0.3, 1),
+    jk.k(46, x=xj46, h=100, lean=14, chest=8, neck=-2, fa=P(M[0] + 9, M[1]), fa_hint=(-0.3, 1),
          fl=Foot(xj46 - 36), ba=Rel(16, -26), ease="o3")
     kj.k(47, x=xk + 1)                                               # vurus duraklamasi (titrer)
     jk.k(47, x=xj46 - 1)
     kj.k(48, x=xk - 2, lean=16, neck=-12, ba=Rel(54, -26), ease="o")
     jk.k(48, x=xj46 + 16, lean=-14, chest=-12, neck=-16, fa=Rel(-18, -50), fa_hint=(-1, 0.3),
-         bl=Foot(xj46 + 66), fl=Foot(xj46 - 20), slide=True, ease="o")
+         bl=Foot(xj46 + 66), fl=Foot(xj46 - 20), slide=True, ease="io")
     kj.k(49, x=xk + 2, lean=20, neck=-2, ba=Rel(62, -30))
     jk.k(49, x=xj46 + 34, lean=-8, chest=-4, neck=-8, bl=Foot(xj46 + 84), fl=Foot(xj46 - 2), slide=True)
     kj.k(50, lean=14, ba=Rel(18, -26), neck=-6)
@@ -271,7 +278,7 @@ def section_c():
     kj.k(52, lean=12)
     spark(46, m, 8, 1.1, ((70, 70, 70), RED, PURPLE))
     for i, (k, tr) in enumerate(((1.0, 83), (1.4, 177), (1.8, 233))):
-        put(46 + i, "front", fx("Fig 11", m[0], m[1] - 6, 0.28 * k, 0.3, (120, 120, 120), tr))
+        put(46, "front", fx("Fig 11", m[0], m[1] - 6, 0.28 * k, 0.3, (120, 120, 120), tr), i)
     shake(46, 1.8, 5, -10)
     dust(48, xj46 + 40, 0.25)
     dust(49, xj46 + 70, 0.3)
@@ -285,76 +292,83 @@ def section_c():
 def section_d():
     xk = kj.body_state(52)["x"]
     xj = jk.body_state(52)["x"]
-    # 53-54: ikisi de araligi kapatir
-    kj.k(53, x=xk + 18, h=98, fl=Foot(xk + 92), lean=12)
-    jk.k(53, x=xj - 16, h=104, fl=Foot(xj - 52))
-    kj.k(54, x=xk + 36, h=99, bl=Foot(xk - 6), ease="o")
-    jk.k(54, x=xj - 30, h=106, bl=Foot(xj + 2), fa=Rel(50, -18), fa_hint=(-0.35, 1), neck=2)
-    xj = xj - 30
-    # 55: KJ on el cab; JK arka eliyle yukaridan savusturur
+    # 53-54: KJ iki adimla yaklasir (once on ayak, sonra arka ayak); JK de bir adim gelir
+    kj.k(53, x=xk + 22, h=96, lean=13, fl=Foot(xk + 92), lift=14)
+    jk.k(53, x=xj - 14, h=104, fl=Foot(xj - 60), lift=12)
+    kj.k(54, x=xk + 44, h=99, lean=12, bl=Foot(xk - 2), lift=12, ease="io")
+    jk.k(54, x=xj - 34, h=106, bl=Foot(xj + 4), lift=12, fa=Rel(50, -18), fa_hint=(-0.35, 1), neck=2)
+    # 55: KJ on el cab (on ayak kisa kayar); JK arka eliyle yukaridan savusturur, kafayi geri ceker
     t = bp(jk, 55, "head")
-    jab = (t[0] - 22, t[1] + 2)                   # JK sola bakar: yuzunun onu -x
-    x55 = max(reach_x(1, 98, 18, 8, jab, ARM_REACH * 0.97), xk + 36)
-    kj.k(55, x=x55, h=98, lean=18, chest=8, neck=-6, fa=P(*jab), fa_hint=(0, 1),
-         fl=Foot(x55 + 36), bl=Foot(x55 - 66), ease="o3")
-    jk.k(55, lean=-4, neck=-14, ba=P(jab[0] - 2, jab[1] - 16), ba_hint=(-0.2, 1), ease="o")
-    # 56: KJ'nin kolu asagi itilir, geri toplanir; JK yuklenir
-    kj.k(56, x=x55 - 10, lean=10, fa=Rel(60, 30), fa_hint=(-0.2, 1), neck=-4)
-    jk.k(56, lean=8, chest=4, neck=0, ba=Rel(30, 6), fa=Rel(12, -14))
-    # 57: JK duz yumruk; KJ arka eliyle bilegini yakalar
+    jab = (t[0] - 26, t[1] + 4)                   # JK sola bakar: yuzunun onu -x
+    x55 = min(max(reach_x(1, 100, 14, 6, jab, ARM_REACH * 0.97), xk + 44), xk + 92)
+    kj.k(55, x=x55, h=100, lean=14, chest=6, neck=-6, fa=P(*jab), fa_hint=(0, 1),
+         fl=Foot(x55 + 40), lift=8, ease="o3")
+    jk.k(55, lean=-6, neck=-16, ba=P(jab[0] - 4, jab[1] - 14), ba_hint=(-0.2, 1), ease="o")
+    # 56: KJ'nin kolu asagi itilir; JK yuklenir
+    kj.k(56, x=x55 - 8, lean=10, fa=Rel(60, 30), fa_hint=(-0.2, 1), neck=-4)
+    jk.k(56, lean=8, chest=4, neck=0, ba=Rel(30, 6), fa=Rel(10, -16))
+    # 57: JK duz yumruk; KJ arka eliyle bilegini yakalar (yumruk yuzunden 40 px once durur)
     t = bp(kj, 57, "head")
-    grab = (t[0] + 40, t[1] + 6)
-    x57 = max(reach_x(-1, 102, 18, 8, grab, ARM_REACH * 0.92), x55 + 120)
-    jk.k(57, x=x57, h=102, lean=18, chest=8, fa=P(*grab), fa_hint=(-0.3, 1), ba=Rel(20, -24),
-         fl=Foot(x57 - 34), ease="o3")
-    kj.k(57, x=x55 - 12, lean=6, neck=-10, ba=P(grab[0] + 2, grab[1]), ba_hint=(-0.2, 1),
+    grab = (t[0] + 42, t[1] + 6)
+    x57 = max(reach_x(-1, 104, 14, 6, grab, ARM_REACH * 0.94), x55 + 140)
+    jk.k(57, x=x57, h=104, lean=14, chest=6, fa=P(*grab), fa_hint=(-0.3, 1), ba=Rel(20, -24),
+         fl=Foot(x57 - 36), lift=10, ease="o3")
+    kj.k(57, x=x55 - 10, lean=4, neck=-12, ba=P(grab[0] + 2, grab[1]), ba_hint=(-0.2, 1),
          fa=Rel(30, -10), ease="o")
-    kj.k(58, neck=-6, lean=4)                                        # tutus: bakisma
-    jk.k(58, neck=-8)
-    # 59: KJ ceker, kavrama noktasi kalcasina iner; JK one dusmeye baslar
-    kx = x55 - 14
-    q = (kx + 52, G - 118)
-    kj.k(59, x=kx, h=102, lean=-4, chest=0, neck=-2, ba=P(*q), ba_hint=(-1, 0.4), ease="o")
-    jk.k(59, x=kx + 118, h=96, lean=38, chest=10, neck=12, fa=P(q[0] + 4, q[1]), fa_hint=(0.3, 1),
-         fl=Foot(kx + 82), ease="o")
-    # 60: diz! KJ arka dizini JK'nin karnina kaldirir
-    knee = (kx + 60 * math.cos(math.radians(-22)), G - 104 + 60 * math.sin(math.radians(-22)))
-    lean_j = 50
-    bo = body_points(0, 0, -1, lean_j, 10, 0)["belly"]
-    jx, jy = knee[0] + 12 - bo[0], knee[1] - (bo[1] - G)
+    kj.k(58, neck=-6, lean=3)                                        # tutus: bakisma
+    jk.k(58, neck=-8, lean=16)
+    # 59: KJ geriye yaslanip ceker; JK one sendeler, govdesi egilir
+    kx = x55 - 22
+    q = (kx + 46, G - 112)
+    kj.k(59, x=kx, h=100, lean=-14, chest=-6, neck=2, ba=P(*q), ba_hint=(-1, 0.4), fa=Rel(36, -14),
+         fl=Foot(kx + 26), lift=10, ease="o")                       # cekerken on ayak geri adim
+    jx59 = kx + 150
+    jk.k(59, x=jx59, h=94, lean=40, chest=10, neck=14, fa=P(q[0] + 4, q[1]), fa_hint=(0.3, 1),
+         fl=Foot(jx59 - 50), lift=10, ease="o")
+    # 60: diz: KJ arkaya yaslanir, arka dizi yuksek ve onde; JK'nin karni diz ucunda katlanir
+    lean_k = -22
+    hip_k = (kx - 4, G - 106)
+    thigh = -18                                    # uyluk acisi (one bakan uzay; - = yukari)
+    knee = (hip_k[0] + 60 * math.cos(math.radians(thigh)), hip_k[1] + 60 * math.sin(math.radians(thigh)))
+    lean_j = 58
+    bo = body_points(0, 0, -1, lean_j, 12, 0)["belly"]
+    jx, jy = knee[0] + 10 - bo[0], knee[1] - (bo[1] - G)
     jh = G - jy
-    kj.k(60, x=kx, h=104, lean=-10, chest=-4, neck=4, bl=(-22, 118), bl_hint=(1, -0.4),
-         ba=P(q[0] - 4, q[1] + 10), fa=Rel(40, -6), ease="o3")
-    jk.k(60, x=jx, h=jh, lean=lean_j, chest=10, neck=20, fa=P(q[0], q[1] + 10),
-         ba=Rel(24, 34), ba_hint=(-1, 0.3), bl=Tr(60, 40), fl=Tr(30, 70), ease="o3")
-    kj.k(61, lean=-8, chest=-2, bl=(-10, 100))
-    jk.k(61, x=jx + 4, h=jh + 8, lean=60, chest=14, neck=26, bl=Tr(66, 30), fl=Tr(40, 60))
-    # 62: KJ birakir; JK yere iner, karnini tutar
-    kj.k(62, x=kx - 4, h=100, lean=0, chest=0, neck=-4, bl=Foot(kx - 54), ba=Rel(20, -10), fa=Rel(36, -18))
-    jx62 = jx + 14
-    jk.k(62, x=jx62, h=90, lean=46, chest=12, neck=18, bl=Foot(jx62 + 36), fl=Foot(jx62 - 22),
+    kj.k(60, x=hip_k[0], h=106, lean=lean_k, chest=-6, neck=10, bl=(thigh, 125), bl_hint=(1, -0.4),
+         fl=Foot(hip_k[0] + 14),
+         ba=P(q[0] - 10, q[1] + 14), fa=Rel(44, -20), ease="o3")
+    jk.k(60, x=jx, h=jh, lean=lean_j, chest=12, neck=30, fa=P(q[0] - 6, q[1] + 14),
+         ba=Rel(30, 30), ba_hint=(-1, 0.3), bl=Tr(52, 50), fl=Tr(24, 76), ease="o3")
+    kj.k(61, lean=lean_k - 2, bl=(thigh + 8, 118))
+    jk.k(61, x=jx + 4, h=jh + 6, lean=lean_j + 6, chest=14, neck=36, bl=Tr(58, 40), fl=Tr(34, 62))
+    # 62: KJ birakir, dizini indirir; JK yere iner, karnini tutar
+    kj.k(62, x=kx - 6, h=100, lean=-2, chest=0, neck=-4, bl=Foot(kx - 56), ba=Rel(20, -10), fa=Rel(36, -18))
+    jx62 = jx + 22
+    jk.k(62, x=jx62, h=88, lean=46, chest=12, neck=18, bl=Foot(jx62 + 38), fl=Foot(jx62 - 22),
          fa=Rel(22, 40), fa_hint=(-1, 0.3), ease="i")
     # 63-64: KJ iki eli tepede (cekic); JK once karnini tutar, sonra yukari bakar
-    kj.k(63, h=106, lean=-12, chest=-6, neck=-10, ba=Rel(-4, -84), ba_hint=(-1, 0), fa=Rel(6, -88),
-         fa_hint=(-1, 0), ease="o")
-    jk.k(63, h=88, lean=48, neck=20, ba=Rel(26, 36))
-    kj.k(64, h=107, lean=-15, chest=-8, ba=Rel(-10, -86), fa=Rel(0, -90))
-    jk.k(64, h=92, lean=38, neck=-10, ba=Rel(-4, 10), ba_hint=(-1, 0.3), fa=Rel(20, -10))
+    # eller birlesik basin ustunde ve biraz geride, dirsekler one-yukari (kol dimdik degil)
+    kj.k(63, h=106, lean=-12, chest=-6, neck=-10, ba=Rel(-12, -64), ba_hint=(1, -0.2), fa=Rel(-4, -68),
+         fa_hint=(1, -0.2), ease="o")
+    jk.k(63, h=86, lean=48, neck=20, ba=Rel(26, 36))
+    kj.k(64, h=107, lean=-15, chest=-8, ba=Rel(-14, -68), ba_hint=(1, -0.2), fa=Rel(-6, -72), fa_hint=(1, -0.2))
+    jk.k(64, h=96, lean=30, neck=-10, ba=Rel(12, -22), ba_hint=(-0.3, 1), fa=Rel(20, -10))
     # 65: JK dogrulurken arka el ile yuze; KJ'nin kollari havada, yuzu acik
-    kj.k(65, h=105, lean=-8, chest=-4, neck=-6, ba=Rel(0, -70), fa=Rel(10, -74))
+    kj.k(65, h=105, lean=-8, chest=-4, neck=-6, ba=Rel(-8, -64), ba_hint=(1, -0.2), fa=Rel(0, -68),
+         fa_hint=(1, -0.2))
     t = bp(kj, 65, "head")
     face = (t[0] + 22, t[1] + 2)
-    x65 = max(reach_x(-1, 112, 16, 8, face, ARM_REACH * 0.95), kx + 110)
-    jk.k(65, x=x65, h=112, lean=16, chest=8, neck=-4, ba=P(*face), ba_hint=(-0.3, 1),
+    x65 = max(reach_x(-1, 112, 12, 6, face, ARM_REACH * 0.95), kx + 120)
+    jk.k(65, x=x65, h=112, lean=12, chest=6, neck=-4, ba=P(*face), ba_hint=(-0.3, 1),
          fa=Rel(24, -20), bl=Foot(x65 + 40), fl=Foot(x65 - 30), ease="o3")
     # 66+: KJ kafasi geri, sendeler, agzini siler
-    kj.k(66, x=kx - 16, h=108, lean=-18, chest=-14, neck=-46, ba=Rel(-34, -40), fa=Rel(-10, -60),
-         fa_hint=(0, 1), ease="o3")
+    kj.k(66, x=kx - 18, h=108, lean=-18, chest=-14, neck=-46, ba=Rel(-34, -40), ba_hint=(-0.3, 1),
+         fa=Rel(-10, -54), fa_hint=(0.3, 1), ease="o3")
     jk.k(66, x=x65 + 4, h=110, lean=12, ba=Rel(60, -24))
-    kj.k(67, x=kx - 30, h=103, lean=-20, chest=-10, neck=-28, bl=Foot(kx - 82), ba=Rel(-16, -10),
+    kj.k(67, x=kx - 32, h=103, lean=-20, chest=-10, neck=-28, bl=Foot(kx - 84), lift=12, ba=Rel(-16, -10),
          fa=Rel(10, -40))
     jk.k(67, x=x65 + 8, h=106, lean=4, chest=2, neck=0, ba=Rel(22, -22))
-    kj.k(68, x=kx - 42, h=100, lean=-8, chest=-4, neck=-12, fl=Foot(kx - 6), fa=Rel(18, -22),
+    kj.k(68, x=kx - 44, h=100, lean=-8, chest=-4, neck=-12, fl=Foot(kx - 8), lift=12, fa=Rel(18, -22),
          fa_hint=(0, 1))                                              # agzini siler
     jk.k(68, x=x65 + 34, h=104, arc=10, bl=Foot(x65 + 68), fl=Foot(x65 + 6), **jk_guard())
     kj.k(69, lean=0, neck=-6, fa=Rel(64, -8))
@@ -381,17 +395,17 @@ def section_e():
     jk.k(71, x=xj - 26, h=100, lean=20, chest=6, fl=Foot(xj - 64), ease="o")
     # 72: cab
     t = bp(kj, 72, "head")
-    x72 = max(reach_x(-1, 100, 20, 8, (t[0] + 22, t[1]), ARM_REACH * 0.95), xk + 150)
-    jk.k(72, x=x72, h=100, lean=20, chest=8, neck=-2, fa=Ref("KJ", "head", 22, 0), fa_hint=(-0.3, 1),
+    x72 = max(reach_x(-1, 104, 14, 6, (t[0] + 22, t[1]), ARM_REACH * 0.95), xk + 150)
+    jk.k(72, x=x72, h=104, lean=14, chest=6, neck=-2, fa=Ref("KJ", "head", 22, 0), fa_hint=(-0.3, 1),
          bl=Foot(x72 + 36), ease="o3")
     kj.k(72, neck=-8)
     # 73: KJ kafasi geri; JK cabi toplar, krosu yukler
     kj.k(73, x=xk - 4, lean=2, chest=2, neck=-26, ease="o")
-    jk.k(73, lean=14, chest=-4, fa=Rel(30, -16), ba=Rel(4, -20))
+    jk.k(73, lean=12, chest=-6, fa=Rel(30, -18), ba=Rel(14, -24), ba_hint=(0, 1))
     # 74: kros
     t = bp(kj, 74, "head")
-    x74 = max(reach_x(-1, 98, 24, 12, (t[0] + 22, t[1] + 2), ARM_REACH * 0.96), xk + 146)
-    jk.k(74, x=x74, h=98, lean=24, chest=12, neck=-2, ba=Ref("KJ", "head", 22, 2), ba_hint=(-0.3, 1),
+    x74 = max(reach_x(-1, 102, 16, 8, (t[0] + 22, t[1] + 2), ARM_REACH * 0.96), xk + 146)
+    jk.k(74, x=x74, h=102, lean=16, chest=8, neck=-2, ba=Ref("KJ", "head", 22, 2), ba_hint=(-0.3, 1),
          fl=Foot(x74 - 34), ease="o3")
     kj.k(74, neck=-20, lean=0)
     # 75: KJ sersemler
@@ -410,17 +424,17 @@ def section_e():
     jk.k(77, x=jx, h=86, face=1, lean=30, chest=10, neck=10, ba=P(c[0] + 8, c[1] + 2), fa=P(c[0] + 16, c[1] + 8),
          bl=Foot(jx - 30), fl=Foot(jx + 28), ease="o")
     # 78: kaldirir; KJ sirtinin ustunden gecer
-    kj.k(78, x=jx + 14, h=190, lean=112, chest=6, neck=10, ba=Tr(-30, 10), fa=Tr(-10, 20),
-         bl=Tr(80, 20), fl=Tr(100, 10), ease="lin")
+    kj.k(78, x=jx + 14, h=190, lean=112, chest=8, neck=14, ba=Tr(-80, -40), fa=Tr(30, 40),
+         bl=Tr(64, 56), fl=Tr(96, 26), ease="lin")                    # bacaklar bukuk, kol savrulur
     c = bp(kj, 78, "chest")
     jk.k(78, h=100, lean=70, chest=10, neck=0, ba=P(c[0] - 4, c[1] + 6), fa=P(c[0] + 4, c[1] + 10), ease="o")
-    kj.k(79, x=jx + 88, h=150, lean=196, chest=6, neck=8, ba=Tr(-60, 10), fa=Tr(-40, 30),
-         bl=Tr(86, 12), fl=Tr(96, 4), ease="lin")
+    kj.k(79, x=jx + 88, h=150, lean=196, chest=8, neck=16, ba=Tr(-120, 20), fa=Tr(-30, 60),
+         bl=Tr(58, 64), fl=Tr(92, 30), ease="lin")
     c = bp(kj, 79, "chest")
     jk.k(79, h=98, lean=88, chest=14, neck=8, ba=P(c[0] - 6, c[1] + 4), fa=P(c[0] + 4, c[1] + 6))
     # 80: yere carpar (sirt ustu)
     kl = jx + 184
-    kj.k(80, x=kl, h=13, lean=270, chest=0, neck=16, ba=(196, -6), fa=(174, 8), bl=(2, 0), fl=(-4, 6),
+    kj.k(80, x=kl, h=13, lean=270, chest=0, neck=16, ba=(196, -6), fa=(174, 8), bl=(-14, 22), fl=(-24, 30),
          ease="i")
     jk.k(80, h=96, lean=96, chest=10, neck=10, ba=Rel(40, 40), fa=Rel(56, 40))
     # 81-82: sekme, oturma
@@ -452,7 +466,8 @@ def section_e():
     kj.k(88, h=96, lean=368, chest=4, neck=-8, **kj_guard())
     jk.k(88, x=head83[0] - 34, h=108, bl=Foot(head83[0] - 66), **jk_guard())
     # 89: KJ arkasini doner (JK solda)
-    kj.k(89, face=-1, lean=8, chest=6, neck=-8, bl=Foot(xl + 34), fl=Foot(xl - 34), **kj_guard())
+    kj.k(89, face=-1, lean=8, chest=6, neck=-8, bl=Foot(xl + 34), fl=Foot(xl - 34), ease="step",
+         **kj_guard())
     jk.k(89, h=104)
     kj.k(90, h=99)
     jk.k(90, h=107)
@@ -489,8 +504,8 @@ def section_f():
     # 93: JK duz yumruk; KJ on eliyle yakalar
     t = bp(kj, 93, "head")
     catch = (t[0] - 30, t[1] + 6)
-    x93 = min(reach_x(1, 102, 20, 8, catch, ARM_REACH * 0.95), xk - 140)
-    jk.k(93, x=x93, h=102, lean=20, chest=8, neck=0, fa=P(*catch), fa_hint=(-0.3, 1), ba=Rel(18, -24),
+    x93 = min(reach_x(1, 104, 14, 6, catch, ARM_REACH * 0.95), xk - 140)
+    jk.k(93, x=x93, h=104, lean=14, chest=6, neck=0, fa=P(*catch), fa_hint=(-0.3, 1), ba=Rel(18, -24),
          fl=Foot(x93 + 36), ease="o3")
     kj.k(93, lean=6, chest=4, neck=-12, fa=P(catch[0] + 3, catch[1]), fa_hint=(-0.3, 1), ease="o3")
     kj.k(94, neck=-14, lean=7)                                       # tutus: bakisma
@@ -509,11 +524,14 @@ def section_f():
     kj.k(98, x=xk + 1, h=84, lean=21, ba=Rel(-26, 60))
     jk.k(98, lean=44, neck=-10)                                       # yukari bakar: gordu
     # 99: APARKAT
+    # JK dogrulmaya calisirken KJ asagidan girer: omuz JK'nin cenesinin altinda, on kol dik,
+    # yumruk yukari (asagi dogru duz kol degil); 100'de KJ bacaklariyla patlar, kol tepeye uzar
+    jk.k(99, h=98, lean=28, chest=4, neck=-18, ease="lin")
     t = bp(jk, 99, "head")
     chin = (t[0] + 14, t[1] + 22)
-    kj.k(99, x=xk - 4, h=120, lean=-6, chest=-10, neck=-12, ba=P(*chin), ba_hint=(-0.2, 1),
-         fa=Rel(26, -10), fa_hint=(-0.3, 1), ease="o3")
-    jk.k(99, ease="lin")
+    x99, h99 = place_shoulder(-1, 8, 0, (chin[0] + 48, chin[1] + 14))
+    kj.k(99, x=x99, h=h99, lean=8, chest=0, neck=-14, ba=P(*chin), ba_hint=(0, 1), ba_strike=False,
+         fa=Rel(22, -24), fa_hint=(0, 1), ease="o3")
     # 100-106: JK firlar, geriye takla atar
     x = x95 + 2
     path = [(100, -26, 150, -40), (101, -26, 196, -95), (102, -26, 222, -150), (103, -26, 230, -205),
@@ -555,25 +573,25 @@ def section_f():
     # 116-119: ikisi birden kosar
     M = ((xs + xk) / 2 + 10, G - 170.0)
     R = ARM_REACH * 0.9
-    kx = reach_x(-1, 96, 26, 10, (M[0] + 9, M[1]), R)
-    jx = reach_x(1, 100, 22, 10, (M[0] - 9, M[1]), R)
-    jsteps = [xs + (jx - xs) * k for k in (0.22, 0.48, 0.74, 0.94)]
-    for i, f in enumerate(range(116, 120)):
-        xx = jsteps[i]
-        foot = dict(fl=Foot(xx + 34)) if i % 2 == 0 else dict(bl=Foot(xx + 30))
-        arms = dict(ba=Rel(40, -10), fa=Rel(-10, 0)) if i % 2 == 0 else dict(ba=Rel(-6, 4), fa=Rel(44, -22))
-        jk.k(f, x=xx, h=104 if i % 2 else 98, lean=LO + 24, chest=4, neck=-6, ease="lin", **foot, **arms)
-    ksteps = [xk + (kx - xk) * k for k in (0.3, 0.62, 0.86, 1.0)]
-    for i, f in enumerate(range(116, 120)):
-        xx = ksteps[i]
-        foot = dict(fl=Foot(xx - 40)) if i % 2 == 0 else dict(bl=Foot(xx + 50))
-        kj.k(f, x=xx, h=98 if i % 2 == 0 else 94, lean=18, chest=6, neck=-8, ease="lin", lift=30, **foot,
-             fa=Rel(40, -30), ba=Rel(-4 - 10 * i, -22), ba_hint=(-1, 0.3))
+    kx = reach_x(-1, 96, 16, 8, (M[0] + 9, M[1]), R)
+    jx = reach_x(1, 100, 14, 8, (M[0] - 9, M[1]), R)
+    # atilma: comel (agirlik arka ayakta, arka kol geride) -> it -> buyuk adim -> vurus
+    jb, jf = jk.point_at("bfoot", 115, CAST)[0], jk.point_at("ffoot", 115, CAST)[0]
+    jk.k(117, x=xs - 6, h=94, lean=LO + 10, chest=4, neck=-8, ba=Rel(-26, -14), ba_hint=(-1, 0.3),
+         fa=Rel(44, -28), ease="io")                                   # comel, yuklen
+    jk.k(118, x=xs + 18, h=100, lean=LO + 22, fl=P(jf + 18, G - 20), fl_hint=(1, 0.1), ease="i")
+    jk.k(119, x=(xs + jx) / 2 + 10, h=96, lean=LO + 24, fl=Foot(jx + 40), ease="lin")
+    kb, kf = kj.point_at("bfoot", 115, CAST)[0], kj.point_at("ffoot", 115, CAST)[0]
+    kj.k(116, x=xk + 8, h=95, lean=6, chest=4, neck=-12, ba=Rel(-30, -12), ba_hint=(-1, 0.3), ease="io")
+    kj.k(117, x=xk + 10, h=93, lean=4)                                 # bakisma, bekler
+    kj.k(118, x=xk - 18, h=99, lean=20, fl=P(kf - 20, G - 22), fl_hint=(1, 0.1), ease="i")
+    kj.k(119, x=(xk + kx) / 2 - 6, h=95, lean=24, fl=Foot(kx - 52), ease="lin")
+    SLOW.update({117: 2, 118: 2, 119: 2})
     # 120: YUMRUK YUMRUGA 2
-    kj.k(120, x=kx, h=96, lean=26, chest=10, neck=-6, ba=P(M[0] + 9, M[1]), ba_hint=(-0.3, 1),
-         fl=Foot(kx - 52), bl=Foot(kx + 54), fa=Rel(20, -24), ease="o3")
-    jk.k(120, x=jx, h=100, lean=LO + 22, chest=10, neck=-4, fa=P(M[0] - 9, M[1]), fa_hint=(-0.3, 1),
-         fl=Foot(jx + 40), bl=Foot(jx - 34), ba=Rel(16, -26), ease="o3")
+    kj.k(120, x=kx, h=96, lean=16, chest=8, neck=-6, ba=P(M[0] + 9, M[1]), ba_hint=(-0.3, 1),
+         fl=Foot(kx - 52), bl=Foot(kx + 54), lift=16, fa=Rel(20, -24), ease="o3")
+    jk.k(120, x=jx, h=100, lean=LO + 14, chest=8, neck=-4, fa=P(M[0] - 9, M[1]), fa_hint=(-0.3, 1),
+         fl=Foot(jx + 40), bl=Foot(jx - 34), lift=16, ba=Rel(16, -26), ease="o3")
     kj.k(121, x=kx - 1)
     jk.k(121, x=jx + 1)
     kj.k(122, x=kx + 1)
@@ -581,7 +599,7 @@ def section_f():
     # 123: KJ'nin gucu basar: JK'nin kolu savrulur, kayar
     kj.k(123, x=kx - 14, lean=30, chest=12, neck=-2, ba=Rel(84, -20), ba_hint=(-0.3, 1), ease="o")
     jk.k(123, x=jx - 22, lean=LO - 18, chest=-12, neck=-18, fa=Rel(-20, -52), fa_hint=(-1, 0.3),
-         ba=Rel(30, 4), bl=Foot(jx - 56), fl=Foot(jx + 18), slide=True, ease="o")
+         ba=Rel(30, 4), bl=Foot(jx - 56), fl=Foot(jx + 18), slide=True, ease="io")
     jk.k(124, x=jx - 46, lean=LO - 10, chest=-6, neck=-10, bl=Foot(jx - 80), fl=Foot(jx - 6), slide=True)
     jk.k(125, x=jx - 56, lean=LO - 4, neck=-8, bl=Foot(jx - 90), fl=Foot(jx - 16), slide=True, ease="o")
     kj.k(124, x=kx - 18, lean=22, ba=Rel(50, -24))
@@ -594,7 +612,7 @@ def section_f():
     smear(jk, "ffist", 120, 6)
     spark(120, M, 10, 1.3, ((70, 70, 70), RED, PURPLE))
     for i, (k, tr) in enumerate(((1.0, 83), (1.4, 177), (1.8, 233))):
-        put(122 + i, "front", fx("Fig 11", M[0], M[1] - 6, 0.34 * k, 0.5, (120, 120, 120), tr))
+        put(120, "front", fx("Fig 11", M[0], M[1] - 6, 0.34 * k, 0.5, (120, 120, 120), tr), i + 2)
     IMPACT[121] = (1, WHITE)
     shake(120, 2.4, 6, -14)
     dust(123, jx - 40, 0.3)
@@ -610,13 +628,16 @@ def section_g():
     # JK uyusan kolunu silkeler, sersem one adim atar; KJ iki adimda ustune gelir
     jk.k(126, h=102, lean=LO + 2, neck=4, fa=Rel(30, 22), fa_hint=(-1, 0.3), ba=Rel(22, -18))
     jk.k(127, x=xj + 18, h=104, fl=Foot(xj + 58), fa=Rel(38, 8), neck=-2)
-    kj.k(126, x=xk - 50, h=98, lean=18, chest=8, neck=-8, fl=Foot(xk - 100), ease="lin", **kj_guard())
-    kj.k(127, x=xk - 110, h=96, lean=20, bl=Foot(xk - 60), ease="lin")
+    J, _ = kj.joints_at(125, CAST)
+    kbf, kff = J[11][0], J[12][0]
+    kj.k(126, x=xk - 32, h=97, lean=18, chest=8, neck=-8, fl=Foot(kff - 62), lift=14, **kj_guard())
+    kj.k(127, x=xk - 66, h=99, lean=20, bl=Foot(kbf - 62), lift=14, ease="io")
+    SLOW.update({125: 2, 126: 2})
     # 128: on el kroşe
     t = bp(jk, 128, "head")
     hk = (t[0] + 22, t[1] - 4)
-    x128 = max(reach_x(-1, 96, 22, 12, hk, ARM_REACH * 0.92), xj + 150)
-    kj.k(128, x=x128, h=96, lean=22, chest=12, neck=-6, fa=P(*hk), fa_hint=(0.3, -1), fl=Foot(x128 - 50),
+    x128 = max(reach_x(-1, 100, 14, 8, hk, ARM_REACH * 0.8), xj + 140)
+    kj.k(128, x=x128, h=100, lean=14, chest=8, neck=-6, fa=P(*hk), fa_hint=(0.3, -1), fl=Foot(x128 - 50),
          ba=Rel(16, -26), ease="o3")
     jk.k(128, h=104)
     # 129-130: JK'nin kafasi savrulur, kollar duser
@@ -625,20 +646,20 @@ def section_g():
     jk.k(130, x=jx - 18, h=95, lean=LO - 6, chest=-4, neck=-16, ba=(92, -8), fa=(84, 4), bl=Foot(jx - 58))
     kj.k(129, x=x128 + 6, lean=14, chest=6, fa=Rel(56, -20), fa_hint=(-0.3, 1))
     # 130-133: son vurus icin buyuk hazirlik; JK sallanir
-    kj.k(130, x=x128 + 10, h=94, lean=2, chest=-10, neck=-10, ba=Rel(-40, -16), ba_hint=(-1, 0.3),
-         fa=Rel(62, -30), fa_hint=(-0.2, 1), ease="o")
-    kj.k(131, x=x128 + 14, h=92, lean=-8, chest=-14, neck=-12, ba=Rel(-58, -8))
+    kj.k(130, x=x128 + 10, h=96, lean=2, chest=-8, neck=-8, ba=Rel(16, -28), ba_hint=(0, 1),
+         fa=Rel(58, -26), fa_hint=(0, 1), ease="o")
+    kj.k(131, x=x128 + 16, h=93, lean=-4, chest=-12, neck=-10, ba=Rel(12, -26))
     kj.k(132, x=x128 + 13, h=91)
-    kj.k(133, x=x128 + 14, h=91, ba=Rel(-60, -6))
+    kj.k(133, x=x128 + 16, h=92, ba=Rel(12, -26))
     jk.k(131, x=jx - 14, h=96, lean=LO + 6, neck=10, ease="io")
     jk.k(132, x=jx - 19, lean=LO - 6, neck=-10)
     jk.k(133, x=jx - 16, h=94, lean=LO + 2, neck=4)
     # 134: SON VURUS (arka el duz)
     t = bp(jk, 134, "head")
     hit = (t[0] + 22, t[1] + 2)
-    x134 = reach_x(-1, 96, 28, 12, hit, ARM_REACH * 0.97)
-    kj.k(134, x=x134, h=96, lean=28, chest=12, neck=-6, ba=P(*hit), ba_hint=(-0.3, 1),
-         fl=Foot(x134 - 52), fa=Rel(20, -20), ease="o3")
+    x134 = reach_x(-1, 100, 18, 8, hit, ARM_REACH * 0.97)
+    kj.k(134, x=x134, h=100, lean=18, chest=8, neck=-6, ba=P(*hit), ba_hint=(-0.3, 1),
+         fl=Foot(x134 - 52), fa=Rel(20, -26), ease="o3")
     jk.k(134, neck=-6)
     # 135: impact karesi; JK'nin kafasi kopar gibi geri
     xj134 = jx - 16
@@ -651,8 +672,8 @@ def section_g():
     for f, dx, h, lean in path:
         x += dx
         jk.k(f, x=x, h=h, lean=LO + lean, chest=-6, neck=-40 if f < 139 else -24,
-             ba=(-8, 10), fa=(-24, 14), bl=(6, 14), fl=(-14, 22), ease="lin",
-             ba_delay=0.3, fa_delay=0.5)
+             ba=(-20 + 8 * (f % 2), 46), fa=(-40, 30 - 10 * (f % 2)), bl=(18, 38 + 6 * (f % 2)),
+             fl=(-6, 64 - 8 * (f % 2)), ease="lin", ba_delay=0.3, fa_delay=0.5)
     # 142: yere carpar, 143 seker, 144-147 kayip durur
     xg = x - 22
     jk.k(142, x=xg, h=14, lean=LO - 90, chest=0, neck=16, ba=(-150, 10), fa=(-120, -10), bl=(2, 2),
@@ -664,7 +685,7 @@ def section_g():
     jk.k(146, x=xg - 40, neck=18, fa=(-170, 4), ease="o")
     jk.k(148, ba=(-178, 2), ease="i")                                 # son kol yere duser
     # KJ: vurusun takibi, dengesini toplar, nefes nefese
-    kj.k(135, x=x134 + 4, lean=32, chest=14, ba=Rel(92, -14))
+    kj.k(135, x=x134 + 4, lean=22, chest=10, ba=Rel(92, -14))
     kj.k(136, x=x134 + 2, lean=30, neck=-4, bl=Foot(x134 + 30), ease="o")       # arka ayak suruklenir
     kj.k(138, lean=22, chest=10, ba=Rel(86, -6))
     kj.k(140, h=98, lean=14, chest=6, neck=-4, ba=Rel(50, 20), ease="io")
@@ -697,114 +718,178 @@ def section_h():
     jk.k(159, h=14, lean=LO - 90, neck=14, fa=(-170, 4), bl=(2, 4), ease="i")      # cokup kalir
     jk.k(160, neck=20, ease="o")
     jk.k(161, neck=14)
-    jk.k(179)
-    # KJ izler, kollarini indirir, doner ve yuruyup gider
+    jk.k(N - 1)
+    # KJ izler, kollarini indirir, doner ve yorgun yuruyup gider
     for f, h, lean, chest in ((152, 97, 11, 7), (155, 101, 8, 4), (158, 98, 10, 6)):
         kj.k(f, h=h, lean=lean, chest=chest, neck=-8)
-    kj.k(160, h=102, lean=4, chest=2, neck=-4, ba=Rel(10, 60), ba_hint=(-0.5, 1), fa=Rel(22, 56),
-         fa_hint=(-0.5, 1), ease="io")
-    kj.k(162, neck=0)
-    J, _ = kj.joints_at(160, CAST)
+    kj.k(161, h=102, lean=4, chest=2, neck=-4, ba=(84, -10), fa=(96, -16), ease="io")   # kollar duser
+    kj.k(164, neck=10, lean=6)                                         # son bir bakis, kafa egik
+    J, _ = kj.joints_at(164, CAST)
     left, right = sorted((J[11][0], J[12][0]))
-    kj.k(163, face=1, h=104, lean=4, chest=2, neck=-2, bl=Foot(left), fl=Foot(right),
-         ba=Rel(-4, 60), ba_hint=(-0.6, 1), fa=Rel(12, 58), fa_hint=(-0.6, 1))
-    # yuruyus: adim basina 6 kare; one gecen ayak digerinin 64 px onune basar, kalca ikisinin ortasinda
-    feet = {"bl": left, "fl": right}
-    behind = "bl"
-    for f in (169, 175, 181):
-        other = "fl" if behind == "bl" else "bl"
-        new = feet[other] + 64
-        x = (feet[other] + new) / 2
-        swing = 1 if behind == "bl" else -1
-        if f - 3 < 180:
-            kj.k(f - 3, x=feet[other] + 2, h=116, lean=3, ease="io",
-                 ba=Rel(-4 + 6 * swing, 60), fa=Rel(12 - 6 * swing, 58))
-        if f < 180:
-            feet[behind] = new
-            kj.k(f, x=x, h=110, lean=5, ease="io", lift=20, ba=Rel(-4 + 16 * swing, 58),
-                 fa=Rel(12 - 16 * swing, 56), **{behind: Foot(new)})
-        behind = other
-    kj.k(179)
+    # donus: govde yan doner (kollar govdeye yakin), ayaklar yerinde
+    kj.k(166, face=1, h=104, lean=2, chest=2, neck=8, bl=Foot(left), fl=Foot(right),
+         ba=(92, -6), fa=(86, -10), ease="step")
+    kj.k(167, neck=6, lean=4)
+    xw = (left + right) / 2
+    # ilk adim: arka ayak (sol) one
+    end, xe, _ = walk(kj, 168, xw, 1, 8, frames=6, stride=64, lead="fl", lean=6, chest=3, neck=4,
+                      tired=0.4, first_contact=False)
+    # sabit genis plan: JK solda yerde, KJ sagdan cikar
+    J, _ = jk.joints_at(170, CAST)
+    left_edge = min(p[0] for p in J.values()) - 60
+    size = 1.08
+    CAM_OVERRIDE.update({f: (left_edge + W * size / 2 - W / 2, size) for f in range(162, N)})
 
 
 # ================================================================== kare kurma
 BACKGROUNDS = [(bg_solid(BLACK), "siyah"), (bg_solid(WHITE), "beyaz")]
 
 
-def camera_target(f):
-    a, b = kj.body_state(f), jk.body_state(f)
+def camera_target(t):
+    a, b = kj.body_state(t), jk.body_state(t)
     mid = (a["x"] + b["x"]) / 2
     dist = abs(a["x"] - b["x"])
     top = min(G - a["h"], G - b["h"]) - 140
     s_t = max(0.84, min(1.25, 0.66 + dist / 620))
     s_t = max(s_t, (G - top + 50) / (0.86 * H))
-    if f in CAM_OVERRIDE:
-        return CAM_OVERRIDE[f]
+    if int(t) in CAM_OVERRIDE:
+        return CAM_OVERRIDE[int(t)]
     return mid - W / 2, s_t
 
 
-def camera_track(dx_max=46.0, ds_max=0.08, dur=3):
-    """Elle oynatilan kamera gibi: hedeften yeterince uzaklasinca 3 karede kayar, sonra durur."""
+def strike_keys():
+    """Bir onceki anahtardan 1-2 kare sonra gelen 'o3' anahtarlar: vuruslar."""
+    out = set()
+    for a in (kj, jk):
+        a.resolve(CAST)
+        for p, k in zip(a.keys, a.keys[1:]):
+            if k.ease == "o3" and k.f - p.f <= 2:
+                out.add(k.f)
+    return out
+
+
+def motion(t0, t1):
+    d = 0.0
+    for a in (kj, jk):
+        J0, _ = a.joints_at(t0, CAST)
+        J1, _ = a.joints_at(t1, CAST)
+        d = max(d, max(math.dist(J0[k], J1[k]) for k in J0))
+    return d
+
+
+def timeline(last):
+    """Cikti kareleri icin orijinal zamanlar; orijinal kare -> ilk cikti karesi."""
+    strikes = strike_keys()
+    times, first = [], {}
+    for f in range(last):
+        first[f] = len(times)
+        times += [float(f)] * (1 + HOLD.get(f, 0))
+        if f + 1 >= last:
+            break
+        if f in SLOW:
+            n = SLOW[f]
+        else:
+            n = max(1, min(3, math.ceil(motion(f, f + 1) / MAX_STEP)))
+            if f + 1 in strikes:
+                n = min(n, 2)
+        warp = any(k.f == f + 1 and p.f == f and k.ease == "o3"
+                   for a in (kj, jk) for p, k in zip(a.keys, a.keys[1:]))
+        for k in range(1, n):
+            u = k / n
+            if warp:
+                # 1 karelik 'o3' (vurus/tepki) bolunurken etkin egri: vuruslarda ara kare %80
+                # (kol neredeyse acik, okunur), tepkilerde 1-(1-u)^1.5
+                target = 1 - (1 - u) ** (2.3 if f + 1 in strikes else 1.5)
+                u = 1 - (1 - target) ** (1 / 3)
+            times.append(f + u)
+    return times, first
+
+
+def camera_track(times, shake_tab, dx_max=46.0, ds_max=0.08, dur=4):
+    """Elle oynatilan kamera gibi: hedeften yeterince uzaklasinca 4 karede kayar, sonra durur."""
     out = []
-    cx, size = camera_target(0)
+    cx, size = camera_target(times[0])
     move = None
-    for f in range(N):
-        tx, ts = camera_target(f)
+    for i, t in enumerate(times):
+        tx, ts = camera_target(t)
         if move is None and (abs(tx - cx) > dx_max or abs(ts - size) > ds_max):
-            move = (f, cx, size, tx, ts)
+            move = (i, cx, size, tx, ts)
         if move is not None:
-            f0, x0, s0, x1, s1 = move
-            u = (f - f0 + 1) / dur
+            i0, x0, s0, x1, s1 = move
+            u = (i - i0 + 1) / dur
             e = u * u * (3 - 2 * u)
             cx, size = x0 + (x1 - x0) * e, s0 + (s1 - s0) * e
             if u >= 1:
                 move = None
         cy = G - H / 2 - 0.34 * H * size
-        out.append([cx, cy + SHAKE[f][1], SHAKE[f][0], size])
+        out.append([cx, cy + shake_tab[i][1], shake_tab[i][0], size])
     return out
 
 
-def held_instances(last, threshold=5):
+def held_instances(times, impact_frames, threshold=5):
     """Animatorun tutuslari: bir onceki cizilen pozdan en fazla `threshold` px oynayan kare yeni
-    cizilmez, onceki poz tutulur (kullanicinin dosyasinda karelerin %68'i boyle)."""
+    cizilmez, onceki poz tutulur."""
     out = {kj.name: [], jk.name: []}
     for a in (kj, jk):
-        prev = None
-        prevJ = None
-        for f in range(last):
-            ins = a.inst(f, CAST)
-            J = a.fig.joints((ins.x, ins.y), ins.angles, ins.scale)
-            if prev is not None and f not in IMPACT and f - 1 not in IMPACT:
+        prev = prevJ = None
+        for i, t in enumerate(times):
+            ins = a.inst(t, CAST)
+            J = a.fig.joints((ins.x, ins.y), ins.angles, ins.scale, ins.lengths)
+            if prev is not None and i not in impact_frames and i - 1 not in impact_frames:
                 d = max(math.dist(J[k], prevJ[k]) for k in J)
                 if d < threshold:
                     ins.angles, ins.x, ins.y = list(prev.angles), prev.x, prev.y
+                    ins.lengths = list(prev.lengths) if prev.lengths else prev.lengths
                     J = prevJ
             out[a.name].append(ins)
             prev, prevJ = ins, J
     return out
 
 
+def smear_lines(actor, joint, t0, t1, width, steps=4, tr0=120):
+    pts = [actor.point_at(joint, t0 + (t1 - t0) * i / steps, CAST) for i in range(steps + 1)]
+    out = []
+    for i in range(steps):
+        w = width * (0.35 + 0.65 * (i + 1) / steps)
+        out.append(line(pts[i], pts[i + 1], w, actor.color, tr0 + (steps - 1 - i) * 30))
+    return out
+
+
 def build(last=N):
-    cams = camera_track()
-    held = held_instances(last)
+    times, first = timeline(last)
+    n_out = len(times)
+    fxl = [dict(back=[], front=[]) for _ in range(n_out)]
+    for f, off, layer, ins in EVENTS:
+        if f in first and first[f] + off < n_out:
+            fxl[first[f] + off][layer].append(ins)
+    for actor, joint, f, width in SMEARS:
+        i = first.get(f)
+        if i:
+            fxl[i]["back"] += smear_lines(actor, joint, times[i - 1], times[i], width)
+    shake_tab = [[0.0, 0.0] for _ in range(n_out)]
+    for f, deg, n, jolt in SHAKES:
+        for k, (r, y) in enumerate(shake_seq(deg, n, 0.6, jolt)):
+            if f in first and first[f] + k < n_out:
+                shake_tab[first[f] + k][0] += r
+                shake_tab[first[f] + k][1] += y
+    impact = {first[f]: v for f, v in IMPACT.items() if f in first}
+    cams = camera_track(times, shake_tab)
+    held = held_instances(times, impact)
     frames = []
-    for f in range(last):
+    for i, t in enumerate(times):
         insts = [line((-2000, G + 210), (W + 2000, G + 210), 420, GREY, iid=1)]
         bg = 0
-        insts += FXL[f]["back"]
-        first = ORDER.get(f, "KJ")
-        order = [kj, jk] if first == "JK" else [jk, kj]          # sonra cizilen onde
-        chars = [held[a.name][f] for a in order]
-        if f in IMPACT:
-            bgi, c = IMPACT[f]
-            bg = bgi
+        insts += fxl[i]["back"]
+        order = [kj, jk] if ORDER.get(int(t), "KJ") == "JK" else [jk, kj]     # sonra cizilen onde
+        chars = [held[a.name][i] for a in order]
+        if i in impact:
+            bg, c = impact[i]
             for ins in chars:
                 ins.x24 = col(c)
             insts = chars
         else:
-            insts += chars
-            insts += FXL[f]["front"]
-        cx, cy, rot, size = cams[f]
+            insts += chars + fxl[i]["front"]
+        cx, cy, rot, size = cams[i]
         frames.append(Frame(insts, tween=1, background=bg, order=list(range(len(insts))),
                             camera=cam(cx, cy, rot, size)))
     for fr in frames:
@@ -814,15 +899,58 @@ def build(last=N):
                 ins.lengths_tag = max(1, sum(1 for L, sg in zip(ins.lengths, segs) if abs(L - sg.length) > 1e-3))
             if ins.values2:
                 ins.values2_tag = max(1, sum(1 for v in ins.values2 if abs(v) > 1e-12))
-    return Animation(width=W, height=H, figures=LIB.figures, frames=frames, fps=12,
+    anim = Animation(width=W, height=H, figures=LIB.figures, frames=frames, fps=12,
                      backgrounds=BACKGROUNDS, last_byte=LIB.last_byte)
+    anim.times = times
+    return anim
 
 
 SECTIONS = [section_a, section_b, section_c, section_d, section_e, section_f, section_g, section_h]
 
+
+def straight_strikes():
+    """Hedefe giden her vurus kolu (o3 anahtarinda P/Ref hedefli kol) yumrugu dunya uzayinda duz
+    cizgide tasir: ara karede kol aci ile donup yay cizmez, dirsek IK ile asagida kalir."""
+    for a in (kj, jk):
+        for f, kw in a.raw:
+            if kw.get("ease") != "o3":
+                continue
+            for arm in ("ba", "fa"):
+                if isinstance(kw.get(arm), (P, Ref)):
+                    kw.setdefault(arm + "_strike", True)
+        a.keys = a.bkeys = None
+        a._cache = {}
+    # KJ'nin kaciran buyuk krosu: yumruk omuza gore duz uzar
+    for f, kw in kj.raw:
+        if 19 <= f <= 20 and "ba" in kw:
+            kw["ba_strike"] = True
+    kj.keys = kj.bkeys = None
+    kj._cache = {}
+
+
+def timing():
+    """Elle zamanlama: tutuslar ve ara kare sayilari (otomatik kuralin ustune)."""
+    straight_strikes()
+    # vurus tutuslari: temas pozunda ek kare (hit-stop); buyuk vuruslarda 2
+    HOLD.update({22: 1, 24: 1, 26: 2, 37: 1, 46: 2, 57: 1, 60: 2, 65: 1, 72: 1, 74: 1, 80: 2,
+                 85: 1, 99: 2, 121: 1, 128: 1, 135: 1, 142: 1})
+    # hazirlik tutuslari: buyuk vuruslardan once poz okunsun
+    HOLD.update({17: 1, 59: 1, 64: 1, 98: 1, 133: 1})
+    # firlatma: yukselis yavas, inis hizli
+    SLOW.update({76: 2, 77: 3, 78: 3, 79: 2})
+    # kip-up: her evre 2 kare
+    SLOW.update({83: 2, 84: 3, 85: 3, 86: 2, 87: 2})
+    # ters takla ve geri ucus: balistik, cok yavaslamasin
+    SLOW.update({f: 2 for f in range(99, 107)})
+    SLOW.update({99: 3, 100: 3})
+    SLOW.update({f: 2 for f in range(135, 142)})
+    # JK'nin adim adim yaklasmasi: her adim 2 kare
+    SLOW.update({13: 2, 14: 2, 15: 2, 16: 2})
+
 if __name__ == "__main__":
     for sec in SECTIONS:
         sec()
+    timing()
     last = max(f for a in (kj, jk) for f, _ in a.raw) + 1
     last = min(N, last)
     anim = build(last)
@@ -831,3 +959,5 @@ if __name__ == "__main__":
     anim.save_piv(path)
     assert Animation.load_piv(path).to_bytes() == anim.to_bytes()
     print(path, len(anim.frames), "kare =", round(len(anim.frames) / 12, 1), "sn,", os.path.getsize(path), "bayt")
+    with open(os.path.join(ROOT, "cikti", "dovus_zaman.txt"), "w") as fh:     # cikti karesi -> vurus zamani
+        fh.write("\n".join(f"{i} {t:.3f}" for i, t in enumerate(anim.times)) + "\n")

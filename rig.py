@@ -86,6 +86,8 @@ class Limb:
     hint: tuple
     hold: bool = False
     trel: Optional[tuple] = None   # govdeye gore FK ise bagil degerler
+    root: tuple = (0.0, 0.0)       # anahtardaki uzuv koku (omuz / kalca)
+    strike: bool = False           # vurus: uc, koke gore duz cizgide ara degerlenir
 
 
 BODY = ("x", "h", "face", "lean", "chest", "neck")
@@ -248,7 +250,8 @@ class Actor:
         L = lambda p, q: p + (q - p) * u
         face = b.face if s >= 1 else a.face
         return dict(x=L(a.x, b.x), h=L(a.h, b.h) + b.arc * math.sin(math.pi * s), face=face,
-                    lean=L(a.lean, b.lean), chest=L(a.chest, b.chest), neck=L(a.neck, b.neck))
+                    lean=L(a.lean, a.lean + wrap(b.lean - a.lean)), chest=L(a.chest, b.chest),
+                    neck=L(a.neck, b.neck))
 
     # ---------------------------------------------------------- tam cozumleme
     def resolve(self, cast):
@@ -308,7 +311,9 @@ class Actor:
                     if old is not None:               # en kisa yoldan don
                         ua = old.fk[0] + wrap(ua - old.fk[0])
                         la = old.fk[1] + wrap(la - old.fk[1])
-                    lm = Limb("pos", (ua, la), tgt, hint, hold or name in self.LEGS)
+                    strike = bool(kw.get(name + "_strike", False))
+                    lm = Limb("pos", (ua, la), tgt, hint, hold or strike or name in self.LEGS, None, root,
+                              strike)
                 k.limbs[name] = lm
             keys.append(k)
             prev = k
@@ -326,9 +331,12 @@ class Actor:
         L = lambda p, q, w=u: p + (q - p) * w
         face = b.face if s >= 1 else a.face
         x, h = L(a.x, b.x), L(a.h, b.h) + b.arc * math.sin(math.pi * s)
-        lean, chest, neck = L(a.lean, b.lean), L(a.chest, b.chest), L(a.neck, b.neck)
+        # anahtardan anahtara en kisa yoldan don (takla anahtarlari arasi < 180 derece)
+        lean = L(a.lean, a.lean + wrap(b.lean - a.lean))
+        chest, neck = L(a.chest, b.chest), L(a.neck, b.neck)
         pts = body_points(x, h, face, lean, chest, neck)
         limbs = {}
+        armscale = {}
         for name in ("ba", "fa", "bl", "fl"):
             la, lb = a.limbs[name], b.limbs[name]
             d = b.delay.get(name, 0.0)
@@ -336,7 +344,23 @@ class Actor:
             ul = EASE[b.lease.get(name, b.ease)](sl) if b is not a else 0.0
             root = self.limb_root(name, pts)
             hint = (L(la.hint[0], lb.hint[0], ul), L(la.hint[1], lb.hint[1], ul))
-            if lb.mode == "pos" and lb.hold and 0 < ul < 1:
+            if lb.mode == "pos" and lb.strike and la.mode == "pos" and 0 < ul < 1:
+                # vurus: yumruk omuza gore duz cizgide uzar (govde ileri atilsa da kol uzamaya devam eder)
+                ra = (la.pos[0] - la.root[0], la.pos[1] - la.root[1])
+                rb = (lb.pos[0] - lb.root[0], lb.pos[1] - lb.root[1])
+                rel = (L(ra[0], rb[0], ul), L(ra[1], rb[1], ul))
+                d = math.hypot(*rel)
+                reach = sum(L_ARM)
+                if d >= 0.55 * reach:
+                    # kol duz kalir, hedefe bakar; kisa gorunmesi perspektif kisaltmasi
+                    # (dirsek kameraya donuk); 2B'de V gibi bukulup yamuk durmaz
+                    ua = math.degrees(math.atan2(rel[1], rel[0] * face))
+                    limbs[name] = (la.fk[0] + wrap(ua - la.fk[0]), 0.0)
+                    armscale[name] = min(1.0, d / reach)
+                else:
+                    ua, lo = self.solve_ik(name, root, face, (root[0] + rel[0], root[1] + rel[1]), hint)
+                    limbs[name] = (la.fk[0] + wrap(ua - la.fk[0]), la.fk[1] + wrap(lo - la.fk[1]))
+            elif lb.mode == "pos" and lb.hold and 0 < ul < 1:
                 px, py = L(la.pos[0], lb.pos[0], ul), L(la.pos[1], lb.pos[1], ul)
                 dist = math.dist(la.pos, lb.pos)
                 if (name in self.LEGS and not b.slide and la.pos[1] >= G - 1 and lb.pos[1] >= G - 1
@@ -344,6 +368,12 @@ class Actor:
                     py -= min(b.lift, 0.4 * dist) * math.sin(math.pi * ul)
                 ua, lo = self.solve_ik(name, root, face, (px, py), hint)
                 limbs[name] = (la.fk[0] + wrap(ua - la.fk[0]), la.fk[1] + wrap(lo - la.fk[1]))
+            elif lb.mode == "pos" and lb.strike and ul >= 1:
+                rel = (lb.pos[0] - root[0], lb.pos[1] - root[1])
+                d = math.hypot(*rel)
+                ua = math.degrees(math.atan2(rel[1], rel[0] * face))
+                limbs[name] = (lb.fk[0] + wrap(ua - lb.fk[0]), 0.0)
+                armscale[name] = min(1.0, d / sum(L_ARM))
             elif lb.mode == "pos" and lb.hold and ul >= 1:
                 ua, lo = self.solve_ik(name, root, face, lb.pos, lb.hint)
                 limbs[name] = (lb.fk[0] + wrap(ua - lb.fk[0]), lb.fk[1] + wrap(lo - lb.fk[1]))
@@ -351,10 +381,12 @@ class Actor:
                 ua, lo = self.solve_ik(name, root, face, la.pos, la.hint)
                 limbs[name] = (la.fk[0] + wrap(ua - la.fk[0]), la.fk[1] + wrap(lo - la.fk[1]))
             else:
-                limbs[name] = (L(la.fk[0], lb.fk[0], ul), L(la.fk[1], lb.fk[1], ul))
+                limbs[name] = (L(la.fk[0], la.fk[0] + wrap(lb.fk[0] - la.fk[0]), ul),
+                               L(la.fk[1], la.fk[1] + wrap(lb.fk[1] - la.fk[1]), ul))
         color = b.color if s >= 1 else a.color
         tr = b.tr if s >= 1 else a.tr
-        st = dict(x=x, h=h, face=face, lean=lean, chest=chest, neck=neck, limbs=limbs, color=color, tr=tr)
+        st = dict(x=x, h=h, face=face, lean=lean, chest=chest, neck=neck, limbs=limbs, color=color, tr=tr,
+                  armscale=armscale)
         self._cache[ck] = st
         return st
 
@@ -378,7 +410,14 @@ class Actor:
 
     def joints_at(self, t, cast):
         st = self.state(t, cast)
-        return self.fig.joints((st["x"], G - st["h"]), self.angles(st), SCALE), st
+        lengths = None
+        if st.get("armscale"):
+            lengths = [sg.length for sg in self.fig.segments]
+            for name, k in st["armscale"].items():
+                up, lo, _ = self.ARMS[name]
+                lengths[up] *= k
+                lengths[lo] *= k
+        return self.fig.joints((st["x"], G - st["h"]), self.angles(st), SCALE, lengths), st
 
     def point_at(self, name, t, cast=None):
         if name in BODY_POINTS:
@@ -391,8 +430,15 @@ class Actor:
     def inst(self, t, cast, color=None, tr=None, iid=None):
         st = self.state(t, cast)
         c = color if color is not None else st["color"]
+        lengths = None
+        if st.get("armscale"):
+            lengths = [sg.length for sg in self.fig.segments]
+            for name, k in st["armscale"].items():
+                up, lo, _ = self.ARMS[name]
+                lengths[up] *= k
+                lengths[lo] *= k
         return Instance(iid or self.iid, self.type, self.angles(st), st["x"], G - st["h"], SCALE,
-                        col(c) if c else NOCOL, st["tr"] if tr is None else tr)
+                        col(c) if c else NOCOL, st["tr"] if tr is None else tr, lengths=lengths)
 
 
 def reach_x(face, h, lean, chest, target, R, root="chest"):
@@ -406,3 +452,65 @@ def reach_x(face, h, lean, chest, target, R, root="chest"):
 
 ARM_REACH = sum(L_ARM)
 LEG_REACH = sum(L_LEG)
+
+
+def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, chest=2.0, neck=-2.0,
+         tired=0.0, arm_swing=18.0, arms=True, first_contact=True):
+    """Gercekci yuruyus. Her adim (frames kare): temas -> cokme -> gecis -> yukselis -> temas.
+
+    f0 aninda iki ayak yerde: `lead` bacagi onde (x0 + stride/2), oteki geride. Kalca temas
+    aninda en alcakta degil; cokmede (temastan 1 kare sonra) en alcak, geciste en yuksek.
+    tired: 0..1, yorgunluk (daha alcak, kafa onde, kollar gevsek, daha kisa adim).
+    Donus: (son kare, son kalca x, ondeki bacak).
+    """
+    s = stride * (1 - 0.15 * tired)
+    hc = math.sqrt(sum(L_LEG) ** 2 - (s / 2) ** 2) - 3 - 4 * tired
+    nk = neck + 12 * tired
+    sw = arm_swing * (1 - 0.45 * tired)
+    other = {"fl": "bl", "bl": "fl"}
+
+    def arm_pose(fwd_leg, phase):
+        # fwd_leg ondeyken karsi kol onde; phase 0 temas, 1 gecis
+        amp = sw * (1 - phase)
+        a_fwd, a_back = 90 - amp, 90 + amp
+        arm_of = {"fl": "ba", "bl": "fa"}[fwd_leg]          # bacagin karsisindaki kol
+        opp = "fa" if arm_of == "ba" else "ba"
+        return {arm_of: (a_fwd, -22 - 0.4 * amp), opp: (a_back, -8)}
+
+    x = x0
+    f = f0
+    if first_contact:
+        kw = dict(x=x, h=hc, face=face, lean=lean, chest=chest, neck=nk,
+                  **{lead: Foot(x + face * s / 2), other[lead]: Foot(x - face * s / 2)})
+        if arms:
+            kw.update(arm_pose(lead, 0))
+        actor.k(f, **kw)
+    front = lead
+    for i in range(steps):
+        back = other[front]
+        fr = frames
+        c = f
+        # cokme: agirlik on ayaga
+        kw = dict(x=x + face * s * 0.14, h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2, ease="o")
+        actor.k(c + 1, **kw)
+        # gecis: arkadaki ayak kalkar, govdenin altindan gecer; kalca en yuksekte
+        mid = c + fr // 2
+        kw = dict(x=x + face * s * 0.5, h=hc + 4 - tired * 2, lean=lean, neck=nk, ease="io",
+                  **{back: P(x + face * (s * 0.5 - 6), G - 20 + 6 * tired)}, **{back + "_hint": (1, 0.15)})
+        if arms:
+            kw.update(arm_pose(front, 1))
+        actor.k(mid, **kw)
+        # uzanma: sallanan ayak one, yerden biraz yukarida
+        reach = c + fr - 1
+        kw = dict(x=x + face * s * 0.8, h=hc + 1, lean=lean, ease="io",
+                  **{back: P(x + face * (s * 1.42), G - 9 + 4 * tired)})
+        actor.k(reach, **kw)
+        # temas
+        x = x + face * s
+        f = c + fr
+        kw = dict(x=x, h=hc, lean=lean, neck=nk, ease="i", **{back: Foot(x + face * s / 2)})
+        if arms:
+            kw.update(arm_pose(back, 0))
+        actor.k(f, **kw)
+        front = back
+    return f, x, front

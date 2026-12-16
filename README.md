@@ -93,7 +93,7 @@ Ağırlık yumruk yumruğa çarpışmalarda.
 
 ## Detaylı dövüş (`dovus.py`, `rig.py`)
 
-`python3 dovus.py` komutu `cikti/dovus.piv` dosyasını üretir: 180 kare, 12 fps, 15 saniye, her kare ayrı çizilir (tween yok).
+`python3 dovus.py` komutu `cikti/dovus.piv` dosyasını üretir: 362 kare, 12 fps, ~30 saniye, her kare ayrı çizilir (tween yok).
 
 - Ayna simetrisi yok: iki karakter ayrı ayrı canlandırılır.
   - KJ ağır ve saldırgan.
@@ -106,4 +106,14 @@ Ağırlık yumruk yumruğa çarpışmalarda.
   - Vuruşlar rakibin o karedeki kafasına/karnına `Ref` ile kilitlenir.
   - `Tr` ile uzuvlar takla sırasında gövdeyle döner.
 - Küçük kıpırtılar tutulur (animatör tutuşu); kamera elle oynatılır gibi kısa hamlelerle kayar.
+- Okunurluk:
+  - hızlı hareketlere elle ara kare eklenir;
+  - vuruşlarda hit-stop, büyük vuruştan önce hazırlık tutuşu yapılır;
+  - `cikti/dovus_zaman.txt`: çıktı karesi → vuruş zamanı.
+- `rig.walk`: gerçekçi yürüyüş döngüsü (temas, çöküş, geçiş, uzanma; kollar ters sallanır).
+- Yumruklar gerçekçi:
+  - düz yumruk omuzdan düz çizgide gider, kol hedefe dümdüz uzanır (gerekirse kısaltılır);
+  - hazırlıkta yumruk çenede, dirsek aşağıda;
+  - aparkat alttan, kırık kolla gelir.
+  - Ayrıntı: `ders/STIL.md` §10.
 - Önizleme: `cikti/dovus_onizleme.mp4`.

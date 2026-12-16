@@ -280,20 +280,23 @@ Ritim ölçümü (`analiz_piv.py --karakter KJ JK`): hareketli dizi medyanı 3 k
 
 Kullanıcı geri bildirimi: "mirror değil, gerçekten detaylı, animasyon yoğunluklu, VFX az". Seçimler:
 - tam yakın dövüş;
-- 15 sn;
+- 15 sn istendi; okunurluk için 30 sn'ye çıktı (bkz. §10);
 - üstünlük gidip gelir, KJ kazanır;
 - farklı tarzlar: KJ ağır, JK hızlı/teknik.
 
-| Kare | Olay |
+Tablodaki numaralar "vuruş zamanı"dır (koreografinin yazıldığı kareler). Çıktı kareleri bundan
+örneklenir, bkz. §10; dönüşüm `cikti/dovus_zaman.txt` dosyasında.
+
+| Vuruş zamanı | Olay |
 |---|---|
 | 0–14 | Bekleşme. KJ nefes alır; JK zıplar, yaklaşır, yalancı cab atar, KJ irkilir. |
-| 15–34 | KJ'nin büyük kroşesi. JK altından eğilir, karın–karın–aparkat; KJ sendeler, kafasını silker, JK el sallayıp çağırır. |
+| 15–34 | KJ'nin büyük krosu. JK altından eğilir, karın–karın–aparkat; KJ sendeler, kafasını silker, JK el sallayıp çağırır. |
 | 35–52 | JK sekerek itme tekmesi atar, KJ kollarla bloklayıp kayar. Ağır adım, ilk yumruk yumruğa: JK geri savrulur, elini silker. |
 | 53–70 | KJ'nin cabı savuşturulur. KJ, JK'nin yumruğunu bileğinden yakalar, çeker, diz atar. Çekiç için kollar havada; JK doğrulup yüze vurur. |
 | 71–90 | JK cab–kros, yakadan tutup omuz üstünden fırlatır. KJ yere çakılır, seker. JK ezmeye kalkar; KJ kip-up ile kalkar, döner. |
 | 91–125 | KJ, JK'nin yumruğunu avucunda yakalar, bileği burar, 3 karelik hazırlık, aparkat. JK ters takla atar, eli yerde kayar, ağzını siler. İkisi koşar: ikinci yumruk yumruğa (impact karesi), KJ'nin gücü basar. |
 | 126–150 | KJ iki adımda üstüne gelir, kroşe, 4 karelik büyük hazırlık, düz vuruş (impact karesi). JK uçar, yere çarpar, seker, kayar; son kolu yere düşer. |
-| 150–179 | JK kalkmaya çalışır, çöker. KJ nefes nefese bakar, kollarını indirir, döner, yürüyüp gider. |
+| 150–219 | JK kalkmaya çalışır, çöker. KJ nefes nefese bakar, kollarını indirir, döner, yorgun yürüyüşle kadrajdan çıkar. |
 
 Teknik notlar:
 - Vuruş konumları kurbanın o karedeki gövdesinden hesaplanır (`reach_x`, `Ref`). Yumruk yüze/karna tam değer, kol ne kısa ne fazla.
@@ -304,3 +307,52 @@ Teknik notlar:
 - Ölçüm:
   - durgun kare oranı %21 (seninkinde %68; dövüş yoğun olduğu için düşük);
   - hareketli dizi medyanı 4 kare.
+
+## 10. Okunurluk düzeltmesi (`dovus.py` 2. sürüm)
+
+Kullanıcı geri bildirimi:
+- "bazı hareketler aşırı hızlı ve okunmuyor, okununca garip duruyor";
+- "yürümeler çok daha gerçekçi olabilir, tween yapamasan bile kendin yapmaya çalış";
+- "böyle yamuk giden yumruklara dikkat et, gerçekçi olmalı".
+
+### Elle ara kare (Pivot tween'i yok, ara kareler tek tek çizilir)
+- Koreografi vuruş zamanında yazılır. Çıktı kareleri bu zamandan kesirli örneklenir.
+- Bir karede eklemlerin en çok gittiği yol ~52 px'i geçerse araya kare eklenir (en çok 3).
+  Vuruş anahtarında en çok 2 eklenir, böylece vuruş hızlı kalır.
+- Vuruşun ara karesi zamanın %80'ine yerleşir (`1-(1-u)^2.3`): yumruk hızla gelir, sonda yavaşlar.
+- Tutuşlar:
+  - temasta 1–2 kare hit-stop;
+  - büyük vuruştan önce 1 kare hazırlık tutuşu.
+- Uçuş ve taklada her vuruş zamanı 2 çıktı karesi alır, yoksa beden havada "yüzer".
+- Efektler, sarsıntı ve hız izleri çıktı karelerine yeniden eşlenir: impact karesi yine tek kare.
+- Sonuç: 15 sn → 30 sn (362 kare). Dövüş yine kesik ritimli: hareketli dizi medyanı 4 kare,
+  durgun kare oranı %28.
+
+### Yürüyüş döngüsü (`rig.walk`)
+- Adım başına 4 poz: temas → çöküş (kalça 6 px aşağı) → geçiş (ayak yerden kalkar, kalça yukarı)
+  → uzanma (ayak önde, topuk inmek üzere) → yeni temas.
+- Kollar bacaklara ters sallanır; arkadaki kolun dirseği hafif bükük.
+- `tired` parametresi: yorgunlukta ayak az kalkar, gövde öne eğilir.
+- Dövüş içindeki kısa adımlarda da ayak kaldırılır (`lift`), ayak sürünmez.
+- Dönüşlerde yüz yönü tek karede değişir (`ease="step"`), bacaklar çaprazlanmaz.
+
+### Gerçekçi yumruk kuralları
+- **Düz yumruk (cab/kros):** yumruk omza göre düz bir çizgide ilerler. Ara karede kol açıyla
+  dönmez, yay çizmez. Uzanan kol hedefe dönük dümdüz çizilir. Kol tam boydan kısaysa
+  segment boyları kısaltılır (perspektifte kısalma, Pivot'ta kare başına segment boyu), böylece
+  yarı yolda "V" kırılması olmaz.
+- **Hazırlık:** vuracak yumruk çenenin önünde, dirsek aşağıda. Ön el ölçü için hafif öndedir.
+  Kol başın arkasına "tavuk kanadı" gibi açılmaz. Büyüklüğü gövde verir: gövde geri döner,
+  diz bükülür.
+- **Gövde eğimi** vuruşta en çok ~25°. Fazla eğilince omuz düşer ve yumruk yamuk yukarı gider.
+- **Aparkat:**
+  - vurucu çöker; yumruk kalça hizasında, dirsek geride-aşağıda;
+  - temasta omuz rakibin çenesinin altında, ön kol dik, yumruk alttan yukarı;
+  - sonra bacaklarla patlar, kol tepeye uzar.
+  - Gövde konumu omuzdan geriye hesaplanır (`place_shoulder`), aşağı doğru düz kol olmaz.
+- **Çekiç (iki el):** eller başın üstünde ve biraz geride, dirsekler öne-yukarı. Kollar dimdik
+  havada olmaz (teslim olma pozu gibi durur).
+- **Dirsek yönü:** her anahtarda açıkça verilir. İki anahtar arasında dirsek taraf değiştirirse
+  ara karede kol bir an dümdüz olur, ani "çubuk" görüntüsü verir.
+- **Yakın plan kontrolü:** her vuruş, efektsiz ve kameradan bağımsız 2× yakın planda kare kare
+  incelenir.

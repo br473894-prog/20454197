@@ -385,3 +385,7 @@ Kurallar:
   5. Okunurluk ve zamanlama.
   6. Kamera ve VFX uyumu.
 - Puan ve bulunan hatalar kullanıcıya dürüstçe yazılır. 7'nin altındaki başlık düzeltilmeden gönderilmez.
+- **Nefes yok, titreme yok.** Kullanıcı: "nefes koymana gerek yok stick animasyonlarda" ve "titremeyi sil demiştim mkrde".
+  - Bekleyen karakter kıpırdamadan durur. Soluk alıp verme, omuz inip kalkması gibi boşta kıpırtılar eklenmez.
+  - Birkaç karede bir ileri-geri giden küçük hareketler titreme gibi okunur. Zorlanma bile tek yönlü, yavaş bir itişle gösterilir.
+  - Hareket her anahtarda durup kalkmamalı. `Actor(smooth=True)` ve `walk(smooth=True)` kullanılır.

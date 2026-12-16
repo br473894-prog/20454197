@@ -159,7 +159,6 @@ def choreo(mkr, ig, by):
     ig.k(tl + 3, x=xi - 3, h=10, lean=-89, neck=4, ease="io", **KNEE_UP)  # carpar, sekmeden yerlesir
     xi -= 5
     ig.k(tl + 6, x=xi, ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
-    ig.k(tl + 9, chest=3, neck=12, ease="io")                           # sersem
 
     # MKR aparkattan iner: kaldirdigi on ayak yere basar, aparkat kolu bukulerek iner
     mkr.k(3, x=236, h=95, lean=4, chest=2, neck=8, ba=(46, -126), ba_hint=(0, 1), fa=(100, -14),
@@ -169,15 +168,6 @@ def choreo(mkr, ig, by):
     mkr.k(12, h=96, lean=5, chest=2, neck=10, ease="io")
     xm = 233.0
 
-    def breathe(t0, t1, period=6):
-        """Agir, ofkeli soluk: omuzlar (gogus) ve kafa birlikte inip kalkar; yumruklar sikili."""
-        t, up = t0, True
-        while t + period // 2 <= t1:
-            t += period // 2
-            c = 6 if up else 1
-            mkr.k(t, chest=c, neck=9 + c, ba=(84, -28 - c), fa=(94, -22 - c), ease="io")
-            up = not up
-        return t
 
     # ================= B. I.G kalkar: dirsekler -> oturur -> comelir -> ayakta; geri cekilir
     t = tl + 16
@@ -220,7 +210,6 @@ def choreo(mkr, ig, by):
     t += 17
     ig.k(t, h=92, lean=4, chest=2, neck=-8, ba=Rel(12, -26), ba_hint=(0, 1), fa=Rel(26, -22),
          fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
-    breathe(10, t + 2)
 
     # ================= C. atilip yumruk; MKR avucunda yakalar
     t += 4
@@ -308,8 +297,6 @@ def choreo(mkr, ig, by):
     ig.k(t, h=11, lean=-78, chest=6, neck=30, fa=(-40, -30), ease="io")   # basini kaldirir, eli MKR'ye uzanir
     ig.k(t + 6, h=11, lean=-74, chest=8, neck=32, fa=(-52, -20), ease="io")   # kalkamaz
     ig.k(t + 11, ease="i", **LIE, **ARMS_SIDE)                            # coker
-    ig.k(t + 24, chest=3, neck=14, ease="io")
-    breathe(tk + 12, tk + 24)
     stand = xf + 122                     # on ayagi I.G'nin ayaklarinin hemen onunde
     steps = 2
     stride = (xm2 - stand) / steps
@@ -319,8 +306,8 @@ def choreo(mkr, ig, by):
           ease="io")                                                     # agirligi one verip asagi bakar
     global N
     N = end_f + 20
-    mkr.k(N, chest=8, neck=28, ease="io")
-    ig.k(N, chest=2, neck=12, ease="io")
+    mkr.k(N, ease="io")                                                  # sabit tutus (nefes yok)
+    ig.k(N, ease="io")
     DEBUG.update(tk=tk, tl2=tl2, xl=xl, xf=xf, end=end_f, end_x=end_x, N=N)
     return cast
 

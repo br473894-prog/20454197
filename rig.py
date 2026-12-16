@@ -599,9 +599,12 @@ def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, c
         c = f
         # cokme: agirlik on ayaga
         xq = (lambda k, q: x + face * s * (k / fr if smooth else q))
-        kw = dict(x=xq(1, 0.14), h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2,
+        # smooth: anahtarlar adima orantili yayilir (uzun adimda temas cevresi tek kareye sikismaz)
+        k_dn = max(1, round(fr * 0.2)) if smooth else 1
+        k_rc = max(fr // 2 + 1, round(fr * 0.8)) if smooth else fr - 1
+        kw = dict(x=xq(k_dn, 0.14), h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2,
                   ease="io" if smooth else "o")
-        actor.k(c + 1, **kw)
+        actor.k(c + k_dn, **kw)
         # gecis: arkadaki ayak kalkar, govdenin altindan gecer; kalca en yuksekte
         mid = c + fr // 2
         kw = dict(x=xq(fr // 2, 0.5), h=hc + 4 - tired * 2, lean=lean, neck=nk, ease="io",
@@ -610,9 +613,11 @@ def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, c
             kw.update(arm_pose(front, 1))
         actor.k(mid, **kw)
         # uzanma: sallanan ayak one, yerden biraz yukarida
-        reach = c + fr - 1
-        kw = dict(x=xq(fr - 1, 0.8), h=hc + 1, lean=lean, ease="io",
+        reach = c + k_rc
+        kw = dict(x=xq(k_rc, 0.8), h=hc + 1, lean=lean, ease="io",
                   **{back: P(x + face * (s * 1.42), G - 9 + 4 * tired)})
+        if arms and smooth:
+            kw.update(arm_pose(back, 0.35))          # kollar temasa dogru salinmaya devam eder
         actor.k(reach, **kw)
         # temas
         x = x + face * s

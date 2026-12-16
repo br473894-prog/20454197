@@ -93,7 +93,7 @@ python3 mkr_devam.py MKR_vs_IG_MAIN.piv   ->  cikti/MKR_vs_IG_devam.piv
 | Kareler | Olay |
 |---|---|
 | 1031–1047 | I.G aparkatın hızıyla (x −3,3, h +4,2 kare başına; 1029→1030'dan ölçüldü) yer çekimiyle düşer, sırtüstü çarpar, sekmeden yerleşir. Toz + küçük sarsıntı. MKR kaldırdığı dizi indirir, yumruğu bir an çenede tutup indirir. |
-| 1047–1072 | I.G sersem yatar, kafasını kaldırır, oturur, çömelir, ayağa kalkar. MKR yalnızca ağır soluyarak bakar. |
+| 1047–1072 | I.G sersem yatar, kafasını kaldırır, oturur, çömelir, ayağa kalkar. MKR kıpırdamadan bakar. |
 | 1072–1114 | I.G MKR'nin bakışı altında üç adım geri çekilir (yumruk menziline göre hesaplanır). Ağzındaki kanı siler, eline bakar, gardını alır. |
 | 1114–1120 | I.G atılıp düz yumruk atar. MKR yumruğu yüzünün ~46 px önünde avucunda yakalar. I.G yavaşça iter, MKR'nin kolu biraz esner (titreme yok). |
 | 1120–1136 | MKR yumruğu burup aşağı bastırır, I.G acıyla tek dizine çöker. MKR öne adım alır, arka ayağı kalkar, diz alttan gelir. |
@@ -124,9 +124,9 @@ Gerçekçilik puanı (STIL §11, /10):
 |---|---|---|---|---|---|
 | 8 | 7 | 8 | 7 | 7 | 8 |
 
-### Titreme temizliği ve akıcılık (kullanıcı: "titremeyi sil ve smoothlaştır, MKR titremesi güzel")
+### Titreme temizliği ve akıcılık (kullanıcı: "titremeyi sil ve smoothlaştır", sonra "titremeyi sil demiştim mkrde", "nefes koymana gerek yok")
 
-- **MKR'nin öfkeli soluması** (3 karede bir omuz/kafa inip kalkması) aynen kaldı.
+- MKR'nin 3 karede bir inip kalkan soluması (titreme gibi görünüyordu) tamamen silindi. Bekleyen karakterlerde nefes ya da boşta kıpırtı yok. MKR ve I.G yerdeyken kıpırdamadan durur.
 - Yakalamadaki ileri-geri sarsma silindi. Yerine tek, yavaş bir itiş geldi.
 - Yere çarpınca sekme (yukarı-aşağı) silindi. I.G çarpar ve yerleşir. İkinci düşüşte hızı (−8 px/kare) ~8 karede sönümlenerek kayar.
 - `rig.Actor(smooth=True)`: 'io' aralıklarında gövde ve FK uzuv açıları artık monoton Hermite ile ara değerlenir.
@@ -134,5 +134,7 @@ Gerçekçilik puanı (STIL §11, /10):
   - Yön değişen ya da duran yerlerde sonuç eskisiyle (smoothstep) aynıdır.
   - 'lin' (havadaki) komşu aralık hızı taşır. Böylece yere iniş hızı kaymaya akar.
 - `rig.walk(smooth=True)`: adım içinde kalça hızı sabit (≈3,5 px/kare). Önceden temas anında tek karede ~7 px'lik yalpalama vardı.
+  Uzun adımda (10 kare) anahtarlar adıma orantılı yayılır: çökme %20'de, uzanma %80'de olur. Kollar temasa doğru salınmayı sürdürür.
+  Önceden ayak yere basarken bacak ve kollar tek karede seğiriyordu.
 - Bu seçenekler varsayılan olarak kapalı. `dovus.piv` bayt bayt aynı kaldı.
 - Denetim (`jitter.py`, eklem hızının kare kare yön değiştirmesi): I.G'de 3+ eklemin birden ters döndüğü kareler yalnızca kasıtlı hareketlerde kaldı. Bunlar yumruk hazırlığı, savrulurken bacakların toplanıp açılması ve uzanan kol.

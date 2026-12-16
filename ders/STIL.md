@@ -275,3 +275,32 @@ kullanıldı (`ders/kjjk/figurler.piv`).
 12. beyaz flaş.
 
 Ritim ölçümü (`analiz_piv.py --karakter KJ JK`): hareketli dizi medyanı 3 kare (senin dosyanda 3), durgun dizi medyanı 3 kare (seninkinde 4).
+
+## 9. Uygulama: `dovus.py` (ayna yok, animasyon ağırlıklı)
+
+Kullanıcı geri bildirimi: "mirror değil, gerçekten detaylı, animasyon yoğunluklu, VFX az". Seçimler:
+- tam yakın dövüş;
+- 15 sn;
+- üstünlük gidip gelir, KJ kazanır;
+- farklı tarzlar: KJ ağır, JK hızlı/teknik.
+
+| Kare | Olay |
+|---|---|
+| 0–14 | Bekleşme. KJ nefes alır; JK zıplar, yaklaşır, yalancı cab atar, KJ irkilir. |
+| 15–34 | KJ'nin büyük kroşesi. JK altından eğilir, karın–karın–aparkat; KJ sendeler, kafasını silker, JK el sallayıp çağırır. |
+| 35–52 | JK sekerek itme tekmesi atar, KJ kollarla bloklayıp kayar. Ağır adım, ilk yumruk yumruğa: JK geri savrulur, elini silker. |
+| 53–70 | KJ'nin cabı savuşturulur. KJ, JK'nin yumruğunu bileğinden yakalar, çeker, diz atar. Çekiç için kollar havada; JK doğrulup yüze vurur. |
+| 71–90 | JK cab–kros, yakadan tutup omuz üstünden fırlatır. KJ yere çakılır, seker. JK ezmeye kalkar; KJ kip-up ile kalkar, döner. |
+| 91–125 | KJ, JK'nin yumruğunu avucunda yakalar, bileği burar, 3 karelik hazırlık, aparkat. JK ters takla atar, eli yerde kayar, ağzını siler. İkisi koşar: ikinci yumruk yumruğa (impact karesi), KJ'nin gücü basar. |
+| 126–150 | KJ iki adımda üstüne gelir, kroşe, 4 karelik büyük hazırlık, düz vuruş (impact karesi). JK uçar, yere çarpar, seker, kayar; son kolu yere düşer. |
+| 150–179 | JK kalkmaya çalışır, çöker. KJ nefes nefese bakar, kollarını indirir, döner, yürüyüp gider. |
+
+Teknik notlar:
+- Vuruş konumları kurbanın o karedeki gövdesinden hesaplanır (`reach_x`, `Ref`). Yumruk yüze/karna tam değer, kol ne kısa ne fazla.
+- Yumruk yumruğa anlarında çarpışma noktası önce seçilir, iki kalça oradan geriye hesaplanır: kollar açık buluşur.
+- Okunabilirlik kuralı: yakın dövüşte kalçalar ≥ ~120–150 px ayrı. Daha yakında kafalar üst üste biner.
+- Takla ve fırlatmada uzuvlar gövdeye göre (`Tr`) verilir. Takladan sonra JK'nin eğimi 360 kaydırılarak sürdürülür, böylece ara değer ters dönmez.
+- Tutuş filtresi: 5 px'ten az oynayan kare yeniden çizilmez.
+- Ölçüm:
+  - durgun kare oranı %21 (seninkinde %68; dövüş yoğun olduğu için düşük);
+  - hareketli dizi medyanı 4 kare.

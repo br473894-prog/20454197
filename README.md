@@ -90,3 +90,20 @@ Ağırlık yumruk yumruğa çarpışmalarda.
 
 - `clash.py`'deki yardımcıları (figür, efekt, kamera) kullanır.
 - Önizleme: `cikti/yumruk_onizleme.mp4`.
+
+## Detaylı dövüş (`dovus.py`, `rig.py`)
+
+`python3 dovus.py` komutu `cikti/dovus.piv` dosyasını üretir: 180 kare, 12 fps, 15 saniye, her kare ayrı çizilir (tween yok).
+
+- Ayna simetrisi yok: iki karakter ayrı ayrı canlandırılır.
+  - KJ ağır ve saldırgan.
+  - JK hızlı ve teknik.
+  - Üstünlük el değiştirir, KJ kazanır.
+- Hareketler: yumruk, tekme, blok, savuşturma, bilek yakalama, diz, omuz üstü fırlatma, yerden kip-up, ters takla, iki yumruk yumruğa çarpışma.
+- VFX az: küçük kıvılcım, toz, ince hız izleri, kamera sarsıntısı, yalnızca iki impact karesi.
+- `rig.py`: anahtar kare + IK iskeleti.
+  - Ayaklar konumla ara değerlenir, yani kaymaz.
+  - Vuruşlar rakibin o karedeki kafasına/karnına `Ref` ile kilitlenir.
+  - `Tr` ile uzuvlar takla sırasında gövdeyle döner.
+- Küçük kıpırtılar tutulur (animatör tutuşu); kamera elle oynatılır gibi kısa hamlelerle kayar.
+- Önizleme: `cikti/dovus_onizleme.mp4`.

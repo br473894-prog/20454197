@@ -356,3 +356,32 @@ Kullanıcı geri bildirimi:
   ara karede kol bir an dümdüz olur, ani "çubuk" görüntüsü verir.
 - **Yakın plan kontrolü:** her vuruş, efektsiz ve kameradan bağımsız 2× yakın planda kare kare
   incelenir.
+
+## 11. Çalışma kuralları (tek ciddi proje)
+
+Kullanıcı kararı:
+- Bundan sonra **tek bir ciddi proje** var. Yeni ayrı animasyonlar açılmaz; aynı proje parça parça uzar.
+- Hikâyeyi ve karakterleri kullanıcı anlatır.
+- VFX dengesi **değişken**: sahnenin ihtiyacına göre bazen az, bazen güçlü.
+
+`dovus.py` 2. sürümüne gelen geri bildirim: "rastgele şeyler koymuşsun, buglı olan".
+Sorun olan noktalar:
+- alakasız hareketler;
+- uzuv/poz hataları.
+
+Kurallar:
+- **Alakasız hareket yok.** Her hareketin bir sebebi olmalı: tepki, hazırlık, denge ya da duygu.
+  Sebebi olmayan kıpırtı, kol sallama veya poz eklenmez.
+- **Uzuv kontrolü.** Her sahnede şunlar aranır ve düzeltilir:
+  - dirseğin veya dizin bir karede taraf değiştirmesi;
+  - bir anda dümdüz olan kol;
+  - iç içe geçen uzuvlar;
+  - yerde kayan ayak.
+- **İzle ve puanla.** Her sürüm gönderilmeden önce baştan sona izlenir. Gerçekçilik her başlıkta 10 üzerinden puanlanır:
+  1. Fizik ve ağırlık: denge, yerçekimi, ayakların yere basması.
+  2. Uzuv ve poz: eklem kırılması, ani sıçrama, iç içe geçme.
+  3. Hareket sebebi: alakasız hareket var mı.
+  4. Vuruş gerçekçiliği: yumruğun yolu, temas, darbeye tepki.
+  5. Okunurluk ve zamanlama.
+  6. Kamera ve VFX uyumu.
+- Puan ve bulunan hatalar kullanıcıya dürüstçe yazılır. 7'nin altındaki başlık düzeltilmeden gönderilmez.

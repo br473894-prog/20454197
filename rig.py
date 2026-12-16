@@ -146,6 +146,27 @@ def wrap(a):
     return (a + 180) % 360 - 180
 
 
+def hermite_io(tp, pp, ta, pa, tb, pb, tn, pn, s):
+    """'io' yumusatmasinin akici hali: anahtardan gecerken durmaz.
+
+    Komsu anahtarlar (tp,pp) ve (tn,pn) ayni yone gidiyorsa o anahtardaki hiz sifir degil,
+    egimlerin harmonik ortalamasi (monoton: asma yapmaz). Yon degisiyor, durus var ya da komsu
+    yoksa (None) hiz sifir: bu durumda sonuc tam olarak 'io' ile aynidir.
+    """
+    h = tb - ta
+    d = (pb - pa) / h
+
+    def tan(d0, d1):
+        if d0 is None or d1 is None or d0 * d1 <= 0:
+            return 0.0
+        return 2 * d0 * d1 / (d0 + d1)
+    ma = tan(None if tp is None else (pa - pp) / (ta - tp), d)
+    mb = tan(d, None if tn is None else (pn - pb) / (tn - tb))
+    s2, s3 = s * s, s * s * s
+    return ((2 * s3 - 3 * s2 + 1) * pa + (s3 - 2 * s2 + s) * h * ma
+            + (-2 * s3 + 3 * s2) * pb + (s3 - s2) * h * mb)
+
+
 def ik2(vx, vy, L1, L2, hint):
     """Kokten (0,0) hedefe iki parcali uzuv; acilar derece. Dirsek/diz hint tarafinda."""
     d = math.hypot(vx, vy)
@@ -188,11 +209,12 @@ class Actor:
     ARMS = {"ba": (4, 6, 7), "fa": (5, 7, 8)}       # ust seg, alt seg, uc eklem
     LEGS = {"bl": (8, 10, 11), "fl": (9, 11, 12)}
 
-    def __init__(self, name, iid, color, fig=None, type_index=None, scale=None):
+    def __init__(self, name, iid, color, fig=None, type_index=None, scale=None, smooth=False):
         self.name = name
         self.fig = fig if fig is not None else FIG[name]
         self.type = type_index if type_index is not None else TYPE[name]
         self.scale = scale              # None = modulun SCALE degeri
+        self.smooth = smooth            # True: 'io' araliklari anahtardan durmadan gecer
         self.iid = iid
         self.color = color
         self.raw = []
@@ -265,15 +287,56 @@ class Actor:
                 return a, b, (t - a.f) / (b.f - a.f)
         return ks[-1], ks[-1], 0.0
 
+    @staticmethod
+    def span_i(ks, t):
+        if t <= ks[0].f:
+            return 0, 0, 0.0
+        for i, (a, b) in enumerate(zip(ks, ks[1:])):
+            if a.f <= t <= b.f:
+                return i, i + 1, (t - a.f) / (b.f - a.f)
+        return len(ks) - 1, len(ks) - 1, 0.0
+
+    def smooth_ok(self, ks, i, j, nb=False):
+        """i->j araligi akici ara degerlenebilir mi ('io'). nb: komsu aralik olarak bakiliyor;
+        'lin' (sabit hizli, ornegin havada) komsu da hizi tasir."""
+        ok = ("io", "lin") if nb else ("io",)
+        return self.smooth and 0 <= i < j < len(ks) and ks[j].ease in ok
+
+    def body_vals(self, ks, ia, ib, s):
+        """Govde degerleri (x, h, lean, chest, neck); smooth ise komsu anahtarlarla akici."""
+        a, b = ks[ia], ks[ib]
+        if b is a:
+            return dict(x=a.x, h=a.h, lean=a.lean, chest=a.chest, neck=a.neck)
+        if not self.smooth_ok(ks, ia, ib):
+            u = EASE[b.ease](s)
+            L = lambda p, q: p + (q - p) * u
+            return dict(x=L(a.x, b.x), h=L(a.h, b.h), lean=L(a.lean, a.lean + wrap(b.lean - a.lean)),
+                        chest=L(a.chest, b.chest), neck=L(a.neck, b.neck))
+        p = ks[ia - 1] if ia > 0 and self.smooth_ok(ks, ia - 1, ia, nb=True) else None
+        n = ks[ib + 1] if self.smooth_ok(ks, ib, ib + 1, nb=True) else None
+        out = {}
+        for at in ("x", "h", "lean", "chest", "neck"):
+            va, vb = getattr(a, at), getattr(b, at)
+            if at == "lean":
+                vb = va + wrap(vb - va)
+            vp = vn = None
+            if p is not None:
+                vp = getattr(p, at)
+                vp = va - wrap(va - vp) if at == "lean" else vp
+            if n is not None:
+                vn = getattr(n, at)
+                vn = vb + wrap(vn - vb) if at == "lean" else vn
+            out[at] = hermite_io(p.f if p else None, vp, a.f, va, b.f, vb, n.f if n else None, vn, s)
+        return out
+
     def body_state(self, t):
         self.resolve_body()
-        a, b, s = self.span(self.bkeys, t)
-        u = EASE[b.ease](s) if b is not a else 0.0
-        L = lambda p, q: p + (q - p) * u
+        ia, ib, s = self.span_i(self.bkeys, t)
+        a, b = self.bkeys[ia], self.bkeys[ib]
+        v = self.body_vals(self.bkeys, ia, ib, s)
         face = b.face if s >= 1 else a.face
-        return dict(x=L(a.x, b.x), h=L(a.h, b.h) + b.arc * math.sin(math.pi * s), face=face,
-                    lean=L(a.lean, a.lean + wrap(b.lean - a.lean)), chest=L(a.chest, b.chest),
-                    neck=L(a.neck, b.neck))
+        return dict(x=v["x"], h=v["h"] + b.arc * math.sin(math.pi * s), face=face,
+                    lean=v["lean"], chest=v["chest"], neck=v["neck"])
 
     # ---------------------------------------------------------- tam cozumleme
     def resolve(self, cast):
@@ -348,14 +411,15 @@ class Actor:
         if ck in self._cache and self.keys is not None:
             return self._cache[ck]
         self.resolve(cast)
-        a, b, s = self.span(self.keys, t)
+        ia, ib, s = self.span_i(self.keys, t)
+        a, b = self.keys[ia], self.keys[ib]
         u = EASE[b.ease](s) if b is not a else 0.0
         L = lambda p, q, w=u: p + (q - p) * w
         face = b.face if s >= 1 else a.face
-        x, h = L(a.x, b.x), L(a.h, b.h) + b.arc * math.sin(math.pi * s)
         # anahtardan anahtara en kisa yoldan don (takla anahtarlari arasi < 180 derece)
-        lean = L(a.lean, a.lean + wrap(b.lean - a.lean))
-        chest, neck = L(a.chest, b.chest), L(a.neck, b.neck)
+        bv = self.body_vals(self.keys, ia, ib, s)
+        x, h = bv["x"], bv["h"] + b.arc * math.sin(math.pi * s)
+        lean, chest, neck = bv["lean"], bv["chest"], bv["neck"]
         pts = body_points(x, h, face, lean, chest, neck)
         limbs = {}
         armscale = {}
@@ -402,6 +466,25 @@ class Actor:
             elif la.mode == "pos" and la.hold and ul <= 0 and b is not a:
                 ua, lo = self.solve_ik(name, root, face, la.pos, la.hint)
                 limbs[name] = (la.fk[0] + wrap(ua - la.fk[0]), la.fk[1] + wrap(lo - la.fk[1]))
+            elif (la.mode == "fk" and lb.mode == "fk" and d == 0 and self.smooth_ok(self.keys, ia, ib)
+                  and b.lease.get(name, b.ease) == "io"):
+                ks = self.keys
+
+                def nb(j):
+                    if not (0 <= j < len(ks)) or ks[j].limbs[name].mode != "fk" or ks[j].delay.get(name, 0):
+                        return None
+                    return ks[j]
+                p = nb(ia - 1) if ia > 0 and self.smooth_ok(ks, ia - 1, ia, nb=True) else None
+                n = nb(ib + 1) if self.smooth_ok(ks, ib, ib + 1, nb=True) else None
+                vals = []
+                for c in (0, 1):
+                    va = la.fk[c]
+                    vb = va + wrap(lb.fk[c] - va)
+                    vp = None if p is None else va - wrap(va - p.limbs[name].fk[c])
+                    vn = None if n is None else vb + wrap(n.limbs[name].fk[c] - vb)
+                    vals.append(hermite_io(p.f if p else None, vp, a.f, va, b.f, vb, n.f if n else None,
+                                           vn, sl))
+                limbs[name] = tuple(vals)
             else:
                 limbs[name] = (L(la.fk[0], la.fk[0] + wrap(lb.fk[0] - la.fk[0]), ul),
                                L(la.fk[1], la.fk[1] + wrap(lb.fk[1] - la.fk[1]), ul))
@@ -478,12 +561,13 @@ LEG_REACH = sum(L_LEG)
 
 
 def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, chest=2.0, neck=-2.0,
-         tired=0.0, arm_swing=18.0, arms=True, first_contact=True):
+         tired=0.0, arm_swing=18.0, arms=True, first_contact=True, smooth=False):
     """Gercekci yuruyus. Her adim (frames kare): temas -> cokme -> gecis -> yukselis -> temas.
 
     f0 aninda iki ayak yerde: `lead` bacagi onde (x0 + stride/2), oteki geride. Kalca temas
     aninda en alcakta degil; cokmede (temastan 1 kare sonra) en alcak, geciste en yuksek.
     tired: 0..1, yorgunluk (daha alcak, kafa onde, kollar gevsek, daha kisa adim).
+    smooth: tum anahtarlar 'io' (aktor smooth ise adimlar arasinda hiz kesilmez, sendeleme olmaz).
     Donus: (son kare, son kalca x, ondeki bacak).
     """
     s = stride * (1 - 0.15 * tired)
@@ -514,24 +598,27 @@ def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, c
         fr = frames
         c = f
         # cokme: agirlik on ayaga
-        kw = dict(x=x + face * s * 0.14, h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2, ease="o")
+        xq = (lambda k, q: x + face * s * (k / fr if smooth else q))
+        kw = dict(x=xq(1, 0.14), h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2,
+                  ease="io" if smooth else "o")
         actor.k(c + 1, **kw)
         # gecis: arkadaki ayak kalkar, govdenin altindan gecer; kalca en yuksekte
         mid = c + fr // 2
-        kw = dict(x=x + face * s * 0.5, h=hc + 4 - tired * 2, lean=lean, neck=nk, ease="io",
+        kw = dict(x=xq(fr // 2, 0.5), h=hc + 4 - tired * 2, lean=lean, neck=nk, ease="io",
                   **{back: P(x + face * (s * 0.5 - 6), G - 20 + 6 * tired)}, **{back + "_hint": (1, 0.15)})
         if arms:
             kw.update(arm_pose(front, 1))
         actor.k(mid, **kw)
         # uzanma: sallanan ayak one, yerden biraz yukarida
         reach = c + fr - 1
-        kw = dict(x=x + face * s * 0.8, h=hc + 1, lean=lean, ease="io",
+        kw = dict(x=xq(fr - 1, 0.8), h=hc + 1, lean=lean, ease="io",
                   **{back: P(x + face * (s * 1.42), G - 9 + 4 * tired)})
         actor.k(reach, **kw)
         # temas
         x = x + face * s
         f = c + fr
-        kw = dict(x=x, h=hc, lean=lean, neck=nk, ease="i", **{back: Foot(x + face * s / 2)})
+        kw = dict(x=x, h=hc, lean=lean, neck=nk, ease="io" if smooth else "i",
+                  **{back: Foot(x + face * s / 2)})
         if arms:
             kw.update(arm_pose(back, 0))
         actor.k(f, **kw)

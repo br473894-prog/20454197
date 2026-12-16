@@ -156,11 +156,10 @@ def choreo(mkr, ig, by):
                  limm=dict(bl=(30, 120), fl=(14, 120), ba=(-70, -50), fa=(150, -40)))
     shake(tl, 1.4, 4)
     dust(tl, (xi - 40, G))
-    ig.k(tl + 2, x=xi - 3, h=18, lean=-84, neck=4, ba=(-150, -16), fa=(176, -10), bl=(-52, 96), fl=(-30, 52),
-         ease="o", **KNEE_UP)                                            # sekme
+    ig.k(tl + 3, x=xi - 3, h=10, lean=-89, neck=4, ease="io", **KNEE_UP)  # carpar, sekmeden yerlesir
     xi -= 5
-    ig.k(tl + 4, x=xi, ease="i", **LIE, **LIE_LIMBS, **KNEE_UP)
-    ig.k(tl + 7, chest=3, neck=12, ease="io")                           # sersem
+    ig.k(tl + 6, x=xi, ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
+    ig.k(tl + 9, chest=3, neck=12, ease="io")                           # sersem
 
     # MKR aparkattan iner: kaldirdigi on ayak yere basar, aparkat kolu bukulerek iner
     mkr.k(3, x=236, h=95, lean=4, chest=2, neck=8, ba=(46, -126), ba_hint=(0, 1), fa=(100, -14),
@@ -181,7 +180,7 @@ def choreo(mkr, ig, by):
         return t
 
     # ================= B. I.G kalkar: dirsekler -> oturur -> comelir -> ayakta; geri cekilir
-    t = tl + 14
+    t = tl + 16
     ig.k(t - 4, neck=18, ba=(-110, 80), fa=(-116, 86), ease="io")       # kollar dirsekten bukulup gelir
     ig.k(t, h=11, lean=-84, neck=26, chest=4, ease="io", **ARMS_SIDE)  # kafasini kaldirir, kollar yanda
     t += 6
@@ -234,10 +233,9 @@ def choreo(mkr, ig, by):
     mkr.k(tp, fa=P(catch[0] + 3, catch[1]), fa_hint=(-0.3, 1), fa_hold=True, neck=6, ease="o",
           fa_delay=0.0)
     shake(tp, 0.8, 3)
-    # I.G itmeye devam eder, iki kol da zorlanir
-    for i, d in enumerate((2.0, -1.0, 1.5, -0.5, 1.0)):
-        ig.k(tp + 1 + i, ba=P(catch[0] + d, catch[1] + d * 0.4), ba_hold=True, ease="lin")
-        mkr.k(tp + 1 + i, fa=P(catch[0] + 3 + d, catch[1] + d * 0.4), fa_hold=True, ease="lin")
+    # I.G itmeye devam eder: yumruk yavasca birkac piksel ilerler, MKR'nin kolu biraz esner (titremesiz)
+    ig.k(tp + 5, x=x_ig + 3, lean=lean_p + 2, ba=P(catch[0] + 4, catch[1] + 1), ba_hold=True, ease="io")
+    mkr.k(tp + 5, fa=P(catch[0] + 7, catch[1] + 1), fa_hold=True, ease="io")
     t = tp + 6
 
     # ================= D. MKR yumrugu sikip burer; I.G aciyla tek dizine coker
@@ -289,11 +287,12 @@ def choreo(mkr, ig, by):
                   limm=dict(bl=(60, 120), fl=(40, 130)))
     shake(tl2, 1.6, 4)
     dust(tl2, (xl - 40, G), 0.3, 0.6)
-    ig.k(tl2 + 2, x=xl - 10, h=18, lean=-82, neck=2, ba=(-150, -20), fa=(176, -10), bl=(-54, 100),
-         fl=(-30, 56), ease="o", **KNEE_UP)
-    ig.k(tl2 + 4, x=xl - 17, ease="i", **LIE, **LIE_LIMBS, **KNEE_UP)
-    xf = xl - 30
-    ig.k(tl2 + 9, x=xf, ease="o")                                         # kayar, durur
+    # yere carpinca hizi (-8 px/kare) ~8 karede sonumlenerek kayar
+    slide = lambda k: 8.0 * k * (1 - k / 16.0)
+    ig.k(tl2 + 3, x=xl - slide(3), h=10, lean=-89, neck=2, ease="io", **KNEE_UP)
+    ig.k(tl2 + 6, x=xl - slide(6), ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
+    xf = xl - slide(8)
+    ig.k(tl2 + 8, x=xf, ease="io")                                        # kayar, durur
     # MKR: dizi indirir (one basar), birakir, dogrulur
     mkr.k(tk + 3, bl=(-th_k + 20, 100), fa=(100, -30), ease="o")
     mkr.k(tk + 7, x=xmk - 8, h=93, lean=6, chest=4, neck=10, bl=Foot(xmk - 36), lift=6, ba=(84, -30),
@@ -315,8 +314,9 @@ def choreo(mkr, ig, by):
     steps = 2
     stride = (xm2 - stand) / steps
     end_f, end_x, _ = walk(mkr, tk + 26, xm2, -1, steps, frames=10, stride=stride, lead="bl", lean=8,
-                           chest=3, neck=10, arm_swing=8.0, first_contact=False)
-    mkr.k(end_f + 4, lean=12, chest=6, neck=26, ba=(84, -30), fa=(94, -26), ease="io")   # asagi bakar
+                           chest=3, neck=10, arm_swing=8.0, first_contact=False, smooth=True)
+    mkr.k(end_f + 4, x=end_x - 4, lean=12, chest=6, neck=26, ba=(84, -30), fa=(94, -26),
+          ease="io")                                                     # agirligi one verip asagi bakar
     global N
     N = end_f + 20
     mkr.k(N, chest=8, neck=28, ease="io")
@@ -427,8 +427,8 @@ def build(anim):
 
 
 def make_actors():
-    mkr = Actor("MKR", MKR_ID, None, fig=BUILTIN, type_index=1, scale=1.01)
-    ig = Actor("IG", IG_ID, IG_COL, fig=BUILTIN, type_index=1, scale=1.0)
+    mkr = Actor("MKR", MKR_ID, None, fig=BUILTIN, type_index=1, scale=1.01, smooth=True)
+    ig = Actor("IG", IG_ID, IG_COL, fig=BUILTIN, type_index=1, scale=1.0, smooth=True)
     return mkr, ig
 
 

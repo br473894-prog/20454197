@@ -83,7 +83,7 @@ Kullanıcı, render'larımda bazı figürlerin bozuk göründüğünü söyledi.
 
 ## Devam, parça 1: kare 1031–1200 (`mkr_devam.py`)
 
-Kullanıcının dosyası olduğu gibi okunur, sonuna 170 kare eklenir (18 fps'te ≈ 9,4 sn).
+Kullanıcının dosyası olduğu gibi okunur, sonuna 172 kare eklenir (18 fps'te ≈ 9,6 sn).
 İlk anahtar, kare 1030'daki iki pozdan birebir çıkarılır (açı hatası 0), yani geçişte sıçrama yok.
 
 ```
@@ -92,14 +92,14 @@ python3 mkr_devam.py MKR_vs_IG_MAIN.piv   ->  cikti/MKR_vs_IG_devam.piv
 
 | Kareler | Olay |
 |---|---|
-| 1031–1047 | I.G aparkatın hızıyla (x −3,3, h +4,2 kare başına; 1029→1030'dan ölçüldü) yer çekimiyle düşer, sırtüstü çarpar, seker. Toz + küçük sarsıntı. MKR kaldırdığı dizi indirir, yumruğu bir an çenede tutup indirir. |
+| 1031–1047 | I.G aparkatın hızıyla (x −3,3, h +4,2 kare başına; 1029→1030'dan ölçüldü) yer çekimiyle düşer, sırtüstü çarpar, sekmeden yerleşir. Toz + küçük sarsıntı. MKR kaldırdığı dizi indirir, yumruğu bir an çenede tutup indirir. |
 | 1047–1072 | I.G sersem yatar, kafasını kaldırır, oturur, çömelir, ayağa kalkar. MKR yalnızca ağır soluyarak bakar. |
-| 1072–1110 | I.G MKR'nin bakışı altında üç adım geri çekilir (yumruk menziline göre hesaplanır). Ağzındaki kanı siler, eline bakar, gardını alır. |
-| 1110–1118 | I.G atılıp düz yumruk atar. MKR yumruğu yüzünün ~46 px önünde avucunda yakalar. İkisi de zorlanır. |
-| 1118–1132 | MKR yumruğu burup aşağı bastırır, I.G acıyla tek dizine çöker. MKR öne adım alır, arka ayağı kalkar, diz alttan gelir. |
-| 1132–1135 | **Diz yüzüne.** Kullanıcının impact kareleri: siyah zemin + beyaz karakter + gri yaylar, sonra ters renk (beyaz/siyah yaylar). Beyaz parlama halkaları, kan, büyük sarsıntı. |
-| 1135–1150 | I.G geriye savrulur, sırtüstü düşer, kayar. MKR dizini indirir, doğrulur. |
-| 1150–1200 | I.G kafasını kaldırıp elini uzatır, kalkamaz, çöker. MKR iki ağır adımla gelir, ayaklarının dibinde durup ona bakar. **Son kullanıcının.** |
+| 1072–1114 | I.G MKR'nin bakışı altında üç adım geri çekilir (yumruk menziline göre hesaplanır). Ağzındaki kanı siler, eline bakar, gardını alır. |
+| 1114–1120 | I.G atılıp düz yumruk atar. MKR yumruğu yüzünün ~46 px önünde avucunda yakalar. I.G yavaşça iter, MKR'nin kolu biraz esner (titreme yok). |
+| 1120–1136 | MKR yumruğu burup aşağı bastırır, I.G acıyla tek dizine çöker. MKR öne adım alır, arka ayağı kalkar, diz alttan gelir. |
+| 1136–1139 | **Diz yüzüne.** Kullanıcının impact kareleri: siyah zemin + beyaz karakter + gri yaylar, sonra ters renk (beyaz/siyah yaylar). Beyaz parlama halkaları, kan, büyük sarsıntı. |
+| 1139–1154 | I.G geriye savrulur, sırtüstü düşer, hızı sönümlenerek kayar. MKR dizini indirir, doğrulur. |
+| 1154–1202 | I.G kafasını kaldırıp elini uzatır, kalkamaz, çöker. MKR iki ağır adımla gelir, ayaklarının dibinde durup ona bakar. **Son kullanıcının.** |
 
 Teknik notlar:
 
@@ -123,3 +123,16 @@ Gerçekçilik puanı (STIL §11, /10):
 | Fizik/ağırlık | Uzuv/poz | Hareket sebebi | Vuruş | Okunurluk/zamanlama | Kamera/VFX |
 |---|---|---|---|---|---|
 | 8 | 7 | 8 | 7 | 7 | 8 |
+
+### Titreme temizliği ve akıcılık (kullanıcı: "titremeyi sil ve smoothlaştır, MKR titremesi güzel")
+
+- **MKR'nin öfkeli soluması** (3 karede bir omuz/kafa inip kalkması) aynen kaldı.
+- Yakalamadaki ileri-geri sarsma silindi. Yerine tek, yavaş bir itiş geldi.
+- Yere çarpınca sekme (yukarı-aşağı) silindi. I.G çarpar ve yerleşir. İkinci düşüşte hızı (−8 px/kare) ~8 karede sönümlenerek kayar.
+- `rig.Actor(smooth=True)`: 'io' aralıklarında gövde ve FK uzuv açıları artık monoton Hermite ile ara değerlenir.
+  - Hareket her anahtarda durup yeniden başlamaz: komşu anahtarlar aynı yöne gidiyorsa o anahtardan hızla geçer.
+  - Yön değişen ya da duran yerlerde sonuç eskisiyle (smoothstep) aynıdır.
+  - 'lin' (havadaki) komşu aralık hızı taşır. Böylece yere iniş hızı kaymaya akar.
+- `rig.walk(smooth=True)`: adım içinde kalça hızı sabit (≈3,5 px/kare). Önceden temas anında tek karede ~7 px'lik yalpalama vardı.
+- Bu seçenekler varsayılan olarak kapalı. `dovus.piv` bayt bayt aynı kaldı.
+- Denetim (`jitter.py`, eklem hızının kare kare yön değiştirmesi): I.G'de 3+ eklemin birden ters döndüğü kareler yalnızca kasıtlı hareketlerde kaldı. Bunlar yumruk hazırlığı, savrulurken bacakların toplanıp açılması ve uzanan kol.

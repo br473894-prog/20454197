@@ -396,6 +396,7 @@ Kurallar:
   - Gardda yumruklar çenenin önünde, kafanın içinde değil.
   - Hiçbir uzuv zeminin altına inmez (`rig.ground_clamp`).
 - **Nefes yok, titreme yok.** Kullanıcı: "nefes koymana gerek yok stick animasyonlarda" ve "titremeyi sil demiştim mkrde".
+- **Öfke efektle verilir, titremeyle değil.** Göz parıltısı (BTS head glow), aura (AR 2-2, üç kat, saydam, karakterin arkasında), kollarda kırmızı elektrik ve koyu kırmızı ten (3e0000). Efektler karakteri takip eder ve yumuşak açılıp kapanır.
   - Bekleyen karakter kıpırdamadan durur. Soluk alıp verme, omuz inip kalkması gibi boşta kıpırtılar eklenmez.
   - Birkaç karede bir ileri-geri giden küçük hareketler titreme gibi okunur. Zorlanma bile tek yönlü, yavaş bir itişle gösterilir.
   - Hareket her anahtarda durup kalkmamalı. `Actor(smooth=True)` ve `walk(smooth=True)` kullanılır.

@@ -19,6 +19,7 @@ Parca 1 (kullanici: "MKR asiri sinirli ve I.G'yi dovuyor, silah yok, el ele dovu
 """
 import math
 import os
+import random
 import struct
 import sys
 
@@ -101,6 +102,37 @@ def dust(t, at, s0=0.25, s1=0.5, n=5):
 
 def shake(t, deg, n=6):
     SHAKES.append((t, deg, n))
+
+
+# ------------------------------------------------------------------ MKR'nin ofkesi
+# Kullanicinin kendi ofke efektleri: AR 2-2 aura (uc kat, a00000, tr 188/188/211, yavas buyur;
+# kare 899-946), electricidad kivilcimlari (c70000, 0.10; kare 859-872), BTS head glow goz
+# (fc0000; kare 453-892), ofkede MKR'nin rengi 3e0000 (kare 866). Hepsi MKR'yi takip eder; seviye
+# kanallari yumusak (smoothstep) anahtarlarla acilip kapanir: titreme yok, ani acilma yok.
+RAGE_KEYS = {}    # kanal -> [(t, deger)]: eye, aura, grow, spark, tint
+FLASHES = []      # goz parlamasi (Destello 01) baslangic kareleri
+RAGE_COL = (0x3e, 0x00, 0x00)
+
+
+def rage_key(ch, t, v):
+    RAGE_KEYS.setdefault(ch, []).append((t, v))
+
+
+def rage(ch, t):
+    ks = sorted(RAGE_KEYS.get(ch, []))
+    if not ks or t <= ks[0][0]:
+        return ks[0][1] if ks else 0.0
+    for (t0, v0), (t1, v1) in zip(ks, ks[1:]):
+        if t0 <= t <= t1:
+            u = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * u * u * (3 - 2 * u)
+    return ks[-1][1]
+
+
+def burst(ch, t0, rise, t1, fall, v=1.0):
+    """Kanal t0'dan `rise` karede v'ye cikar, t1'e kadar kalir, `fall` karede soner."""
+    for t, val in ((t0, 0.0), (t0 + rise, v), (t1, v), (t1 + fall, 0.0)):
+        rage_key(ch, t, val)
 
 
 # ------------------------------------------------------------------ koreografi
@@ -358,6 +390,34 @@ def choreo(mkr, ig, by):
     mkr.k(end_f + 10, x=end_x - 4, lean=22, chest=1, neck=24, ba=(134, -20), fa=(90, -14), ease="io")
     global N
     N = end_f + 20
+
+    # ================= MKR'nin ofke patlamalari (titreme yok: hepsi efekt ve renk)
+    # 1) yere indikten sonra I.G'ye kilitlenince gozu yanar ve sonuna kadar yanik kalir
+    rage_key("eye", tl + 13, 0.0)
+    rage_key("eye", tl + 18, 1.0)
+    FLASHES.append(tl + 18)
+    # 2) I.G ayaga kalkinca: kucuk aura, kollarda kivilcim, rengi koyu kirmiziya doner;
+    #    I.G onun bakisi altinda geri cekilirken soner
+    FLASHES.append(t_up + 1)
+    burst("aura", t_up, 8, t_up + 20, 12, 0.55)
+    burst("spark", t_up + 1, 3, t_up + 12, 4)
+    burst("tint", t_up, 8, t_up + 20, 12, 0.6)
+    # 3) yumrugu yakalayinca buyuk patlama: aura buyuyerek dize kadar surer, dizden sonra soner
+    FLASHES.append(tp)
+    burst("aura", tp - 2, 8, tk + 4, 18)
+    burst("grow", tp - 2, tk + 4 - tp + 2, tk + 4, 18)
+    burst("spark", tp, 3, tk + 8, 6)
+    burst("tint", tp - 2, 6, tk + 6, 18)
+    # 4) ustunde dururken (kullanicinin kare 899-946'si gibi) aura yavasca yukselir ve kalir
+    FLASHES.append(end_f + 10)
+    rage_key("aura", end_f - 2, 0.0)
+    rage_key("aura", end_f + 12, 0.85)
+    rage_key("aura", N, 0.9)
+    rage_key("grow", end_f - 2, 0.0)
+    rage_key("grow", N, 1.0)
+    rage_key("tint", end_f - 2, 0.0)
+    rage_key("tint", end_f + 10, 1.0)
+    burst("spark", end_f + 9, 3, end_f + 16, 4, 0.67)
     mkr.k(N, ease="io")                                                  # sabit tutus (nefes yok)
     ig.k(N, ease="io")
     DEBUG.update(tk=tk, tl2=tl2, xl=xl, xf=xf, end=end_f, end_x=end_x, N=N)
@@ -400,6 +460,68 @@ def effect_instances(anim, t, next_id):
                                 p["at"][1], p["scale"], colb(p["color"]), 0, lengths=[p["length"]],
                                 values2=[p["bend"]] if p["bend"] else None))
     return out
+
+
+def mix(c0, c1, u):
+    return tuple(int(round(a + (b - a) * u)) for a, b in zip(c0, c1))
+
+
+def rage_instances(anim, t, cast, next_id, impact):
+    """(arkada, onde): aura karakterlerin arkasinda; goz, parlama ve kivilcim onde."""
+    mkr = cast["MKR"]
+    J, st = mkr.joints_at(t, cast)
+    face = st["face"]
+    back, front = [], []
+    # --- aura: uc kat alev, tabani yerde; govdenin ortasini izler
+    lv = 0.0 if impact else rage("aura", t)
+    if lv > 0.01:
+        ti, f = find_fig(anim, "AR 2-2")
+        ang = [s.angle for s in f.segments]
+        cx = (J[0][0] + J[3][0]) / 2
+        g = rage("grow", t)
+        for k, (base, trmax) in enumerate(((0.26, 188), (0.33, 188), (0.40, 211))):
+            sc = base * (0.62 + 0.38 * lv) * (1 + 0.14 * g)
+            back.append(Instance(next_id(("aura", k)), ti, ang, cx, G + 6 - 310 * sc, sc,
+                                 colb((0xa0, 0, 0)), int(round(255 - (255 - trmax) * lv))))
+    # --- goz: basin on yuzunde kirmizi parilti (hale + cekirdek)
+    head = body_points(st["x"], st["h"], face, st["lean"], st["chest"], st["neck"])["head"]
+    tilt = st["lean"] + st["chest"] + st["neck"]
+    fx, fy = rig.fwd(face, tilt)
+    ux, uy = rig.fwd(face, tilt - 90)
+    eye = (head[0] + 14 * fx + 3 * ux, head[1] + 14 * fy + 3 * uy)
+    lv = rage("eye", t)
+    if lv > 0.01:
+        ti, f = find_fig(anim, "BTS head glow")
+        ang = [s.angle for s in f.segments]
+        for k, (sc, trmax, col) in enumerate(((0.16, 200, (0xfc, 0, 0)), (0.09, 120, (0xfc, 0, 0)),
+                                              (0.04, 0, (0xff, 0x30, 0x30)))):
+            front.append(Instance(next_id(("eye", k)), ti, ang, eye[0], eye[1], sc, colb(col),
+                                  int(round(255 - (255 - trmax) * lv))))
+    # --- goz parlamasi: parilti 4 karede buyuyup solar (gozden yana uzanan kirmizi cizgi)
+    for tf in FLASHES:
+        k = t - tf
+        if 0 <= k < 5:
+            ti, f = find_fig(anim, "BTS head glow")
+            front.append(Instance(next_id(("flash",)), ti, [s.angle for s in f.segments], eye[0], eye[1],
+                                  (0.22, 0.30, 0.36, 0.40, 0.43)[k], colb((0xff, 0x10, 0x10)),
+                                  (40, 90, 150, 200, 235)[k]))
+    # --- kivilcimlar: kollarda kirmizi elektrik; her biri 2 kare yasar, kolla birlikte gider
+    lv = 0.0 if impact else rage("spark", t)
+    n = int(round(3 * lv))
+    if n:
+        ti, f = find_fig(anim, "electricidad")
+        for slot in range(n):
+            rnd = random.Random(1000 * (t // 2) + 17 * slot + 5)
+            elbow, fist = ((5, 7), (6, 8))[rnd.random() < 0.5]
+            u = 0.25 + 0.75 * rnd.random()
+            px = J[elbow][0] + (J[fist][0] - J[elbow][0]) * u + rnd.uniform(-4, 4)
+            py = J[elbow][1] + (J[fist][1] - J[elbow][1]) * u + rnd.uniform(-6, 2)
+            rot = rnd.uniform(-math.pi, math.pi)
+            mirror = rnd.random() < 0.5
+            ang = [((math.pi - s.angle) if mirror else s.angle) + rot for s in f.segments]
+            front.append(Instance(next_id(("spark", slot)), ti, ang, px, py, rnd.uniform(0.10, 0.13),
+                                  colb((0xc7, 0, 0)), 0))
+    return back, front
 
 
 def camera_bytes(ox, rot, size):
@@ -458,9 +580,13 @@ def build(anim):
             chars = [ig.inst(t, cast, color=BLACK), mkr.inst(t, cast, color=BLACK)]
             insts, bg = chars, 0
         else:
-            chars = [ig.inst(t, cast, color=IG_COL), mkr.inst(t, cast)]
+            tint = rage("tint", t)
+            mcol = mix(BLACK, RAGE_COL, tint) if tint > 0.01 else None
+            chars = [ig.inst(t, cast, color=IG_COL), mkr.inst(t, cast, color=mcol)]
             insts, bg = [ground] + chars, 0
-        insts = insts + effect_instances(anim, t, next_id)
+        back, front = rage_instances(anim, t, cast, next_id, mode is not None)
+        n_bg = 1 if mode is None else 0                       # aura zeminin ustunde, karakterlerin arkasinda
+        insts = insts[:n_bg] + back + insts[n_bg:] + effect_instances(anim, t, next_id) + front
         frames.append(Frame(insts, tween=1, background=bg, camera=cams[t - 1]))
     return frames, cast
 

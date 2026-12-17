@@ -239,3 +239,35 @@ Düzeltme:
 - Yarı gard 6 karede kalkıyor.
 - El ağza 5 karede gidiyor, silme 4, ele bakma 5 kare sürüyor. Gard 'io' ile 5 karede alınıyor.
 - Bölümde yumruğa kadar hiçbir eklem 11 px/kareyi geçmiyor. Parça 15 kare (0,8 sn) uzadı.
+
+### MKR'nin öfke patlamaları (kullanıcı: "titreme açısından değil, göz parlama, aura gibi")
+
+Öfke titremeyle değil, kullanıcının kendi efektleriyle veriliyor. Hepsi MKR'yi kare kare takip ediyor. Her efektin açılıp kapanması yumuşak (smoothstep), ani açılma yok. Karakter hareketleri hiç değişmedi (qa çıktısı birebir aynı).
+
+Kullanılan efektler (kullanıcının dosyasından ölçüldü):
+- **Göz:** BTS head glow (fc0000). Hale, iç parıltı ve çekirdek olmak üzere üç kat. Başın ön yüzünde duruyor.
+- **Göz parlaması:** aynı parıltı 5 karede büyüyüp sönüyor; gözden yana uzanan kırmızı çizgi. Destello 01 önizleyicide çizilmediği için kullanılmadı.
+- **Aura:** AR 2-2, üç kat. Renk a00000; saydamlık 188 / 188 / 211, kare 899–946'daki gibi. Tabanı yerde ve karakterlerin arkasında, I.G okunur kalıyor. Patlama boyunca yavaşça büyüyor.
+- **Kıvılcım:** electricidad (c70000, ölçek 0,10–0,13). Ön kollarda; her kıvılcım 2 kare yaşıyor.
+- **Ten:** öfkede MKR'nin rengi siyahtan 3e0000'a geçiyor (kare 866 ve 884'teki gibi).
+- Impact karelerinde (siyah ve ters) aura, kıvılcım ve ten rengi yok. Göz yanmaya devam ediyor.
+
+Zamanlama:
+
+| Kare | Olay | Efekt |
+|---|---|---|
+| ~1059 | Yere indikten sonra bakışı I.G'ye kilitleniyor | Göz yanıyor ve sona kadar yanık kalıyor; parlama |
+| 1076–1108 | I.G ayağa kalkıyor ve onun bakışı altında geri çekiliyor | Küçük aura (0,55), kıvılcım, ten 0,6, parlama; sonra sönüyor |
+| 1130–1176 | Yumruğu yakalıyor, büküyor, diz atıyor | Büyük aura giderek büyüyor; kollarda sürekli kıvılcım, ten tam koyu kırmızı. Dizden sonra 18 karede sönüyor |
+| 1198–1220 | Yerdeki I.G'nin üstünde duruyor | Aura yavaşça yükseliyor ve kalıyor; parlama ve kıvılcım. Sonraki parçaya geçiş |
+
+Puan (STIL §11):
+
+| Ölçüt | Puan |
+|---|---|
+| Akıcılık | 8 |
+| Okunurluk | 8 |
+| Ağırlık | 8 |
+| Poz | 8 |
+| VFX | 8 |
+| Hikâye | 8 |

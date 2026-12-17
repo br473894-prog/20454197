@@ -226,3 +226,16 @@ Hâlâ zayıf olanlar:
 - Geri çekilme artık 2 adım (önceden 3 kısa adım vardı). Dizler bükük (kalça 86–88), önce arka ayak geri basıyor, sonra ön ayak sürünüyor. I.G dikleşmiyor.
 - Kollar yarı gardda, yumruklar göğsün önünde. Önceden kol öne uzanmış "T-rex" gibi duruyordu.
 - Ağız silme: el ağza gidiyor, kolun tersiyle siliyor, sonra elini çene önüne kaldırıp kana bakıyor. Önceden el karın hizasında "K" biçiminde bekliyordu.
+
+### 1082–1109 ani hareketler (kullanıcı: "hala orda ani movementlar var")
+
+Kare kare eklem hızı ölçüldü. Ani olanlar:
+- Ön ayak 3 karede ~40 px sürünüyordu (20 px/kare).
+- Yarı gard ve el-ağız hareketi 2 karede bitiyordu. Sebep: geri çekilmenin son anahtarı sonraki anahtarla çakışıyordu; kol bekleyip 2 karede gidiyordu (18 px/kare).
+- Gard tek karede açılıyordu ('o', 23 px/kare).
+
+Düzeltme:
+- Adım periyodu 6'dan 9 kareye çıktı: arka ayak 4, ön ayak 5 kare. Ayak hızı en çok 10 px/kare.
+- Yarı gard 6 karede kalkıyor.
+- El ağza 5 karede gidiyor, silme 4, ele bakma 5 kare sürüyor. Gard 'io' ile 5 karede alınıyor.
+- Bölümde yumruğa kadar hiçbir eklem 11 px/kareyi geçmiyor. Parça 15 kare (0,8 sn) uzadı.

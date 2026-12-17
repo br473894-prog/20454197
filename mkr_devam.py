@@ -226,26 +226,27 @@ def choreo(mkr, ig, by):
     t += 5
     n_back = 2
     x0r = x_st - 3
-    T = 6 * n_back + 3                      # son adimdan sonra 3 karede yavaslayip durur
+    T = 9 * n_back + 3                      # son adimdan sonra 3 karede yavaslayip durur
     xr = lambda k: x0r - (x0r - x_s) * rig.EASE["io"](k / T)
     step_b = (x0r - x_s) / n_back
-    ig.k(t + 3, lean=7, chest=4, neck=-2, ba=Rel(16, 22), ba_hint=(0, 1), fa=Rel(24, 16), fa_hint=(0, 1),
+    ig.k(t + 4, lean=7, chest=4, neck=-2, ba=Rel(16, 22), ba_hint=(0, 1), fa=Rel(24, 16), fa_hint=(0, 1),
          ease="io")                                                       # yari gard: yumruklar gogus onunde
     for i in range(n_back):
         xb = x0r - step_b * (i + 1)
-        ig.k(t + 6 * i + 3, x=xr(6 * i + 3), h=86, bl=Foot(xb - 26), lift=7, ease="io")
-        ig.k(t + 6 * i + 6, x=xr(6 * i + 6), h=88, fl=Foot(xb + 18), lift=4, ease="io")
+        # her ayak kendi 4-5 karesinde yavasca gider (on ayak tek karede surunmez)
+        ig.k(t + 9 * i + 4, x=xr(9 * i + 4), h=86, bl=Foot(xb - 26), lift=7, ease="io")
+        ig.k(t + 9 * i + 9, x=xr(9 * i + 9), h=88, fl=Foot(xb + 18), lift=4, ease="io")
     ig.k(t + T, x=x_s, h=88, ease="io")
-    t += 6 * n_back
+    t += 9 * n_back
     bl_ig = x_s - 26
     # agzindaki kani kolunun tersiyle siler, elini kaldirip kana bakar, yumrugunu sikip gard alir
-    ig.k(t + 3, fa=Rel(20, -10), fa_hint=(0, 1), neck=-4, ease="io")           # el agza
-    ig.k(t + 7, fa=Rel(42, 6), fa_hint=(0, 1), neck=0, ease="io")              # siler, el one-asagi
-    ig.k(t + 11, fa=Rel(30, -2), fa_hint=(0, 1), neck=12, ease="io")           # elini kaldirip bakar
-    ig.k(t + 15, neck=13, ease="io")
-    t += 17
+    ig.k(t + 8, fa=Rel(20, -10), fa_hint=(0, 1), neck=-4, ease="io")           # el agza (yavas)
+    ig.k(t + 12, fa=Rel(42, 6), fa_hint=(0, 1), neck=0, ease="io")             # siler, el one-asagi
+    ig.k(t + 17, fa=Rel(30, -2), fa_hint=(0, 1), neck=12, ease="io")           # elini kaldirip bakar
+    ig.k(t + 21, neck=13, ease="io")
+    t += 26
     ig.k(t, h=90, lean=8, chest=3, neck=-6, ba=Rel(20, 0), ba_hint=(0, 1), fa=Rel(34, -8),
-         fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
+         fa_hint=(0, 1), ease="io")                                      # gard (5 karede), MKR'ye kilitlenir
 
     # ================= C. atilip yumruk; MKR avucunda yakalar
     t += 4

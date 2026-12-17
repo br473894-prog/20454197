@@ -108,9 +108,10 @@ DEBUG = {}
 
 
 def fly(a, t0, x0, h0, vx, vh, lean0, lean1, h_land, lim0, lim1, body0=None, body1=None, lease="o",
-        limm=None):
+        limm=None, limf=None):
     """Havadaki govde: her kare bir anahtar. Yukseklik yercekimiyle, yere degdigi karede durur.
     lim0/lim1: uzuvlarin (FK) basta ve iniste degerleri; aradaki kareler `lease` ile.
+    limf(u, lean): verilirse uzuvlar her karede ondan (govdeyle birlikte donen uzuvlar icin).
     Donus: (inis karesi, inis x)."""
     n = 1
     while h0 + vh * n - 0.5 * GRAV * n * n > h_land:
@@ -130,6 +131,8 @@ def fly(a, t0, x0, h0, vx, vh, lean0, lean1, h_land, lim0, lim1, body0=None, bod
             kw[nm] = (v0[0] + (v1[0] - v0[0]) * w, v0[1] + (v1[1] - v0[1]) * w)
         for nm, v1 in (body1 or {}).items():
             kw[nm] = body0[nm] + (v1 - body0[nm]) * ul
+        if limf:
+            kw.update(limf(u, kw["lean"]))
         a.k(t0 + s, **kw)
     return t0 + n, x0 + vx * n
 
@@ -139,6 +142,7 @@ LIE = dict(h=10, lean=-90, chest=0, neck=10)
 LIE_LIMBS = dict(ba=(-166, 2), fa=(182, 2), bl=(-40, 80), fl=(-30, 70))
 KNEE_UP = dict(bl_hint=(0.3, -1), fl_hint=(0.3, -1))         # yatarken dizler yukari bakar
 ARMS_SIDE = dict(ba=(-8, 4), fa=(-4, 2))                       # yatarken kollar govde boyunca
+ARMS_SIDE2 = dict(ba=(14, 4), fa=(8, 2))                       # yatarken kollar yanda, eller yerde
 
 
 def choreo(mkr, ig, by):
@@ -150,51 +154,69 @@ def choreo(mkr, ig, by):
 
     # ================= A. I.G aparkatla havada -> sirtustu yere (fizik)
     # 1029->1030 arasi olculen hiz: kare basina x -3.3, h +4.2
+    # Havada: kafa geriye atilir, govde geriye kavis yapar; dizler bukuk, kollar gevsek yukari savrulur
+    # (duz bacak / dik kol yok). Once sirt-omuz yere degir, bacaklar arkadan duser.
     lim0 = {n: g0[n] for n in ("ba", "fa", "bl", "fl")}
-    tl, xi = fly(ig, 0, g0["x"], g0["h"], -3.3, 4.2, g0["lean"], -88, LIE["h"], lim0, LIE_LIMBS,
+
+    def fall_limbs(u, ln, lim0=lim0):
+        # bacaklar govdeyle birlikte doner (havada "yerde duran bacak" olmaz), dizler hafif bukuk;
+        # kollar geride kalir: biri yukari-geri savrulur, oteki one (MKR'ye) uzanmis kalir
+        w = rig.EASE["io"](min(1.0, u * 1.6))
+        mix = lambda a, b: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
+        k = rig.EASE["io"](max(0.0, (u - 0.55) / 0.45))     # inise dogru dizler yukari toplanir
+        return dict(bl=mix(lim0["bl"], (90 + ln - 14 - 26 * k, 30 + 60 * k)),
+                    fl=mix(lim0["fl"], (90 + ln - 2 - 28 * k, 22 + 58 * k)),
+                    ba=mix(lim0["ba"], (39 - 59 * u, -13 + 33 * u)),
+                    fa=mix(lim0["fa"], (114 - 150 * u, -14 + 40 * u)))
+
+    tl, xi = fly(ig, 0, g0["x"], g0["h"], -3.3, 4.2, g0["lean"], -88, LIE["h"], lim0, lim0,
                  dict(chest=g0["chest"], neck=g0["neck"]), dict(chest=0, neck=-6), lease="io",
-                 limm=dict(bl=(30, 120), fl=(14, 120), ba=(-70, -50), fa=(150, -40)))
+                 limf=fall_limbs)
     shake(tl, 1.4, 4)
     dust(tl, (xi - 40, G))
-    ig.k(tl + 3, x=xi - 3, h=10, lean=-89, neck=4, ease="io", **KNEE_UP)  # carpar, sekmeden yerlesir
+    ig.k(tl + 3, x=xi - 3, h=10, lean=-89, neck=4, ba=(12, 4), fa=(10, 8), bl=(-34, 84),
+         fl=(-26, 76), ease="io", **KNEE_UP)                                # bacaklar ve kollar yere oturur
     xi -= 5
-    ig.k(tl + 6, x=xi, ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
+    ig.k(tl + 6, x=xi, ease="io", **LIE, **ARMS_SIDE2, bl=LIE_LIMBS["bl"], fl=LIE_LIMBS["fl"],
+         **KNEE_UP)
 
-    # MKR aparkattan iner: kaldirdigi on ayak yere basar, aparkat kolu bukulerek iner
-    # Tek akista: on ayak basar, agirlik dizlerde emilir (kalca bir kez coker, yavasca kalkar);
-    # aparkat kolu once dirsekten duser (yumruk yuzun onunden gecer), sonra azalan hizla asagi
-    # salinir. Hicbir kanal bir anahtarda durup yeniden hizlanmaz; kafa I.G'yi yere kadar izler.
-    mkr.k(3, x=236, h=95, lean=3.4, chest=1.4, neck=8, ba=(20, -92), fa=(104, -19),
-          fl=Foot(210), bl=Foot(256), ease="io")
-    mkr.k(6, x=234.2, h=92.8, lean=4.6, chest=1.9, neck=11, ba=(62, -112), fa=(99, -20.5), ease="io")
-    mkr.k(10, x=233.3, h=94.6, lean=5, chest=2, neck=15, ba=(80, -70), fa=(97, -21.5), ease="io")
-    mkr.k(16, x=233.0, h=95.8, neck=19.5, ba=(84, -32), fa=(96, -22), ease="io")
-    mkr.k(20, h=96, neck=21, ease="io")             # yerdeki I.G'ye bakar
+    # MKR aparkattan iner: kaldirdigi on ayak yere basar, agirligi dizlerine oturur ve kullanicinin
+    # MKR durusuna gecer (one egik, dizler bukuk, kollar govdeden ayrik; kare 1010-1018 olcumu).
+    # Tek akista: hicbir kanal bir anahtarda durup yeniden hizlanmaz; kafa I.G'yi yere kadar izler.
+    mkr.k(3, x=236, h=94.5, lean=4, chest=1.5, neck=8, ba=(20, -92), fa=(118, -20),
+          fl=Foot(210), bl=Foot(256), fl_hint=(1, -0.2), bl_hint=(1, -0.2), ease="io")
+    mkr.k(6, x=234.2, h=92, lean=7.5, chest=3, neck=11, ba=(66, -104), fa=(118, -22), ease="io")
+    mkr.k(10, x=233.3, h=91.2, lean=10.5, chest=3.8, neck=15, ba=(84, -64), fa=(124, -23), ease="io")
+    mkr.k(16, x=233.0, h=91, lean=12, chest=4, neck=19.5, ba=(92, -24), fa=(128, -24), ease="io")
+    mkr.k(20, neck=21, ease="io")                   # yerdeki I.G'ye bakar
     xm = 233.0
     # bakisi I.G'yi izler: I.G dogrulup ayaga kalkarken basini kaldirir
     mkr.k(tl + 18, neck=21, ease="io")
-    mkr.k(tl + 33, neck=9, ease="io")
+    mkr.k(tl + 34, neck=8, ease="io")
 
-
-    # ================= B. I.G kalkar: dirsekler -> oturur -> comelir -> ayakta; geri cekilir
-    t = tl + 16
-    ig.k(t - 4, neck=18, ba=(-110, 80), fa=(-116, 86), ease="io")       # kollar dirsekten bukulup gelir
-    ig.k(t, h=11, lean=-84, neck=26, chest=4, ease="io", **ARMS_SIDE)  # kafasini kaldirir, kollar yanda
-    t += 6
-    ig.k(t, x=xi + 2, h=10, lean=-30, chest=8, neck=0, ba=(16, -8), fa=(24, -14),
-         bl=Foot(xi + 44), bl_hint=(0.3, -1), fl=Foot(xi + 50), fl_hint=(0.3, -1), ease="io")   # dogrulup oturur
+    # ================= B. I.G kalkar: basini kaldirir -> dirseklerine dayanir -> oturur (eller
+    # arkada yerde) -> ayaklarini cekip comelir -> ayaga kalkar; geri cekilir
+    t = tl + 12
+    ig.k(t, neck=24, ease="io")                                            # basini kaldirir
     t += 5
-    ig.k(t, x=xi + 24, h=42, lean=32, chest=8, neck=-16, ba=(80, -26), fa=(74, -22),
-         bl_hint=(1, -0.3), fl_hint=(1, -0.3), ease="io")                  # one atilip comelir
+    ig.k(t, h=12, lean=-62, chest=4, neck=20, ba=(95, -95), fa=(92, -90),
+         bl=Foot(xi + 70), fl=Foot(xi + 76), ease="io", **KNEE_UP)          # dirseklerine dayanir
     t += 6
-    x_st = xi + 26
-    ig.k(t, x=x_st, h=94, lean=6, chest=2, neck=-4, ba=(88, -10), fa=(86, -16), bl=Foot(x_st - 26),
+    ig.k(t, x=xi + 2, h=10, lean=-22, chest=8, neck=4, ba=P(xi - 30, G), ba_hint=(-1, -0.2),
+         fa=P(xi - 22, G), fa_hint=(-1, -0.2), bl=Foot(xi + 32), fl=Foot(xi + 40), lift=6,
+         ease="io", **KNEE_UP)                                              # oturur, eller arkada
+    t += 6
+    ig.k(t, x=xi + 12, h=50, lean=30, chest=6, neck=-16, ba=P(xi + 14, G), ba_hint=(1, 0.3),
+         fa=(100, -24), bl_hint=(1, -0.3), fl_hint=(1, -0.3), ease="io")   # elini yere basip comelir
+    t += 6
+    x_st = xi + 12
+    ig.k(t, x=x_st, h=90, lean=9, chest=4, neck=-4, ba=(82, -38), fa=(98, -30), bl=Foot(x_st - 24),
          bl_hint=(1, 0.15), fl_hint=(1, 0.15), lift=12, ease="io")      # ayaga kalkar, arka ayak geri
     t_up = t
-    ig.k(t + 3, x=x_st - 3, h=92, neck=6, chest=4, ease="io")          # sendeler
+    ig.k(t + 3, x=x_st - 3, h=88, lean=10, neck=6, chest=5, ease="io")  # sendeler
     # yumruk menzili: MKR'nin yakalayacagi nokta yuzunun ~46 px onunde, I.G'nin kolu neredeyse duz
-    mkr_lean, mkr_chest, mkr_neck = 3, 2, 8
-    head_m = body_points(xm, 96, -1, mkr_lean, mkr_chest, mkr_neck)["head"]
+    mkr_lean, mkr_chest, mkr_neck = 10, 4, 6
+    head_m = body_points(xm, 91, -1, mkr_lean, mkr_chest, mkr_neck)["head"]
     catch = (head_m[0] - 46, head_m[1] + 6)
     lean_p, chest_p = 12, 6
     x_ig = rig.reach_x(1, 92, lean_p, chest_p, catch, rig.ARM_REACH * 0.97)
@@ -219,23 +241,23 @@ def choreo(mkr, ig, by):
     ig.k(t + 11, fa=Rel(26, 14), fa_hint=(0, 1), neck=18, ease="io")   # elindeki kana bakar
     ig.k(t + 15, neck=16, ease="io")
     t += 17
-    ig.k(t, h=92, lean=4, chest=2, neck=-8, ba=Rel(12, -26), ba_hint=(0, 1), fa=Rel(26, -22),
+    ig.k(t, h=90, lean=8, chest=3, neck=-6, ba=Rel(20, 0), ba_hint=(0, 1), fa=Rel(34, -8),
          fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
 
     # ================= C. atilip yumruk; MKR avucunda yakalar
     t += 4
-    ig.k(t, h=88, lean=0, chest=-4, neck=-6, ba=Rel(10, -14), ba_hint=(0, 1), ease="io")   # hazirlik: yumruk geri
+    ig.k(t, h=87, lean=3, chest=-2, neck=-6, ba=Rel(14, 4), ba_hint=(0, 1), ease="io")   # hazirlik: yumruk geri
     tp = t + 3
     DEBUG.update(xi=xi, x_st=x_st, x_s=x_s, x_ig=x_ig, catch=catch, tl=tl, tp=tp)
     ig.k(tp, x=x_ig, h=92, lean=lean_p, chest=chest_p, neck=-6, ba=P(*catch), ba_strike=True,
          fa=Rel(20, -24), fl=Foot(x_ig + 28), lift=10, ease="o3")
-    mkr.k(tp - 3, h=96, lean=mkr_lean, chest=mkr_chest, neck=mkr_neck, ease="io")
-    mkr.k(tp, fa=P(catch[0] + 3, catch[1]), fa_hint=(-0.3, 1), fa_hold=True, neck=6, ease="o",
+    mkr.k(tp - 3, h=91, lean=mkr_lean, chest=mkr_chest, neck=mkr_neck, ease="io")
+    mkr.k(tp, fa=P(catch[0] + 3, catch[1]), fa_hint=(-0.3, 1), fa_hold=True, neck=6, ease="io",
           fa_delay=0.0)
     shake(tp, 0.8, 3)
     # I.G itmeye devam eder: yumruk yavasca birkac piksel ilerler, MKR'nin kolu biraz esner (titremesiz)
     ig.k(tp + 5, x=x_ig + 3, lean=lean_p + 2, ba=P(catch[0] + 4, catch[1] + 1), ba_hold=True, ease="io")
-    mkr.k(tp + 5, fa=P(catch[0] + 7, catch[1] + 1), fa_hold=True, ease="io")
+    mkr.k(tp + 5, h=89.5, lean=mkr_lean - 1.5, fa=P(catch[0] + 7, catch[1] + 1), fa_hold=True, ease="io")  # itisi dizleriyle karsilar
     t = tp + 6
 
     # ================= D. MKR yumrugu sikip burer; I.G aciyla tek dizine coker
@@ -245,7 +267,7 @@ def choreo(mkr, ig, by):
     ig.k(t, x=xk, h=50, lean=26, chest=10, neck=-10, ba=P(hold[0] - 3, hold[1]), ba_hold=True,
          fa=Rel(20, 10), fa_hint=(0, 1), bl=P(bl_ig, G - 3), bl_hint=(0.2, 1),
          fl=Foot(x_ig + 28), ease="o")
-    mkr.k(t, h=94, lean=8, chest=6, neck=16, fa=P(*hold), fa_hold=True, fa_hint=(0.2, 1), ease="o")
+    mkr.k(t, h=88, lean=16, chest=8, neck=18, fa=P(*hold), fa_hold=True, fa_hint=(0.2, 1), ease="o")   # bastirir
     tq = t
     # ================= E. MKR one gelip yuzune diz atar (en buyuk vurus: impact kareleri)
     head_k = body_points(xk, 50, 1, 22, 10, -6)["head"]
@@ -256,15 +278,17 @@ def choreo(mkr, ig, by):
     DEBUG.update(xk=xk, knee=knee_pt, th_k=th_k, xmk=xmk)
     # one adim: on ayak ileri, kalca on ayagin ustune; arka ayak yerde
     grip = lambda x: (x - 30, G - 130)                 # MKR'nin tuttugu yumruk (kalcasinin onunde)
-    t = tq + 4
+    # adim: once arka ayagini toplar (bacak geride gerili kalmaz), sonra on ayakla iceri girer
+    mkr.k(tq + 2, x=xm - 6, h=89, bl=Foot(xm - 16), lift=8, ease="io")
+    t = tq + 5
     xm_s = xmk + 10
-    mkr.k(t, x=xm_s, h=92, lean=4, chest=4, neck=14, fl=Foot(xmk + 2), lift=8, fa=P(*grip(xm_s)),
+    mkr.k(t, x=xm_s, h=90, lean=9, chest=5, neck=14, fl=Foot(xmk + 2), lift=8, fa=P(*grip(xm_s)),
           fa_hold=True, ease="io")
     ig.k(t, x=xk + 2, h=50, lean=22, chest=10, neck=-6, ba=P(grip(xm_s)[0] - 3, grip(xm_s)[1]),
          ba_hold=True, ease="io")
     # diz: arka ayak kalkar, diz alttan one-yukari
     t += 2
-    mkr.k(t, x=xmk + 5, h=93, lean=0, chest=2, neck=16, bl=P(xmk + 46, G - 34), bl_hint=(1, 0.15), ease="io")
+    mkr.k(t, x=xmk + 5, h=92, lean=2, chest=3, neck=16, bl=P(xmk + 30, G - 14), bl_hint=(1, 0.15), ease="io")   # arka ayak yerden kopar
     t += 2
     mkr.k(t, x=xmk + 2, h=94, lean=-4, bl=(40, 104), ease="i")
     tk = t + 2
@@ -281,43 +305,53 @@ def choreo(mkr, ig, by):
     # I.G geriye savrulur: kafa once, govde arkadan; sirtustu yere
     g_hit = dict(ba=(150, -20), fa=(170, -30), bl=(90, 90), fl=(50, 110))
     ig.k(tk + 1, x=xk - 4, h=58, lean=-12, chest=-10, neck=-44, ease="o3", **g_hit)
-    tl2, xl = fly(ig, tk + 1, xk - 4, 58.0, -8.0, 8.0, -12, -88, LIE["h"], g_hit,
-                  dict(ba=(-170, -10), fa=(184, -16), bl=(-40, 80), fl=(-30, 70)),
-                  dict(chest=-10, neck=-44), dict(chest=0, neck=-4),
-                  limm=dict(bl=(60, 120), fl=(40, 130)))
+
+    def hit_limbs(u, ln):
+        # bacaklar govdeyle doner (dizler hafif bukuk); kollar gevsekce govdenin yanina iner
+        w = rig.EASE["io"](min(1.0, u * 1.6))
+        mix = lambda a, b, w: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
+        # dizler katli kalir, bacaklar govdeyle doner (baldir yerin icinden gecmez); inis: dizler yukarda
+        return dict(bl=mix(g_hit["bl"], (-40, 90), rig.EASE["io"](u)), fl=mix(g_hit["fl"], (-30, 80), rig.EASE["io"](u)),
+                    ba=mix(g_hit["ba"], (14, 4), rig.EASE["io"](u)),
+                    fa=mix(g_hit["fa"], (8, 2), rig.EASE["io"](u)))
+
+    tl2, xl = fly(ig, tk + 1, xk - 4, 58.0, -8.0, 8.0, -12, -88, LIE["h"], g_hit, g_hit,
+                  dict(chest=-10, neck=-44), dict(chest=0, neck=-4), limf=hit_limbs)
     shake(tl2, 1.6, 4)
     dust(tl2, (xl - 40, G), 0.3, 0.6)
     # yere carpinca hizi (-8 px/kare) ~8 karede sonumlenerek kayar
     slide = lambda k: 8.0 * k * (1 - k / 16.0)
-    ig.k(tl2 + 3, x=xl - slide(3), h=10, lean=-89, neck=2, ease="io", **KNEE_UP)
-    ig.k(tl2 + 6, x=xl - slide(6), ease="io", **LIE, **LIE_LIMBS, **KNEE_UP)
+    ig.k(tl2 + 3, x=xl - slide(3), h=10, lean=-89, neck=2, bl=(-34, 84), fl=(-26, 76), ease="io", **KNEE_UP)
+    ig.k(tl2 + 6, x=xl - slide(6), ease="io", **LIE, **ARMS_SIDE2, bl=LIE_LIMBS["bl"], fl=LIE_LIMBS["fl"],
+         **KNEE_UP)
     xf = xl - slide(8)
     ig.k(tl2 + 8, x=xf, ease="io")                                        # kayar, durur
     # MKR: dizi indirip one basar, birakir; govde azalan hizla (sonumlenerek) dogrulur
     mkr.k(tk + 3, x=xmk - 1, lean=-5, chest=0, neck=16, bl=(-th_k + 20, 100), fa=(100, -30), ease="o")
-    mkr.k(tk + 6, x=xmk - 4.5, h=93, lean=2, chest=3, neck=13, bl=Foot(xmk - 36), lift=6, ba=(80, -36),
-          fa=(97, -27), ease="io")
-    mkr.k(tk + 10, x=xmk - 7, h=94.8, lean=4.4, chest=2.4, neck=11, ba=(82, -32), fa=(95, -25), ease="io")
-    mkr.k(tk + 15, x=xmk - 7.8, h=95.7, lean=4.9, chest=2.1, neck=10.2, ba=(84, -30), fa=(94, -24), ease="io")
-    mkr.k(tk + 20, x=xmk - 8, h=96, lean=5, chest=2, neck=10, ease="io")
+    mkr.k(tk + 6, x=xmk - 4.5, h=91, lean=4, chest=3, neck=14, bl=Foot(xmk - 36), lift=6, ba=(96, -26),
+          fa=(116, -26), ease="io")
+    mkr.k(tk + 10, x=xmk - 7, h=90.2, lean=9, chest=3.6, neck=15, ba=(94, -25), fa=(124, -24), ease="io")
+    mkr.k(tk + 16, x=xmk - 8, h=90, lean=12, chest=4, neck=16, ba=(92, -24), fa=(128, -24), ease="io")
     xm2 = xmk - 8
 
     # ================= F. I.G kalkmaya calisir, coker; MKR yavasca gelir, ustunde durur
     t = tl2 + 17
-    ig.k(t - 4, neck=14, ba=(-110, 80), fa=(-116, 86), ease="io")
-    ig.k(t, neck=18, chest=4, ease="io", **ARMS_SIDE)
+    ig.k(t - 4, neck=20, ease="io")                                       # basini kaldirir
+    ig.k(t, h=12, lean=-64, chest=4, neck=18, ba=(95, -95), fa=(92, -90), ease="io")   # dirseklerine dayanir
     t += 6
-    ig.k(t, h=11, lean=-78, chest=6, neck=30, fa=(-40, -30), ease="io")   # basini kaldirir, eli MKR'ye uzanir
-    ig.k(t + 6, h=11, lean=-74, chest=8, neck=32, fa=(-52, -20), ease="io")   # kalkamaz
-    ig.k(t + 11, ease="i", **LIE, **ARMS_SIDE)                            # coker
+    ig.k(t, h=13, lean=-58, chest=6, neck=26, fa=(-28, -12), ease="io")   # tek dirsege dayanip eli MKR'ye uzanir
+    ig.k(t + 6, lean=-56, chest=7, neck=28, fa=(-36, -8), ease="io")     # kalkamaz
+    ig.k(t + 11, ease="i", **LIE, **ARMS_SIDE2)                           # coker
     stand = xf + 122                     # on ayagi I.G'nin ayaklarinin hemen onunde
     steps = 2
     stride = (xm2 - stand) / steps
-    end_f, end_x, _ = walk(mkr, tk + 26, xm2, -1, steps, frames=10, stride=stride, lead="bl", lean=8,
-                           chest=3, neck=10, arm_swing=8.0, first_contact=False, smooth=True)
-    mkr.k(end_f + 4, x=end_x - 3, lean=10.5, chest=5, neck=21, ba=(84, -30), fa=(94, -26),
+    end_f, end_x, _ = walk(mkr, tk + 26, xm2, -1, steps, frames=10, stride=stride, lead="bl", lean=12,
+                           chest=4, neck=16, arm_swing=14.0, first_contact=False, smooth=True, swing_h=11.0,
+                           crouch=5.0, bob=0.5)
+    # ustunde durur: kullanicinin kendi pozu (kare 1010-1018: one egik, basi egik, bir kol geride)
+    mkr.k(end_f + 4, x=end_x - 3, lean=17, chest=3, neck=20, ba=(112, -20), fa=(90, -16),
           ease="io")                                                     # agirligi one verip asagi bakar
-    mkr.k(end_f + 10, x=end_x - 4, lean=12, chest=6, neck=26, ease="io")    # yavaslayarak yerlesir
+    mkr.k(end_f + 10, x=end_x - 4, lean=22, chest=1, neck=24, ba=(134, -20), fa=(90, -14), ease="io")
     global N
     N = end_f + 20
     mkr.k(N, ease="io")                                                  # sabit tutus (nefes yok)

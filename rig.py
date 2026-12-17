@@ -146,6 +146,31 @@ def wrap(a):
     return (a + 180) % 360 - 180
 
 
+def ground_clamp(root, fk, L1, L2, ymax):
+    """FK uzvu (ust mutlak, alt bagil; one bakan uzay, y asagi) zemin cizgisinin (ymax) altina inmeyecek
+    sekilde en az donusle duzeltir. Kok zaten altindaysa dokunmaz."""
+    a, b = fk
+    if root[1] > ymax:
+        return fk
+
+    def side_fix(ang, base_y, L):
+        y = base_y + L * math.sin(math.radians(ang))
+        if y <= ymax:
+            return ang
+        k = max(-1.0, min(1.0, (ymax - base_y) / L))
+        s0 = math.degrees(math.asin(k))
+        fwd_side = math.cos(math.radians(ang)) >= 0
+        target = s0 if fwd_side else 180.0 - s0
+        return ang + wrap(target - ang)
+
+    a2 = side_fix(a, root[1], L1)
+    ey = root[1] + L1 * math.sin(math.radians(a2))
+    c = side_fix(a2 + b, ey, L2)
+    if a2 == a and c == a + b:
+        return fk
+    return (a2, c - a2)
+
+
 def hermite_io(tp, pp, ta, pa, tb, pb, tn, pn, s):
     """'io' yumusatmasinin akici hali: anahtardan gecerken durmaz.
 
@@ -573,6 +598,13 @@ class Actor:
             else:
                 limbs[name] = (L(la.fk[0], la.fk[0] + wrap(lb.fk[0] - la.fk[0]), ul),
                                L(la.fk[1], la.fk[1] + wrap(lb.fk[1] - la.fk[1]), ul))
+        if self.smooth:
+            # uzuvlar zemine gomulmez: dirsek/diz ya da uc zeminin altina inerse uzuv en yakin
+            # yatay yone dogru yukari dondurulur (surekli; yalniz smooth aktorde)
+            for name in limbs:
+                k = armscale.get(name, 1.0)
+                L1, L2 = (v * k for v in self.lengths(name))
+                limbs[name] = ground_clamp(self.limb_root(name, pts), limbs[name], L1, L2, G + 1.0)
         color = b.color if s >= 1 else a.color
         tr = b.tr if s >= 1 else a.tr
         st = dict(x=x, h=h, face=face, lean=lean, chest=chest, neck=neck, limbs=limbs, color=color, tr=tr,
@@ -646,17 +678,20 @@ LEG_REACH = sum(L_LEG)
 
 
 def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, chest=2.0, neck=-2.0,
-         tired=0.0, arm_swing=18.0, arms=True, first_contact=True, smooth=False):
+         tired=0.0, arm_swing=18.0, arms=True, first_contact=True, smooth=False, swing_h=20.0,
+         crouch=0.0, bob=1.0):
     """Gercekci yuruyus. Her adim (frames kare): temas -> cokme -> gecis -> yukselis -> temas.
 
     f0 aninda iki ayak yerde: `lead` bacagi onde (x0 + stride/2), oteki geride. Kalca temas
     aninda en alcakta degil; cokmede (temastan 1 kare sonra) en alcak, geciste en yuksek.
     tired: 0..1, yorgunluk (daha alcak, kafa onde, kollar gevsek, daha kisa adim).
     smooth: tum anahtarlar 'io' (aktor smooth ise adimlar arasinda hiz kesilmez, sendeleme olmaz).
+    swing_h: geciste sallanan ayagin yerden yuksekligi (agir, ofkeli yuruyuste dusuk).
+    crouch: kalca bu kadar asagida (dizler bukuk yurur); bob: kalcanin inip kalkma olcegi.
     Donus: (son kare, son kalca x, ondeki bacak).
     """
     s = stride * (1 - 0.15 * tired)
-    hc = math.sqrt(sum(L_LEG) ** 2 - (s / 2) ** 2) - 3 - 4 * tired
+    hc = math.sqrt(sum(L_LEG) ** 2 - (s / 2) ** 2) - 3 - 4 * tired - crouch
     nk = neck + 12 * tired
     sw = arm_swing * (1 - 0.45 * tired)
     other = {"fl": "bl", "bl": "fl"}
@@ -687,19 +722,19 @@ def walk(actor, f0, x0, face, steps, frames=6, stride=64, lead="fl", lean=5.0, c
         # smooth: anahtarlar adima orantili yayilir (uzun adimda temas cevresi tek kareye sikismaz)
         k_dn = max(1, round(fr * 0.2)) if smooth else 1
         k_rc = max(fr // 2 + 1, round(fr * 0.8)) if smooth else fr - 1
-        kw = dict(x=xq(k_dn, 0.14), h=hc - 6 - 2 * tired, lean=lean + 1, neck=nk + 2,
+        kw = dict(x=xq(k_dn, 0.14), h=hc - (6 + 2 * tired) * bob, lean=lean + 1, neck=nk + 2,
                   ease="io" if smooth else "o")
         actor.k(c + k_dn, **kw)
         # gecis: arkadaki ayak kalkar, govdenin altindan gecer; kalca en yuksekte
         mid = c + fr // 2
-        kw = dict(x=xq(fr // 2, 0.5), h=hc + 4 - tired * 2, lean=lean, neck=nk, ease="io",
-                  **{back: P(x + face * (s * 0.5 - 6), G - 20 + 6 * tired)}, **{back + "_hint": (1, 0.15)})
+        kw = dict(x=xq(fr // 2, 0.5), h=hc + (4 - tired * 2) * bob, lean=lean, neck=nk, ease="io",
+                  **{back: P(x + face * (s * 0.5 - 6), G - swing_h + 6 * tired)}, **{back + "_hint": (1, 0.15)})
         if arms:
             kw.update(arm_pose(front, 1))
         actor.k(mid, **kw)
         # uzanma: sallanan ayak one, yerden biraz yukarida
         reach = c + k_rc
-        kw = dict(x=xq(k_rc, 0.8), h=hc + 1, lean=lean, ease="io",
+        kw = dict(x=xq(k_rc, 0.8), h=hc + bob, lean=lean, ease="io",
                   **{back: P(x + face * (s * 1.42), G - 9 + 4 * tired)})
         if arms and smooth:
             kw.update(arm_pose(back, 0.35))          # kollar temasa dogru salinmaya devam eder

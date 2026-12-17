@@ -167,3 +167,55 @@ Düzeltme:
   - MKR'de inişten sonra yalnız ön ayağın yere basması kaldı (doğal temas).
   - Kalanlar kasıtlı: yakalama, diz darbesi, ayak basmaları.
   - `dovus.piv` md5'i değişmedi (27dfaf25…).
+
+### İnsan gibi durma (kullanıcı: "çok movement buglı/kötü ve insan durmuyor")
+
+Bütün parça kare kare izlendi. Sorunlar:
+- İki karakter de manken gibi duruyordu: gövde dik, bacaklar düz, kollar gövdeye yapışık sarkıyordu.
+- I.G'nin uçuşunda bacaklar mutlak açıyla kalıyordu. Gövde düşerken bacaklar yerde "ayakta duruyor" gibiydi; kol dimdik yukarı bakıyordu.
+- Kalkışta kollar başın üstünden aşağı, yel değirmeni gibi dönüyordu.
+- Diz çökmede arka bacak yere uzanıyordu (spagat gibi).
+- Dizden önce MKR'nin arka ayağı 72 px geride gerili kalıyordu, sonra 2 karede öne savruluyordu.
+- Gardda yumruklar kafanın içindeydi.
+- Yatarken kollar yer çizgisinin altına iniyordu.
+
+Senin karelerinden ölçülen duruş (kare 1010–1018, MKR I.G'nin başında):
+- gövde öne 23°, baş öne 23°;
+- bir kol aşağıda (90°), öteki geride (140°);
+- bacaklar açık, ön ayak önde.
+
+Düzeltmeler:
+- **MKR duruşu:** öne 12°, dizler bükük (kalça 90), bir kol aşağıda hafif bükük (92,−24), öteki geride (128,−24). Baş, bakışı izler.
+  - İnişten sonra, yakalamada (itişi dizleriyle karşılar), bilek bükmede (öne 16°, bastırır) ve dizden sonra bu duruşa döner.
+  - Sonda I.G'nin başında senin pozunu alır: öne 22°, baş 24°, kol geride (134,−20).
+- **I.G'nin düşüşleri:** gövde tahta gibi geriye devrilir, bacaklar gövdeyle birlikte döner. İnişe yakın dizler yukarı toplanır. Kollar geride kalıp yanına düşer.
+  - Dizden sonraki uçuşta dizler katlı kalır, bacaklar gövdeyle döner. Böylece baldır yerin içinden geçmez ve ayak sıçramaz (önceden 85 px).
+- **Kalkış:**
+  - Önce başını kaldırır.
+  - Dirseklerine dayanır, sonra oturur (eller arkada yerde).
+  - Ayaklarını çeker, bir elini yere basıp çömelir.
+  - Ayağa kalkarken arka ayağı geri gider. MKR'ye doğru ilerlemez.
+  - Kollar baştan aşağı dönmez; yerde yanında durur.
+- **İkinci deneme:** dirseklerine dayanır, tek eliyle MKR'ye uzanır, çöker.
+- **Gard:** yumruklar çenenin önünde, kafa çemberinin dışında. Hazırlıkta arka yumruk biraz geri çekilir ("tavuk kanadı" yok).
+- **Diz çökme:** arka dizi yerde, uyluk dik, baldır arkada yerde.
+- **Diz darbesi:** MKR önce arka ayağını toplar, sonra ön ayakla içeri girer. Arka ayak yerden kopar, diz alttan yükselir.
+- **Yürüyüş:** `walk(crouch=5, bob=0.5, swing_h=11)`. Dizler bükük, kalça 5 px iner-kalkar (önceden 10). Sallanan ayak yerden 11 px kalkar (önceden 20). Kollar 14° salınır.
+- **`rig.ground_clamp`** (yalnız smooth aktör): dirsek, diz ya da uç zeminin altına inerse uzuv en yakın yatay yöne doğru döndürülür. Dönüş sürekli, sıçrama olmaz.
+- Yeni seçenekler varsayılan olarak kapalı. `dovus.piv` md5'i değişmedi.
+
+Denetim:
+- `qa.py`: 177 bulgudan 20'ye indi. Zemine gömülme kalmadı.
+  - Kalanlar kasıtlı: diz darbesi temasları, yumruk ve yakalamanın hızı, düşünce sırtüstü kayma, yürürken ayak kalkışı.
+- Senin 0–1030 arası karelerin bayt bayt aynı.
+
+Gerçekçilik puanı (STIL §11, /10):
+
+| Fizik/ağırlık | Uzuv/poz | Hareket sebebi | Vuruş | Okunurluk/zamanlama | Kamera/VFX |
+|---|---|---|---|---|---|
+| 8 | 7 | 8 | 8 | 7 | 8 |
+
+Hâlâ zayıf olanlar:
+- I.G, MKR'nin bir kol boyu önünde kalkıyor ve kalabalık görünebilir.
+- Dizde iki gövde iç içe giriyor.
+- Yürüyüşte geçiş pozu biraz dik.

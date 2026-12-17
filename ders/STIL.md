@@ -385,6 +385,16 @@ Kurallar:
   5. Okunurluk ve zamanlama.
   6. Kamera ve VFX uyumu.
 - Puan ve bulunan hatalar kullanıcıya dürüstçe yazılır. 7'nin altındaki başlık düzeltilmeden gönderilmez.
+- **İnsan gibi dur.** Kullanıcı: "çok movement buglı/kötü ve insan durmuyor".
+  - Ayakta bekleyen karakter dimdik ve düz bacaklı durmaz. Gövde öne eğik (8–23°), dizler bükük, ayaklar açık (ön ayak önde).
+    Kollar gövdeye yapışık sarkmaz: biri aşağıda hafif bükük, öteki geride. Kullanıcının MKR'si: öne 23°, baş 23°, kollar 90° ve 140°.
+  - Düşerken bacaklar gövdeyle birlikte döner. Gövde devrilirken bacak yerde "ayakta" kalmaz. İnişte dizler toplanır.
+  - Yerden kalkış sırası: baş, dirsekler, oturma (eller arkada), ayakları çekme, el yerde çömelme, ayağa kalkma.
+    Kol başın üstünden aşağı yel değirmeni gibi dönmez. Kalkarken rakibe doğru ilerlenmez.
+  - Diz çökme: arka diz yerde, uyluk dik, baldır arkada yerde. Spagat gibi uzanan bacak yok.
+  - Vuruştan önceki adımda arka ayak toplanır. Bacak geride gerili kalmaz.
+  - Gardda yumruklar çenenin önünde, kafanın içinde değil.
+  - Hiçbir uzuv zeminin altına inmez (`rig.ground_clamp`).
 - **Nefes yok, titreme yok.** Kullanıcı: "nefes koymana gerek yok stick animasyonlarda" ve "titremeyi sil demiştim mkrde".
   - Bekleyen karakter kıpırdamadan durur. Soluk alıp verme, omuz inip kalkması gibi boşta kıpırtılar eklenmez.
   - Birkaç karede bir ileri-geri giden küçük hareketler titreme gibi okunur. Zorlanma bile tek yönlü, yavaş bir itişle gösterilir.

@@ -221,25 +221,28 @@ def choreo(mkr, ig, by):
     lean_p, chest_p = 12, 6
     x_ig = rig.reach_x(1, 92, lean_p, chest_p, catch, rig.ARM_REACH * 0.97)
     x_s = x_ig - 30                                   # atilma adimi ~30 px
-    # MKR'nin bakisi altinda geri cekilir (once arka ayak, sonra on ayak): menzil disina
+    # MKR'nin bakisi altinda geri cekilir: dizler bukuk, yari gard, iki adim (once arka ayak geri
+    # basar, sonra on ayak arkasindan surunur); govde tek akista geri gider, dik durmaz
     t += 5
-    n_back = 3
+    n_back = 2
     x0r = x_st - 3
-    T = 4 * n_back + 4                      # son adimdan sonra 4 karede yavaslayip durur
+    T = 6 * n_back + 3                      # son adimdan sonra 3 karede yavaslayip durur
     xr = lambda k: x0r - (x0r - x_s) * rig.EASE["io"](k / T)
-    step_b = (x_st - x_s) / n_back
+    step_b = (x0r - x_s) / n_back
+    ig.k(t + 3, lean=7, chest=4, neck=-2, ba=Rel(16, 22), ba_hint=(0, 1), fa=Rel(24, 16), fa_hint=(0, 1),
+         ease="io")                                                       # yari gard: yumruklar gogus onunde
     for i in range(n_back):
-        xb = x_st - step_b * (i + 1)
-        ig.k(t + 4 * i + 2, x=xr(4 * i + 2), h=93, bl=Foot(xb - 24), lift=10, ease="io")
-        ig.k(t + 4 * i + 4, x=xr(4 * i + 4), h=94, fl=Foot(xb + 22), lift=8, ease="io")
-    ig.k(t + T, x=x_s, ease="io")
-    t += 4 * n_back
-    bl_ig = x_s - 24
-    # agzindaki kani siler, eline bakar, yumrugunu sikip gardini alir
-    ig.k(t + 3, fa=Rel(12, -20), fa_hint=(0, 1), neck=0, ease="io")
-    ig.k(t + 6, fa=Rel(44, -6), fa_hint=(0, 1), neck=-6, ease="o")
-    ig.k(t + 11, fa=Rel(26, 14), fa_hint=(0, 1), neck=18, ease="io")   # elindeki kana bakar
-    ig.k(t + 15, neck=16, ease="io")
+        xb = x0r - step_b * (i + 1)
+        ig.k(t + 6 * i + 3, x=xr(6 * i + 3), h=86, bl=Foot(xb - 26), lift=7, ease="io")
+        ig.k(t + 6 * i + 6, x=xr(6 * i + 6), h=88, fl=Foot(xb + 18), lift=4, ease="io")
+    ig.k(t + T, x=x_s, h=88, ease="io")
+    t += 6 * n_back
+    bl_ig = x_s - 26
+    # agzindaki kani kolunun tersiyle siler, elini kaldirip kana bakar, yumrugunu sikip gard alir
+    ig.k(t + 3, fa=Rel(20, -10), fa_hint=(0, 1), neck=-4, ease="io")           # el agza
+    ig.k(t + 7, fa=Rel(42, 6), fa_hint=(0, 1), neck=0, ease="io")              # siler, el one-asagi
+    ig.k(t + 11, fa=Rel(30, -2), fa_hint=(0, 1), neck=12, ease="io")           # elini kaldirip bakar
+    ig.k(t + 15, neck=13, ease="io")
     t += 17
     ig.k(t, h=90, lean=8, chest=3, neck=-6, ba=Rel(20, 0), ba_hint=(0, 1), fa=Rel(34, -8),
          fa_hint=(0, 1), ease="o")                                       # gard, MKR'ye kilitlenir
@@ -411,7 +414,7 @@ def camera_track(cast):
         for a in cast.values():
             J, _ = a.joints_at(t, cast)
             xs += [p[0] for p in J.values()]
-        lo, hi = min(xs) - 44, max(xs) + 30
+        lo, hi = min(xs) - 16, max(xs) + 30
         off = 0.0 if lo >= 0 and hi <= 400 else (lo if lo < 0 else hi - 400)
         want.append(min(0.0, off))
     # ileriye bakan yumusatma: kamera tasmadan once kaymaya baslar

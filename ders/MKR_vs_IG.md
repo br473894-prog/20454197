@@ -219,3 +219,10 @@ Hâlâ zayıf olanlar:
 - I.G, MKR'nin bir kol boyu önünde kalkıyor ve kalabalık görünebilir.
 - Dizde iki gövde iç içe giriyor.
 - Yürüyüşte geçiş pozu biraz dik.
+
+### 1082–1109 düzeltmesi (kullanıcı: "1082 1109 civarı tek kötü")
+
+- Kamera, I.G geri çekilirken 25 px sola kayıyordu. Bu yüzden geri çekilme ekranda yerinde yürüme gibi görünüyordu. Kameranın sol payı 44'ten 16 px'e indi; bu bölümde kamera sabit.
+- Geri çekilme artık 2 adım (önceden 3 kısa adım vardı). Dizler bükük (kalça 86–88), önce arka ayak geri basıyor, sonra ön ayak sürünüyor. I.G dikleşmiyor.
+- Kollar yarı gardda, yumruklar göğsün önünde. Önceden kol öne uzanmış "T-rex" gibi duruyordu.
+- Ağız silme: el ağza gidiyor, kolun tersiyle siliyor, sonra elini çene önüne kaldırıp kana bakıyor. Önceden el karın hizasında "K" biçiminde bekliyordu.

@@ -15,7 +15,11 @@ Parca 1 (kullanici: "MKR asiri sinirli ve I.G'yi dovuyor, silah yok, el ele dovu
   C  I.G atilip yumruk atar; MKR yumrugu avucunda yakalar, ikisi de zorlanir.
   D  MKR yumrugu burup asagi bastirir; I.G aciyla tek dizine coker.
   E  MKR one adim alip yuzune diz atar: impact kareleri, kan, sarsinti; I.G geriye savrulur.
-  F  I.G kalkmaya calisir, coker.  MKR iki agir adimla gelip ayaklarinin dibinde durur.  (son kullanicinin)
+  F  I.G kalkmaya calisir, coker.  MKR iki agir adimla gelip ayaklarinin dibinde durur.
+
+Parca 2 (mkr_crash.py): ikinci crashout. Onden yakin planda basini tutup kivranir, aura her saniye
+buyur; impact dizisi; guc sag yumruga akar (yakin plan); yumrugu geriye-yukari kaldirir, kalin
+kirmizi simsekler agir cekimde her yere ve yerden dallanir.  (devami kullanicinin)
 """
 import math
 import os
@@ -588,6 +592,9 @@ def build(anim):
         n_bg = 1 if mode is None else 0                       # aura zeminin ustunde, karakterlerin arkasinda
         insts = insts[:n_bg] + back + insts[n_bg:] + effect_instances(anim, t, next_id) + front
         frames.append(Frame(insts, tween=1, background=bg, camera=cams[t - 1]))
+    # parca 2: ikinci crashout
+    import mkr_crash
+    frames += mkr_crash.crash(anim, cast, ground, next_id, N)
     return frames, cast
 
 

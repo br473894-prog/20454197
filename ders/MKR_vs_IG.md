@@ -271,3 +271,52 @@ Puan (STIL §11):
 | Poz | 8 |
 | VFX | 8 |
 | Hikâye | 8 |
+
+## Parça 2: İkinci crashout (kare 1221–1450, `mkr_crash.py`)
+
+Kullanıcı: "kamera MKR'nin yine önüne gelsin, MKR kafasını tutsun ve kıvransın, aura her saniye güçlensin; sonra benim tarzımda kaliteli bir impact frame sequence; sonra bütün aura ve güç (sağ) yumruğa iletilsin, yumruğunu geriye ve yukarı kaldırsın; aura elektrik gibi her yere dallansın, kalın kalın, slow mo, yerden de yükselsin."
+
+Referans: kullanıcının ilk crashout'u (856–899). Önden büyük MKR, kırmızı küreler (yubarlak), kollarda electricidad, rengin koyu kırmızıya dönmesi, 889–896 arası impact dizisi, ardından dev aura geniş planı.
+
+| Kare | Çekim | İçerik |
+|---|---|---|
+| 1221–1292 | Önden yakın plan | MKR başını tutup kıvranıyor. Her saniye (1226, 1244, 1262, 1280) bir güç dalgası geliyor: aura bir kademe büyüyor, ekran kırmızı parlıyor, kamera dönerek sarsılıyor, yumruklarda kırmızı küreler beliriyor, ten koyulaşıyor. Kıvılcım sayısı artıyor; 3. dalgadan sonra yerden taşlar kalkıyor. 4. dalgada kolları açılarak patlıyor. Kamera yavaşça yaklaşıyor. |
+| 1293–1302 | Impact dizisi | 10 kare, her biri farklı (aşağıda). |
+| 1303–1346 | Geniş yan plan | Dev aura (AR 1-1 ve 3 kat AR 2-2) ve yükselen taşlar. Ardından aura küçülüp yumruğa kayıyor; yerden yumruğa ince şimşekler akıyor ve yumruk parlıyor. |
+| 1347–1368 | Yumruk yakın planı | Kullanıcının çizili yumruğu (KJ punch2), pembe-kırmızı katmanlı ve içten parlıyor. Etrafında siyah alev (siyah AR 2-2), arka planda koyu kırmızı gradyan. Referans görseldeki gibi. |
+| 1369–1450 | Kaldırış ve şimşek | Sağ yumruk geriye-yukarı kalkıyor, gövde yay gibi geriliyor, öbür kol I.G'yi gösteriyor. Kalın kırmızı şimşekler (koyu kontur, kırmızı gövde, açık çekirdek) yumruktan her yöne dallanıyor; yerden de gökyüzüne yükseliyor. Ağır çekimde büyüyorlar: uçları sivri, 6–8 px/kare. Her biri bir süre kalıp sönüyor, yerine yenisi geliyor. Kamera yavaşça geri çekiliyor. |
+
+Impact dizisi (kullanıcının 889–896'sındaki dil, her kare tek):
+1. Siyah zemin, beyaz siluet, yerden beyaz smear dikenleri (890).
+2. Beyaz zemin, siyah siluet, çapraz iğne çizgileri (892), kamera −6°.
+3. Kırmızı gradyan, dev siyah aura, beyaz siluet.
+4. Siyah zemin, KJ light yıldızları ve DUZT4 izi (893), kamera +5°.
+5. Anime impact resmi (impact1), beyaz patlama MKR'nin arkasında, siyah siluet.
+6. Beyaz zemin, gri ışınsal Destello 04 (895).
+7. Siyah zemin, çatlaklar ve impact halkası.
+8. Siyah zemin, kırmızı siluet, kalın kırmızı şimşekler (sonrasının habercisi).
+9. Beyaz flaş.
+10. Karanlıkta yalnızca iki kırmızı göz.
+
+Teknik:
+- **Önden figür (FrontFig):** rig yan görünüş için yapılmış. Önden görünüşte eklemler doğrudan hesaplanıyor.
+  - Bacaklar: kullanıcı ilk denemede "bu ayaklar ne" dedi (dizler yana açılmış "M" bacak). Artık ayaklar omuz genişliğinde, bacak neredeyse düz. Çömelince uyluk kameraya doğru kısalıyor, dizler hafif içe dönüyor.
+  - Kollar: eller başa giderken dışarıdan yay çiziyor. Dirsek her zaman aşağıda ve dışarıda, takla atmıyor (önceden bir karede 69 px zıplıyordu).
+- **Şimşek (Bolt):** zikzak polyline; kökte kalın, uca doğru inceliyor; dallanma derinliği 2. Büyüyen ön uç sivri, böylece "sosis" gibi küt görünmüyor. Yumruktan çıkanlar yumrukla birlikte hareket ediyor.
+- Parça 1'in kareleri bayt bayt aynı; qa bulguları değişmedi.
+
+Puan (STIL §11):
+
+| Ölçüt | Puan |
+|---|---|
+| Akıcılık | 7 |
+| Okunurluk | 7 |
+| Ağırlık | 7 |
+| Poz | 7 |
+| VFX | 8 |
+| Hikâye | 8 |
+
+Zayıf yerler:
+- Eller başa giderken kollar önce yana açılıyor (~1226), bir an T pozu gibi görünüyor.
+- Yerden çıkan şimşekler biraz çalı gibi duruyor.
+- Destello 01 önizleyicide görünmüyor; Destello 04 ve diğer tüm varlıklar görünüyor.

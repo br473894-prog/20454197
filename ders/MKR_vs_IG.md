@@ -303,6 +303,7 @@ Teknik:
   - Bacaklar: kullanıcı ilk denemede "bu ayaklar ne" dedi (dizler yana açılmış "M" bacak). Artık ayaklar omuz genişliğinde, bacak neredeyse düz. Çömelince uyluk kameraya doğru kısalıyor, dizler hafif içe dönüyor.
   - Kollar: eller başa giderken dışarıdan yay çiziyor. Dirsek her zaman aşağıda ve dışarıda, takla atmıyor (önceden bir karede 69 px zıplıyordu).
 - **Şimşek (Bolt):** zikzak polyline; kökte kalın, uca doğru inceliyor; dallanma derinliği 2. Büyüyen ön uç sivri, böylece "sosis" gibi küt görünmüyor. Yumruktan çıkanlar yumrukla birlikte hareket ediyor.
+- **Ayaklar (kullanıcı: "ayaklar ters duruyor"):** yumruk kalkarken öndeki ayak yanlışlıkla arkaya taşınmıştı. İki ayak kalçanın arkasında kalınca dizler ters görünüyordu. Artık öndeki ayak yerinde (diz önde bükük), arka ayak geri basıyor: hamle duruşu.
 - Parça 1'in kareleri bayt bayt aynı; qa bulguları değişmedi.
 
 Puan (STIL §11):

@@ -536,7 +536,7 @@ def crash(anim, cast, ground, next_id, n1):
     mkr.k(t_of(D0), lean=8, chest=4, neck=28, ba=(50, -76), fa=(86, -18), h=91, ease="step")
     mkr.k(t_of(D0 + 10), x=xm + 3, h=88, lean=2, chest=0, neck=20, ba=(-40, -100), fa=(70, -10), ease="io")
     mkr.k(t_of(D0 + 24), x=xm + 6, h=86, lean=-6, chest=-7, neck=26, ba=(-128, -62), fa=(58, -4),
-          bl=rig.Foot(xm + 36), lift=8, ease="io")
+          fl=rig.Foot(xm + 40), lift=8, ease="io")              # arkadaki ayak geri basar (ondeki yerinde)
     mkr.k(t_of(D0 + 40), lean=-8, chest=-8, neck=27, ba=(-140, -58), ease="io")
     mkr.k(t_of(D1), lean=-9, chest=-9, neck=28, ba=(-146, -56), ease="io")
     ig.k(t_of(D1), ease="io")

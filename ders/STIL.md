@@ -377,6 +377,8 @@ Kurallar:
   - bir anda dümdüz olan kol;
   - iç içe geçen uzuvlar;
   - yerde kayan ayak.
+  - Dirsek/diz yonu sabit bukulme yonuyle kurulur (kol one, kaval geriye katlanir). Ipucu vektoru
+    taraf degistirebiliyor; sabit yon degistirmiyor (bkz. MKR_vs_IG.md, deneme).
 - **İzle ve puanla.** Her sürüm gönderilmeden önce baştan sona izlenir. Gerçekçilik her başlıkta 10 üzerinden puanlanır:
   1. Fizik ve ağırlık: denge, yerçekimi, ayakların yere basması.
   2. Uzuv ve poz: eklem kırılması, ani sıçrama, iç içe geçme.

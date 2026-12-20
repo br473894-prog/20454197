@@ -3,12 +3,14 @@ MKR vs I.G – deneme: kullanicinin kare kare tarifi (kare 1032'den itibaren 9 k
 
     python3 deneme.py "MKR_vs_IG_MAIN.piv"   -> cikti/MKR_vs_IG_deneme.piv
 
-Kullanicinin 1031 karesi oldugu gibi kalir; sonuna 9 kare eklenir (tween yok, her kare bir poz).
+Kullanicinin 1031 karesi oldugu gibi kalir; sonuna yeni kareler eklenir.
 Tarifteki koordinatlar 800x600 tuvalde; bizim tuval 400x300, hepsi yariya bolunur. Yariya bolununce
 Pivot'un varsayilan cop adaminin olculerine (bacak 50+50, kol 38+40, kalcadan kafa ortasina 87) tam
 uyuyor, bu yuzden pozlar eklem koordinatlarindan dogrudan kurulur (uzunluklar korunarak IK ile).
 
 A = I.G (#646400, kurban, solda), B = MKR (siyah, saldiran). Duz beyaz zemin; yer cizgisi ve dekor yok.
+Tarifin 9 karesi anahtar poz; aralari kendi ara karelerimizle (aci, monoton kubik) yumusatilir:
+47 kare (2.6 sn). Tween kullanilmaz.
   1 kurulma   2 kol tepeye, diz kalkar   3 tepede asili   4 kol iner   5 temas (T pozu)
   6 uc kopya titresim   7 ekrani bolen afterimage izi (A'nin icinden gecer)
   8 A solarak yok olur, B ortada bitiris pozunda   9 tekmeyi toplar, dengeye gelir
@@ -119,36 +121,130 @@ B9 = pose((210, 171.5), (150, 107.5),                                 # tekme to
           ((185, 265), P(185, 215)), ((284, 124), P(260, 169)))
 
 
+def params(J):
+    """Poz -> (kalca, parca acilari). Uzunluklar hep varsayilan; aci aradegerlemesi boylari korur."""
+    ang = []
+    for j, sg in enumerate(BUILTIN.segments):
+        p, e = J[sg.parent], J[BUILTIN.end_joint(j)]
+        ang.append(math.atan2(e[1] - p[1], e[0] - p[0]))
+    return J[0], ang
+
+
+def inst_p(prm, iid, color, tr=0, dx=0.0):
+    (hx, hy), ang = prm
+    lens = [sg.length for sg in BUILTIN.segments]
+    return Instance(iid, 1, list(ang), hx + dx, hy, 1.0, bytes(color) + b"\xff", tr, lengths=lens)
+
+
+def mono(keys, t):
+    """Fritsch-Carlson monoton kubik: anahtarlardan durmadan gecer, asmaz; tutma = ayni deger."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    if t >= keys[-1][0]:
+        return keys[-1][1]
+    ts, vs = [k[0] for k in keys], [k[1] for k in keys]
+    n = len(keys)
+    d = [(vs[i + 1] - vs[i]) / (ts[i + 1] - ts[i]) for i in range(n - 1)]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] > 0:
+            h0, h1 = ts[i] - ts[i - 1], ts[i + 1] - ts[i]
+            w1, w2 = 2 * h1 + h0, h1 + 2 * h0
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    i = max(j for j in range(n - 1) if ts[j] <= t)
+    h = ts[i + 1] - ts[i]
+    u = (t - ts[i]) / h
+    return ((2 * u ** 3 - 3 * u ** 2 + 1) * vs[i] + (u ** 3 - 2 * u ** 2 + u) * h * m[i]
+            + (-2 * u ** 3 + 3 * u ** 2) * vs[i + 1] + (u ** 3 - u ** 2) * h * m[i + 1])
+
+
+class Track:
+    """Anahtar pozlardan kare kare poz. ease 'i' hizlanarak, 'l' sabit hizla (vurus); digerleri yumusak."""
+
+    def __init__(self, keys):
+        self.keys = keys                      # [(kare, poz, ease)]
+        prm = [params(J) for _, J, _ in keys]
+        # acilari bir oncekine gore ac (en kisa yoldan don)
+        self.ang = []
+        for k, (_, a) in enumerate(prm):
+            if k == 0:
+                self.ang.append(list(a))
+            else:
+                prev = self.ang[-1]
+                self.ang.append([p + (x - p + math.pi) % (2 * math.pi) - math.pi for p, x in zip(prev, a)])
+        self.hip = [h for h, _ in prm]
+
+    def at(self, f):
+        ks = self.keys
+        for k in range(len(ks) - 1):
+            f0, f1, ease = ks[k][0], ks[k + 1][0], ks[k + 1][2]
+            if f0 <= f <= f1 and ease in ("i", "l"):
+                u = (f - f0) / (f1 - f0)
+                u = u * u if ease == "i" else u
+                hip = tuple(a + (b - a) * u for a, b in zip(self.hip[k], self.hip[k + 1]))
+                return hip, [a + (b - a) * u for a, b in zip(self.ang[k], self.ang[k + 1])]
+        T = [k[0] for k in ks]
+        hip = tuple(mono(list(zip(T, [h[c] for h in self.hip])), f) for c in (0, 1))
+        ang = [mono(list(zip(T, [a[j] for a in self.ang])), f) for j in range(12)]
+        return hip, ang
+
+
+# zamanlama (18 fps). Tarifin 9 karesi anahtar; aralar yumusak, onemli pozlar tutulur.
+F_CONTACT = 23                 # 5: temas
+F_BLUR = (26, 27)              # 6: uc kopya
+F_TRAIL = (28, 29)             # 7: iz
+F_END = 30                     # 8: bitiris pozu belirir
+N_FR = 47
+
+TB = Track([(0, B1, "o"), (4, B1, "o"),          # 1 kurulma, tutulur
+            (10, B2, "o"),                       # 2 kol tepeye, diz kalkar
+            (14, B3, "o"), (17, B3, "o"),        # 3 tepede asili (gerilim)
+            (20, B4, "i"),                       # 4 kol iner (hizlanarak)
+            (F_CONTACT, B5, "l"), (25, B5, "o")])  # hiz kesilmeden temasa  # 5 temas
+TA = Track([(0, A1, "o"), (4, A1, "o"), (10, A2, "o"), (14, A3, "o"), (29, A3, "o")])
+TE = Track([(F_END, B8, "o"), (F_END + 4, B8, "o"),     # 8 bitiris pozu tutulur
+            (F_END + 10, B9, "o"), (N_FR - 1, B9, "o")])  # 9 tekmeyi toplar, durur
+
+
 def frames_new():
     out = []
     nid = iter(range(90000, 99999))
     trail_ids = [next(nid) for _ in range(9)]
     blur_ids = [next(nid) for _ in range(2)]
-    # 1-5: duz pozlar
-    for a, b in ((A1, B1), (A2, B2), (A3, B3), (A3, B4), (A3, B5)):
-        out.append([inst(a, IG_ID, IG_COL), inst(b, MKR_ID, BLACK)])
-    # 6: uc yari saydam kopya yan yana (orta en koyu)
-    out.append([inst(A3, IG_ID, IG_COL),
-                inst(B5, blur_ids[0], (0x40, 0x40, 0x40), 150, dx=-14),
-                inst(B5, blur_ids[1], (0x40, 0x40, 0x40), 150, dx=14),
-                inst(B5, MKR_ID, (0x20, 0x20, 0x20), 70)])
-    # 7: ekrani bolen iz; A'nin icinden gecer (A altta kalir). Ortadakiler en koyu, uclar solar.
+    B5p = params(B5)
+    A3p = params(A3)
     hips = [70 + 38 * i for i in range(9)]
 
-    def trail(fade):
+    def trail(extra_tr):
         tr = []
         for i, x in enumerate(hips):
             k = min(1.0, abs(x - 190) / 180)
-            t = int(30 + 190 * k) if fade is None else fade
+            t = min(255, int(30 + 190 * k) + extra_tr)
             col = tuple(int(0x18 + 0x70 * k) for _ in range(3))
-            tr.append(inst(B5, trail_ids[i], col, t, dx=x - 230))
+            tr.append(inst_p(B5p, trail_ids[i], col, t, dx=x - 230))
         return tr
-    out.append([inst(A3, IG_ID, IG_COL)] + trail(None))
-    # 8: A solup kayboluyor, iz sonuyor; B ortada bitiris pozunda
-    out.append([inst(A3, IG_ID, (0xc8, 0xbe, 0x8c), 205)] + trail(238) + [inst(B8, MKR_ID, BLACK)])
-    # 9: yalniz B; tekmeyi toplar
-    out.append([inst(B9, MKR_ID, BLACK)])
-    return [Frame(insts, tween=1, background=0, camera=None) for insts in out]
+
+    for f in range(N_FR):
+        if f < F_BLUR[0]:
+            insts = [inst_p(TA.at(f), IG_ID, IG_COL), inst_p(TB.at(f), MKR_ID, BLACK)]
+        elif f <= F_BLUR[1]:            # 6: titresim, ikinci karede kopyalar biraz daha acilir
+            w = 14 if f == F_BLUR[0] else 22
+            insts = [inst_p(A3p, IG_ID, IG_COL),
+                     inst_p(B5p, blur_ids[0], (0x40, 0x40, 0x40), 150, dx=-w),
+                     inst_p(B5p, blur_ids[1], (0x40, 0x40, 0x40), 150, dx=w),
+                     inst_p(B5p, MKR_ID, (0x20, 0x20, 0x20), 70 + 30 * (f - F_BLUR[0]))]
+        elif f <= F_TRAIL[1]:           # 7: ekrani bolen iz, I.G altta kalir
+            insts = [inst_p(A3p, IG_ID, IG_COL)] + trail(0 if f == F_TRAIL[0] else 25)
+        else:                           # 8-9: I.G ve iz 5 karede solar; MKR bitiris pozunda
+            k = f - F_END
+            insts = []
+            if k < 5:
+                fade = k / 5
+                insts.append(inst_p(A3p, IG_ID, (0xc8, 0xbe, 0x8c), int(205 + 45 * fade)))
+                insts += trail(int(60 + 150 * fade) + 0)
+            insts.append(inst_p(TE.at(f), MKR_ID, BLACK))
+        out.append(Frame(insts, tween=1, background=0, camera=None))
+    return out
 
 
 if __name__ == "__main__":

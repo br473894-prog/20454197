@@ -9,11 +9,11 @@ Pivot'un varsayilan cop adaminin olculerine (bacak 50+50, kol 38+40, kalcadan ka
 uyuyor, bu yuzden pozlar eklem koordinatlarindan dogrudan kurulur (uzunluklar korunarak IK ile).
 
 A = I.G (#646400, kurban, solda), B = MKR (siyah, saldiran). Duz beyaz zemin; yer cizgisi ve dekor yok.
-Tarifin 9 karesi anahtar poz; aralari kendi ara karelerimizle (aci, monoton kubik) yumusatilir:
-47 kare (2.6 sn). Tween kullanilmaz.
+Tarifin karesi anahtar poz; aralari kendi ara karelerimizle (aci, monoton kubik) yumusatilir.
+Tween kullanilmaz. Simdilik iz karesinde (1060) biter.
   1 kurulma   2 kol tepeye, diz kalkar   3 tepede asili   4 kol iner   5 temas (T pozu)
   6 uc kopya titresim   7 ekrani bolen afterimage izi (A'nin icinden gecer)
-  8 A solarak yok olur, B ortada bitiris pozunda   9 tekmeyi toplar, dengeye gelir
+  (8-9 bitiris kismi kullanicinin istegiyle silindi; yeni tarif bekleniyor)
 """
 import math
 import os
@@ -113,12 +113,7 @@ B4 = pose((236, 168), (229, 82),                                      # kol iner
 B5 = pose((230, 160), (215, 80),                                      # temas: T pozu, genis durus
           ((142.5, 96), V(0, -1)), ((286, 112.5), V(0, -1)),
           ((172.5, 242.5), V(-1, 0)), ((290, 237.5), V(1, 0)))
-B8 = pose((210, 171.5), (150, 107.5),                                 # bitiris: capraz govde, kol sola
-          ((80, 132.5), V(0, -1)), ((215, 89), P(175, 92.5)),
-          ((185, 265), P(185, 215)), ((309, 152.5), P(260, 169)))
-B9 = pose((210, 171.5), (150, 107.5),                                 # tekme toplanir
-          ((80, 132.5), V(0, -1)), ((207.5, 85), P(175, 92.5)),
-          ((185, 265), P(185, 215)), ((284, 124), P(260, 169)))
+
 
 
 def params(J):
@@ -193,8 +188,7 @@ class Track:
 F_CONTACT = 23                 # 5: temas
 F_BLUR = (26, 27)              # 6: uc kopya
 F_TRAIL = (28, 29)             # 7: iz
-F_END = 30                     # 8: bitiris pozu belirir
-N_FR = 47
+N_FR = 30                      # iz karesinden sonra bitiyor
 
 TB = Track([(0, B1, "o"), (4, B1, "o"),          # 1 kurulma, tutulur
             (10, B2, "o"),                       # 2 kol tepeye, diz kalkar
@@ -202,8 +196,7 @@ TB = Track([(0, B1, "o"), (4, B1, "o"),          # 1 kurulma, tutulur
             (20, B4, "i"),                       # 4 kol iner (hizlanarak)
             (F_CONTACT, B5, "l"), (25, B5, "o")])  # hiz kesilmeden temasa  # 5 temas
 TA = Track([(0, A1, "o"), (4, A1, "o"), (10, A2, "o"), (14, A3, "o"), (29, A3, "o")])
-TE = Track([(F_END, B8, "o"), (F_END + 4, B8, "o"),     # 8 bitiris pozu tutulur
-            (F_END + 10, B9, "o"), (N_FR - 1, B9, "o")])  # 9 tekmeyi toplar, durur
+
 
 
 def frames_new():
@@ -233,16 +226,8 @@ def frames_new():
                      inst_p(B5p, blur_ids[0], (0x40, 0x40, 0x40), 150, dx=-w),
                      inst_p(B5p, blur_ids[1], (0x40, 0x40, 0x40), 150, dx=w),
                      inst_p(B5p, MKR_ID, (0x20, 0x20, 0x20), 70 + 30 * (f - F_BLUR[0]))]
-        elif f <= F_TRAIL[1]:           # 7: ekrani bolen iz, I.G altta kalir
+        else:                           # 7: ekrani bolen iz, I.G altta kalir
             insts = [inst_p(A3p, IG_ID, IG_COL)] + trail(0 if f == F_TRAIL[0] else 25)
-        else:                           # 8-9: I.G ve iz 5 karede solar; MKR bitiris pozunda
-            k = f - F_END
-            insts = []
-            if k < 5:
-                fade = k / 5
-                insts.append(inst_p(A3p, IG_ID, (0xc8, 0xbe, 0x8c), int(205 + 45 * fade)))
-                insts += trail(int(60 + 150 * fade) + 0)
-            insts.append(inst_p(TE.at(f), MKR_ID, BLACK))
         out.append(Frame(insts, tween=1, background=0, camera=None))
     return out
 

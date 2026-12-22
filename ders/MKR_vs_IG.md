@@ -421,7 +421,7 @@ Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden d
 - Bekleyen karakter gardda donup kalmaz: MKR kollarini indirir, irkilir, ucan I.G'yi basiyla izler, egilip cama bakar.
 - Kumas ve sac harekete geç uyar (etek, kol, tutamlar gecikir).
 
-### Deneme 5: kilic (`deneme_kilic.py`, Pivot kare 1336–1597)
+### Deneme 5: kilic (`deneme_kilic.py`, Pivot kare 1336–1621)
 
 Kullanici: "mkr kafasini kasisin, ortasinda onune kilic dussun, alsin ve cama surup kivilcim cikarsin, sonra slash icin
 gerilsin, on yogunluklu capraz 3d kamera acisi".
@@ -439,3 +439,8 @@ gerilsin, on yogunluklu capraz 3d kamera acisi".
   - Hazirlik ve oturma yoktu -> cekmeden once coker, tepede hafif fazla gider, sonra yavasca yerlesir.
   - Kasima esit sinustu -> uc kisa, duraklama, iki uzun.
   - Silindi: kilic pariltisi, duzgun koseli kivilcim yildizi, gri savrulma izi, irkilme cizgileri, kamera titremesi.
+- Ucuncu tur, "surmeden once isinlaniyor / camin ortasina degil yanina / daha cok bounce":
+  - Kesmede karakterin YERI degismez. Cama gercekten yurur; 3B gecisteki yer kaydirma hilesi de kalkti.
+  - Kilic camin yan kenarina vurur, iki kez seker, kenar boyunca asagi surter (yolda bir an takilir, kurtulup hizlanir).
+  - `Spring`: govde kanallari anahtarlari sonumlu yayla izler (kalca sert, bas yumusak) -> overshoot + settle bedava gelir.
+  - Tepki: cam vurusta devrilir gibi olup sallanir, kivilcim yerden seker, Naoya irkilir.

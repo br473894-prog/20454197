@@ -1,0 +1,28 @@
+# Proje: KJ moveset rework
+
+Kaynak: kullanicinin eski `KJ_Moveset.piv` dosyasi (854x480, 12 fps, 1265 kare). Dosya depoya eklenmedi.
+Yeni surum: `cikti/KJ_Moveset_rework.piv`, 24 fps. Uretim: `python3 kj_moveset.py "KJ_Moveset.piv"`.
+
+## Eski dosyanin bolumleri (kare)
+Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultimate 366-446, Stoic Bomb 447-650,
+20-20-20 Dropkick 651-790, Five Seasons 791-950, Unlimited Flex Works 951-1165, kapanis 1166-1264.
+
+## Kullanicinin tarifi
+- KJ sakin, umursamaz, yari kapali gozler. Yikim devasa, yuz ifadesiz.
+- Sira (TSB): M1, Ravage, Swift Sweep, Collateral Ruin, Spiraling Storm, Furious Slap, uyanis, Stoic Bomb, 20-20-20 Dropkick,
+  Five Seasons, Unlimited Flex Works. "Sirayla her moveyi yenile."
+- Ritim: uzun hareketsiz bekleyis, sonra ~0.5 sn'lik kesmelerle patlama. Darbede 1-2 kare siyah-beyaz.
+- Renk: kirmizi-beyaz temel; bitiricilerde kirmizi-siyah, pembe, sari; en buyuk ultide yildizli uzay ve turkuaz.
+
+## Motor (`kj_motor.py`)
+- `Fig`: 3B iskelet. Govde acilari, `yaw` donus, `pitch` takla; eller gogse gore, ayaklar yerde sabit nokta.
+- `touch`: yumruk/ayak temas karesinde hedefe tam oturur. Uzuv ~%90 acilacak mesafe secilir, yoksa kafalar ust uste biner.
+- `Timeline`: tutus (hit-stop) hikaye zamanindan ayri; tutus temasin bir kare SONRASINDA, rakip tepkiye baslamisken.
+  Aparkatta tam temasta (yumruk cenenin altinda, on kol dik).
+- Uzak kol ve bacak bir ton koyu: ayni renkte uzuvlar okunur.
+- Impact frame: siyah beyaz, birer kare, kamera sabit; sarsinti sonra.
+- Yazi `FONT`: cizgilerden firca harf, yazi tipi gerekmez.
+
+## Bitenler
+1. M1 "WEAK SEASONS" (`kj_m1.py`)
+2. RAVAGE (`kj_ravage.py`): 3 farkli 3B barrage acisi, 3B donus, bakis cekimi, tekme.

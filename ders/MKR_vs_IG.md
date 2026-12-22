@@ -477,3 +477,23 @@ Kullanici: "sonda kilic parcalara ayrilsin, sonra mkr firlatsin kilici, sonrasin
 - Son: ikisi de yumruk gardinda (silah yok, el ele dovuse donus). Devami acik.
 - Donus: `Act.pose` yaw acisini 3B'de cevirir; bacaklar duzken donulur, eklem ters atlamaz.
 - Dirsek hep ayni yone bukulur; el omzun ustune ONDEN gider (arkadan gidince dirsek ters doner).
+
+### Deneme 9: son yumruk dovusu (`deneme_yumruk.py`, Pivot kare 2136-2490)
+
+Kullanici secimi: "Son yumruk dovusu". Ikisi yorgun, yarali, silahsiz. Kimin kazandigi ACIK; sonu kullanici belirleyecek.
+
+| Pivot kare | Olay |
+|---|---|
+| 2136–2178 | Genis: agir adimlarla yaklasirlar; I.G bir eliyle yarasini tutar |
+| 2179–2246 | MKR'nin savurmasi bosa gider (I.G altindan egilir) → karin (2205) → aparkat (2219); MKR geri sendeler, ayagi kanda kayar, diz coker (2243) |
+| 2247–2348 | I.G bitirmeye gelir; MKR dizinden firlayip kafa atar (2272) → yuz (2294) → karin (2307) → tepeden (2324); I.G kapaklanir (2333) |
+| 2349–2368 | Yakin: I.G kandan dogrulur |
+| 2369–2421 | Genis: MKR ellerini dizlerinden kaldirir; bakisirlar, birbirlerine atilirlar |
+| 2422–2465 | Yumruklar AYNI ANDA iner (4 siyah-beyaz kare, kamera sabit), donup kalirlar, kollar duser |
+| 2466–2490 | Genis: alin alina dayanip ayakta kalirlar |
+
+- `python3 deneme_yumruk.py` cikti dosyasinin ilk 2135 karesini aynen alir, gerisini yeniden yazar (ana `MKR_vs_IG_MAIN.piv` gerekmez).
+- `Dov`: `Act` + `pin` (yumruk hedefe, el yere/dize tam oturur) + `carp` (carpisma aninda govdenin hizi sifirlanir; yoksa yay yuzunden iki kafa ic ice geciyor).
+- El omuz hizasindan gecerken dirsek bir karede ters atlar: kurulurken ve vururken eli govdenin ALTINDAN (0, +32) ya da USTUNDEN gecir.
+- Karsi karsiya iki yumrukta kalca arasi 148 birim: kollar duz, kafalar ayrik kalir.
+- Yorgunluk: vurustan sonra dengesi kacan adim, yarayi tutan el, dizlere dayanan eller. Nefes / titreme yok.

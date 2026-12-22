@@ -38,3 +38,8 @@ Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultima
    Gok zemini kullanicinin kendi 'stoic bomb' gecisi (10).
 
 `aura(dr, R, kare, guc, (dis, ic))`: koyu ic kutle + kirmizi diller; KJ ayni kirmizi oldugu icin araya koyu ton ve beyaz kontur sart.
+9. 20-20-20 DROPKICK (`kj_dropkick.py`): kollar arkada gerilme, bacak cekimi, kosu (yandan + onden 3B), yumruk, KJ tepeye firlar, rakip agir agir yukari bakar,
+   goz cekimi (gozbebeginde buyuyen KJ ayri `Cam` ile cizilir), kirmizi-beyaz isim karti altinda ucus, cift tekme, geri takla, kayarak durus. Zemin 14 kullanicinin kendi gecisi.
+10. FIVE SEASONS (`kj_seasons.py`): yumruk dumani (`smoke`), yok olus, tepeden nisan (~4 sn, `reticle`, `top_runner`), gokte bes dev yumruk (`fist`), tek tek inis, isim karti, sakin inis.
+
+Tuzak: `pitch` gibi bir kanal ilk kez cok sonra anahtarlanirsa 0'dan oraya BUTUN sahne boyunca kayar. Oncesine `pitch=0` anahtari koy.

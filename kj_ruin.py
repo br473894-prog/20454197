@@ -10,7 +10,7 @@ DARK = (0x1C, 0x04, 0x06)
 AZ = 38
 
 
-def run(F, t0, t1, x0, x1, s, stride=5):
+def run(F, t0, t1, x0, x1, s, stride=5, arms=None, lean=(20, 10, -16)):
     """Kosu: her basista bir ayak one atilir, govde one yatik, kollar ters. s: gidis yonu."""
     n = int(round((t1 - t0) / stride))
     F.k(t0, x=x0)
@@ -29,8 +29,11 @@ def run(F, t0, t1, x0, x1, s, stride=5):
         F.k(b, x=x0 + d * (i + 1), h=80, **{ot: (o[0] + d * .3, -16, 0)})
         F.k(a + stride * .5, h=88)
         g = 1 if i % 2 == 0 else -1
-        F.k(b, rh=(-34 if g > 0 else 34, -46 if g > 0 else -34, 0), lh=(34 if g > 0 else -34, -34 if g > 0 else -46, 0))
-        F.k(b, lean=20, chest=10, neck=-16)
+        if arms:                                               # kollar arkada sabit
+            F.k(b, rh=arms[0], lh=arms[1])
+        else:
+            F.k(b, rh=(-34 if g > 0 else 34, -46 if g > 0 else -34, 0), lh=(34 if g > 0 else -34, -34 if g > 0 else -46, 0))
+        F.k(b, lean=lean[0], chest=lean[1], neck=lean[2])
 
 
 def blown(F, t, x0, s, end, seed=0):

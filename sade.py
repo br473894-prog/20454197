@@ -493,10 +493,10 @@ def otur(V, t, n, x1=None, duser=False):
     V.k(t + n + 13, neck=0, chest=12)                          # basini kaldirip bakar
 
 
-def dus(V, t, x, slide=60, h=12):
+def dus(V, t, x, slide=60, h=12, taban=0):
     """Sirtustu yere duser: carpar, bir kez seker, biraz kayar."""
     v = V.k
-    v(t, h=h, pitch=-86, x=x, lean=6, chest=8, neck=16, rh=(30, 50, 0), lh=(40, 36, 0), ra=(30, -84, 0), la=(46, -74, 0))
-    v(t + 3, h=26, pitch=-94, ra=(36, -80, 0), la=(20, -90, 0))
-    v(t + 7, h=10, pitch=-90, lean=2, chest=3, neck=18, rh=(6, 73, 0), lh=(10, -74, 0), ra=(8, -98, 0), la=(26, -84, 0))
+    v(t, h=h, pitch=taban - 86, x=x, lean=6, chest=8, neck=16, rh=(30, 50, 0), lh=(40, 36, 0), ra=(30, -84, 0), la=(46, -74, 0))
+    v(t + 3, h=26, pitch=taban - 94, ra=(36, -80, 0), la=(20, -90, 0))
+    v(t + 7, h=10, pitch=taban - 90, lean=2, chest=3, neck=18, rh=(6, 73, 0), lh=(10, -74, 0), ra=(8, -98, 0), la=(26, -84, 0))
     v(t + 13, x=x + slide)

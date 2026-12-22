@@ -346,3 +346,18 @@ Tarif 30 fps ve ~90 kare diyordu. Dosya 18 fps'te kaldi; 8 bolum tarifin saniyel
   - takla kare basina 30 derece donuyor, kosu ve donen tekme kopuk;
   - seri yumruk yelpazesi gri bir kama gibi;
   - 8 bolum bir seferde yapildi, hicbirine yeterince emek dusmedi.
+
+## Deneme 2: yalniz ilk karsilasma (kare 1032–1091, `deneme.py` bastan yazildi)
+
+8 bolumluk surum kullaniciya kotu geldi. Kullanici "Ilk karsilasmadan basla" dedi. Tek bolum, 60 kare (3,3 sn).
+Eski 8 bolumluk kod git gecmisinde duruyor.
+
+- **Kollar aciyla hareket eder** (ust kol + dirsek bukulmesi). Eskiden el duz cizgide tasiniyordu; el omza
+  yaklasinca dirsek savruluyordu. Hedefe degen karede aci hedeften cozulur (`reach`).
+- Her vurus: hazirlik (ters yone cokme) -> hizlanma -> temas -> takip. Basma, kalca ve omuz birlikte girer.
+- Smear, kolun ara zamanlardaki gercek yeridir. Kroşede yelpaze boyle okunuyor.
+- Hit-stop'ta zaman cok yavas akar, tam donma yok.
+- Darbede once kalca geri gider, kafa bir an yerinde kalir, sonra govde yumrugun ustune katlanir.
+- Mesafe: egilirken MKR'nin kalcasi 133 px uzakta, vurusta 108 px. Kafalar en yakin anda 41 px.
+- Olculdu: basan ayak kaymasi 0, yetismeyen bacak 0, ilk 1031 kare bayt bayt ayni.
+- Puan verilmedi: kareler tek tek kontrol edildi, normal hizda izlenemiyor. Akicilik karari kullanicinin.

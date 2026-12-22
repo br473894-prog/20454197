@@ -331,17 +331,18 @@ Tarif 30 fps ve ~90 kare diyordu. Dosya 18 fps'te kaldi; 8 bolum tarifin saniyel
   `step` ile kalkar; boylece basan ayak kaymaz. Vurus hedefleri ("aim") en son, govdeler bitince cozulur.
 - **Insan eklemi kurali (yeni, onemli):** dirsek ve diz yonu ipucu vektoruyle degil, sabit bukulme yonuyle
   kurulur. Yuzun baktigi uzayda kol hep +1 (on kol one katlanir), bacak hep -1 (kaval geriye katlanir).
-  Govde donse de (takla, ucus) kural ayni kalir. Ipucu vektoruyle 19 karede dirsek/diz taraf degistiriyordu;
-  bu kuralla hepsi gitti. Kalan sicramalar yuz cevirme (donen tekme) karelerinde. Orada eller govdenin
-  dibine indirildi, sicrama kisaldi.
+  Govde donse de (takla, ucus) kural ayni kalir. Bu kural ters
+  kirilmayi onler ama ani savrulmayi bitirmez: olcumde ani oynama 47'den 26'ya indi. Kalanlar en cok
+  taklada, donen tekmede ve yakalama/diz kisminda.
 - Yakin dovus araligi: kalcalar ~90–100 px arali olmali. Daha yakinda kafalar ust uste biniyor; daha uzakta
   yumruk (kol 78 px) yetismiyor. Katlanma ve egilmede kalca geri, bas one gider; kafalar arasi >= 45 px tutuldu.
 - Orijinal sahne pozlari (B1–B5, A1–A3, B8–B9) kanallara cevrildi (`from_pose`). B1 ve B5 tarifte farkli
   yer hizasinda cizilmisti; dikey kaydirmayla ayak yere oturtuldu.
 - Ucus balistik yay. Takla govde ortasi etrafinda doner, en alt nokta yere degecek sekilde kalca yuksekligi
   hesaplanir. Ayaklar 3 karede sarkik halden toplu hale gecer.
-- Puan (10 uzerinden): fizik 7, uzuv/poz 7, hareket sebebi 8, vurus 7, okunurluk 7, kamera/VFX 7.
-  Zayif yerler:
-  - Karsi yumruk ve savusturmalar yakin mesafede biraz sikisik.
-  - Takla hizli: aci kare basina 30°.
-  - Seri yumruk yelpazesi gri bir kama gibi.
+- **Kullanici: "durust olmak gerekirse kotu".** Kendi puanim (hepsi 7-8) gecersiz: video bastan sona
+  izlenmeden, kare goruntulerinden verilmisti. Zayif yerler:
+  - figurler dip dibe, karsi yumruk ve savusturmalar okunmuyor;
+  - takla kare basina 30 derece donuyor, kosu ve donen tekme kopuk;
+  - seri yumruk yelpazesi gri bir kama gibi;
+  - 8 bolum bir seferde yapildi, hicbirine yeterince emek dusmedi.

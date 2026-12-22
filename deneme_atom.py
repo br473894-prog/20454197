@@ -1,7 +1,7 @@
 """
 MKR vs I.G – deneme, 6. bolum: ATOMIK KESIK (deneme.py bunu kilic bolumunun arkasina ekler).
 
-Atilma kilic bolumunun 3B cekiminde biter. Burasi 2B: siyah dunya, her sey beyaz. MKR'nin AYAKLARI SABIT, indigi
+3B cekim MKR firladigi AN kesilir; atilma burada, 2B siyah dunyada ayni hizla surer (ilk kesik pesinden cizilir). MKR indigi
 yerde donar, hicbir yeri oynamaz; kesikler kendiliginden cikar. Ilk kesik okunur ve durur; sonra hizlanip cogalir, incelip havada ip gibi kalir.
 IP: yalniz siyah-beyaz impact frame'ler. Son: tek yatay cizgi (Naoya'nin belinden gecen ilk kesik).
 """
@@ -73,6 +73,34 @@ FEET = (60, G, -60, G)
 POSE = P_(HOME, 207, 20, 10, -9, 42, 26, 42, *FEET)            # atilmanin son karesiyle ayni; MKR bundan sonra HIC oynamaz
 CUTS = (1, 17, 25, 32, 38, 43, 47, 50)                         # tek tek okunan kesiklerin anlari; sonra FLURRY
 STILL = body(-1, POSE)
+DASH = [(0, -14, -36, -110), (1, 54, -32, -38), (2, 56, 0, 5), (3, 45, 14, 28), (L.LAND - L.LUNGE, 42, 26, 42)]    # t, el, kilic acisi
+
+
+def actor(M, t):
+    """3B cekimdeki hareketin devami (M: kilic bolumunun MKR'si); inince STILL."""
+    u = L.LUNGE + t
+    if u >= L.LAND:
+        return STILL
+    v = lambda n: M.v(n, u)
+    hx, hy, sw = (D.curve([(q[0], q[i], "m") for q in DASH], t) for i in (1, 2, 3))
+    return body(-1, P_(v("x"), v("y"), v("lean"), v("chest"), v("neck"), hx, hy, sw,
+                       HOME - v("f1x"), v("f1y"), HOME - v("f2x"), v("f2y")))
+
+
+def rush(dr, M, t):
+    """Atilirken govdenin arkasinda incelen dolu kuyruklar; inince ayak dibinde kisa fren cizgileri."""
+    if t >= 8:
+        return
+    r, R1 = random.Random(int(t)), actor(M, t)[0]
+    R0 = actor(M, t - 1.0)[0] if t >= 1 else R1
+    for n, w, a in (("head", 24, .2), ("chest", 14, .1), ("hip", 14, 0), ("k2", 11, .3)):
+        if math.dist(R0[n], R1[n]) > 14:
+            dr.seg(Q.lerp(R0[n], R1[n], a - .5), R1[n], 1.2, WHITE, wb=w, parts=10)
+    if t >= 4:
+        for q in ("f1", "f2"):
+            for _ in range(int(8 - t)):
+                x, l = R1[q][0] + r.uniform(0, 34), r.uniform(8, 24)
+                dr.seg((x, 264, 0), (x + l, 264 - r.uniform(2, 14), 0), 3, WHITE, wb=1, parts=3)
 
 
 # ------------------------------------------------------------------ kesikler (ekran uzayi)
@@ -92,13 +120,13 @@ _scr = lambda x, y, c=Z.cam_at(CX, CY, SC): c.proj(c.view((x, y, 0)))
 FINAL = (_scr(60, 165), _scr(-760, 182.8))                    # ilk kesigin ayni dogrusu
 
 
-def build(cam):
+def build(cam, M):
     """Butun kesikler: (dogum, buyume suresi, p, q, kalinlik) ve yaylar (dogum, merkez, r, a0, a1, w)."""
     r = random.Random(5)
     scr = lambda x, y: cam.proj(cam.view((x, y, 0)))
     cuts, arcs = [], []
     a, b = scr(-10, 166.6), scr(-590, 179)                       # ilk kesik: camin ve Naoya'nin belinden gecer
-    cuts.append((1, 3, a, b, 10))
+    cuts.append((1, 4, a, b, 10))
     c0 = scr(-250, 168)
     for m, t0 in enumerate(CUTS[1:]):
         d = (.42, -.95, 2.3, .12, -.5, 1.25, -1.9)[m]
@@ -115,7 +143,7 @@ def build(cam):
             s = r.uniform(0, math.tau)
             arcs.append((FLURRY + i, (c0[0] + r.uniform(-40, 40), c0[1] + r.uniform(-30, 30)), r.uniform(70, 150), s,
                          s + r.choice((-1, 1)) * r.uniform(1.7, 2.8), r.uniform(8, 14)))
-    return cuts, arcs
+    return cuts, arcs, M
 
 
 def draw_cuts(dr, S, t, col=WHITE, thick=None):
@@ -177,7 +205,7 @@ def pane(dr, P, t, mode):
     dr.raw = old
 
 
-def mkr(dr, R, h, dv, col):
+def mkr(dr, R, h, dv, col, weapon=L.sword):
     if isinstance(dr, Mono):                                   # ayirici kontur: ayni renkte figurler karismasin
         old, dr.raw = dr.raw, True
         for a, b in (("hip", "belly"), ("belly", "chest"), ("chest", "head"), ("s1", "e1"), ("e1", "h1"), ("s2", "e2"), ("e2", "h2"),
@@ -185,7 +213,8 @@ def mkr(dr, R, h, dv, col):
             dr.seg(R[a], R[b], 14, dr.inv, rim=5)
         dr.dot(R["head"], 40, dr.inv, rim=5)
         dr.raw, col = old, WHITE
-    L.sword(dr, h, dv, (-dv[1], dv[0], 0.0) if dv[0] > 0 else (dv[1], -dv[0], 0.0))
+    if weapon:
+        weapon(dr, h, dv, (-dv[1], dv[0], 0.0) if dv[0] > 0 else (dv[1], -dv[0], 0.0))
     for _, fn in sorted(Q.draw_body(dr, R, col, 0), key=lambda q: -q[0]):
         fn()
 
@@ -198,7 +227,11 @@ def world(dr, S, P, t, mode, col, cuts=None, thick=None):
         draw_cuts(dr, cuts, t, col, thick)
         dr.raw = False
     Y.person(dr, S[3], Y.END + L.LUNGE + t, None, hair=True)
-    mkr(dr, *STILL, col)
+    if cuts:
+        dr.raw = True
+        rush(dr, cuts[2], t)
+        dr.raw = False
+    mkr(dr, *(actor(cuts[2], t) if cuts else STILL), col)
 
 
 def frame(S, P, cuts, t):
@@ -245,7 +278,7 @@ def setup():
     after(N, e + END)
     N.sim = None
     N.build(Y.END, e + END + 175)
-    return S, P, build(Z.cam_at(CX, CY, SC))
+    return S, P, build(Z.cam_at(CX, CY, SC), M)
 
 
 def after(N, e):

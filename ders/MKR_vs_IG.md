@@ -445,19 +445,20 @@ gerilsin, on yogunluklu capraz 3d kamera acisi".
   - `Spring`: govde kanallari anahtarlari sonumlu yayla izler (kalca sert, bas yumusak) -> overshoot + settle bedava gelir.
   - Tepki: cam vurusta devrilir gibi olup sallanir, kivilcim yerden seker, Naoya irkilir.
 
-### Deneme 6: atomik kesik (`deneme_atom.py`, Pivot kare 1651-1740)
+### Deneme 6: atomik kesik (`deneme_atom.py`, Pivot kare 1640-1729)
 
 Kullanici duzeltmeleri: "gerilip atildigi sahne 3d, sadece slashlar 2d", "ileri atilsin: Naoya'nin bile ilerisine",
 "son atilma daha hizli, buildup'li", "atildiktan sonra hicbir sekilde vucudu hareket etmesin".
 
-- Atilma (3B, 1622-1650): 16 kare sikisma (sonda ek cokus + 3 kare donma), 5 karede cam ve Naoya gecilir, kamera pesinden savrulur.
+- Atilma: 16 kare sikisma (3B, 1622-1637), 2 kare firlama, sonra FIRLADIGI AN 2B siyah sahneye kesilir (kullanici: "gecip sahne
+  baslamasin, direkt gecsin"). Hareket kesmede surer: 3B son kalca x -40, 2B ilk -165, ayni hiz. Ilk kesik pesinden cizilir.
 - MKR inince DONAR (`A.STILL`): siyah sahnede de sonucta da tek poz. Kesikler kendiliginden cikar.
 - IMPACT FRAME KURALI: kamera hic oynamaz (zoom, titresim yok), her biri 1 kare, alakasiz renk yok. Shake ancak BITTIKTEN sonra.
 - Iki renk siniri: `Mono` cizici butun renkleri murekkep / ters murekkebe cevirir. Gri ve saydamlik yok.
 - Beyaz ustune beyaz: figurler ters renkte konturla ayrilir, kesikler figurlerin ARKASINA cizilir.
 - Kesik: iki ucu sivri igne; dogunca kalin, dort karede incelir, 1 px ip olarak kalir. Yonler altin aciyla dagilir.
 
-### Deneme 7: sonuc (`deneme_sonuc.py`, Pivot kare 1741-1900)
+### Deneme 7: sonuc (`deneme_sonuc.py`, Pivot kare 1730-1889)
 
 Kullanici: "ignin cami kirilsin ve yaralansin, naoyanin bacagi ve ust vucudu ayrilsin kanlar icinde, patlasin sonra".
 
@@ -466,3 +467,13 @@ Kullanici: "ignin cami kirilsin ve yaralansin, naoyanin bacagi ve ust vucudu ayr
 - Cam: dikdortgen 8 dogruyla bolunur, her parca ayri duser (yercekimi, sekme, donus). Yarisi I.G'nin arkasinda cizilir.
 - Parcali cizim: `Part` vekili person()'in cizgilerini donusturur; ust ve alt ayni kodla cizilir.
 - Kan: opak damla, hareket yonunde incelir; yere degince farkli derinlikte leke olur.
+
+### Deneme 8: kilic kirilir, firlatilir (`deneme_firlat.py`, Pivot kare 1890-2135)
+
+Kullanici: "sonda kilic parcalara ayrilsin, sonra mkr firlatsin kilici, sonrasini sen dusun".
+
+- Kilic uc hamlede catlar (1902, 1911, 1916), 1923'te dagilir. MKR once basini, sonra elini oynatir; kirik sapa bakar.
+- Dogrulur, ayaklari yerinde doner, sapi firlatir (2014). I.G arkasina bakmadan yakalar (2026), kalkar, doner, sapi birakir (2095).
+- Son: ikisi de yumruk gardinda (silah yok, el ele dovuse donus). Devami acik.
+- Donus: `Act.pose` yaw acisini 3B'de cevirir; bacaklar duzken donulur, eklem ters atlamaz.
+- Dirsek hep ayni yone bukulur; el omzun ustune ONDEN gider (arkadan gidince dirsek ters doner).

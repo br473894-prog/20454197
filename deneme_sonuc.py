@@ -389,6 +389,19 @@ def burst(dr, c):
 
 
 # ------------------------------------------------------------------ kare
+def pools(dr, O, c):
+    pool(dr, O.v("x", END) + 26, 34, c, BREAK + 24, END)
+    pool(dr, NX - 12, 46, c, SPLIT + 8, BOOM)
+    pool(dr, NX + 70, 40, c, SPLIT + 22, BOOM)
+
+
+def settled(dr, E, c):
+    """Sonraki bolum icin: ortalik durulmus halde (gol lekeleri, yerdeki cam)."""
+    pools(dr, E[3], c)
+    for s in E[5]:
+        s.draw(dr, c - BREAK)
+
+
 def frame(E, c):
     N, e, P, O, polys, shards, blood, X = E
     kick = (0, 0)
@@ -405,9 +418,7 @@ def frame(E, c):
         A.mkr(dr, *A.STILL, WHITE)
         return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
     dr = Q.Draw(cam)
-    pool(dr, O.v("x", END) + 26, 34, c, BREAK + 24, END)
-    pool(dr, NX - 12, 46, c, SPLIT + 8, BOOM)
-    pool(dr, NX + 70, 40, c, SPLIT + 22, BOOM)
+    pools(dr, O, c)
     if c < BREAK:
         L.pane(P, L.LUNGE, A.roll(A.END + c) + (.5 * math.sin(c * 2.4) * sm(CRACK, BREAK, c)))
         P.draw(dr, float(Y.END))

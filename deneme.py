@@ -232,13 +232,14 @@ if __name__ == "__main__":
     n0 = len(anim.frames)
     import deneme_seri
     import deneme_atom
+    import deneme_firlat
     import deneme_kilic
     import deneme_naoya
     import deneme_son
     import deneme_sonuc
     new = frames_new() + deneme_seri.frames_new() + deneme_son.frames_new(anim) + deneme_naoya.frames_new() \
         + deneme_kilic.frames_new() + deneme_atom.frames_new() \
-        + deneme_sonuc.frames_new()
+        + deneme_sonuc.frames_new() + deneme_firlat.frames_new()
     anim.frames.extend(new)
     out = os.path.join(ROOT, "cikti", "MKR_vs_IG_deneme.piv")
     anim.save_piv(out)

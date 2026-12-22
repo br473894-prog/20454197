@@ -24,7 +24,8 @@ BLADE = 98.0                                                   # elden kilic ucu
 
 DROP, GRAB, CUT, TAP = 47, 106, 156, 170
 RUB0, RUB1, COIL, END = 178, 220, 248, 286
-LUNGE = END + 29                                               # atilma ayni 3B cekimde surer; kesikler siyah sahnede
+LUNGE = END + 18                                               # 3B burada biter: firladigi AN 2B siyah sahneye kesilir
+LAND = END + 24                                                # 2B'de inip dondugu an (atomik kesik sahnesinde)
 HOME = -470.0                                                  # atilmanin bittigi yer: Naoya'nin da otesi
 SX = 50.0                                                      # kilicin saplandigi yer
 Z1 = -45.0                                                     # 3B cekimde MKR camin kamera tarafinda
@@ -122,7 +123,7 @@ def scene(K):
     for t, x, y in ((17, 130, G), (18, 50, 250), (19, -72, 240), (21, -303, 244), (22, HOME + 72, G), (24, HOME + 60, G)):
         M.k(e + t, f2=(x, y))
     M.hard = {n: e + 16 for n in M.W}
-    M.build(0, LUNGE + 1)
+    M.build(0, LAND + 2)
     return M
 
 
@@ -199,7 +200,7 @@ def pose(M, u, start):
     J = M.joints(u)
     three = u > RUB1
     wd, z0 = (1.0, Z1 - 40 * sm(END + 15, END + 19, u)) if three else (0.0, 0.0)
-    tw = 10 + 38 * sm(RUB1 + 6, COIL + 5, u) + 8 * sm(COIL, END, u) - 34 * sm(END + 17, END + 23, u) if three else 0.0
+    tw = 10 + 38 * sm(RUB1 + 6, COIL + 5, u) + 8 * sm(COIL, END, u) if three else 0.0
     c, q = math.cos(math.radians(tw)), math.sin(math.radians(tw))
     P = {j: (p[0], p[1], z0) for j, p in J.items()}
     R = {"hip": P[0], "belly": P[1], "chest": P[2], "head": lerp(P[3], P[4], 0.5), "fw": (-1.0, 0.0, 0.0)}
@@ -250,12 +251,11 @@ def pose(M, u, start):
         v = sm(RUB1, COIL, u)
         h1 = track([(RUB1, W(h0[0], h0[1], Z1 + 4)), (RUB1 + 9, C(-2, 47, -34)), (RUB1 + 18, C(14, 12, -33)),
                     (COIL, C(15, -13, -30)), (COIL + 8, C(19, -16, -30)), (END, C(22, -14, -30)), (END + 10, C(28, -10, -30)),
-                        (END + 13, C(35, -3, -30)), (END + 16, C(36, -2, -30)), (END + 18, C(14, -36, -30)), (END + 19, C(-20, -38, -30)),
-                        (END + 20, C(-46, -4, -28)), (END + 23, C(-42, 26, -24))], u, R)
+                        (END + 13, C(35, -3, -30)), (END + 16, C(36, -2, -30)), (END + 18, C(14, -36, -30))], u, R)
         # bilek gecikir: kilic elden sonra doner, tepede fazla gider, sonra oturur
         a = math.radians(ang_([(RUB1, A0), (RUB1 + 5, A0 - 7), (RUB1 + 12, 108), (RUB1 + 20, 20), (COIL, -42), (COIL + 6, -62),
                                (COIL + 15, -51), (END, -45), (END + 10, -41), (END + 13, -34), (END + 16, -32),
-                                   (END + 18, -70), (END + 19, -130), (END + 20, -185), (END + 23, -222)], u))
+                               (END + 18, -70)], u))
         z = 0.12 + 0.10 * v
         n = math.sqrt(1 - z * z)
         dv = (n * math.cos(a), n * math.sin(a), z)
@@ -283,6 +283,11 @@ def sword(dr, h, dv, side):
             dr.seg(pts[i], pts[i + 1], wid[i], col, wb=wid[i + 1], parts=3, rim=rim)
     for i in range(n - 1):
         dr.seg(add(pts[i], side, 1.6), add(pts[i + 1], side, 1.4), 1.8, STEEL_D)
+    hilt(dr, h, dv, side)
+
+
+def hilt(dr, h, dv, side):
+    p = lambda r, c=0.0: add(add(h, dv, r), side, c)
     for rim, col in ((2.0, LINE), (0, GRIP)):
         dr.seg(p(-15), p(11), 6.5, col, rim=rim)
     for r in (-10, -3, 4):
@@ -355,12 +360,9 @@ def camera(M, u):
     c = Q.Cam((0, 0, 0), 0, 0, 1, 1)                            # gerilme: genis aci, cok yavas yaklasir
     v = min(1.0, (u - RUB1) / (END - RUB1))
     c.C = (CAM[0], CAM[1], CAM[2] + 7 * v)
-    if u > END:                                                # sikisirken MKR'ye sokulur, firlayinca pesinden savrulur
-        a, b = sm(END, END + 16, u) * (1 - sm(END + 17, END + 20, u)), sm(END + 17, END + 24, u)
-        c.C = add(lerp(c.C, (-304.0, 182.0, -306.0), b), (8 * a, 0, 24 * a))
-        c.set(add(c.C, lerp(CAM_N, (-0.10, -0.15, 1.0), b)), CAM_F + 14 * b, -3 - 2 * a, (0, 0))
-        return c, 1.0
-    c.set(add(c.C, CAM_N), CAM_F, -3, (0, 0))
+    a = sm(END, END + 16, u)                                   # sikisirken MKR'ye sokulur
+    c.C = add(c.C, (8 * a, 0, 24 * a))
+    c.set(add(c.C, CAM_N), CAM_F, -3 - 2 * a, (0, 0))
     return c, 1.0
 
 
@@ -399,9 +401,9 @@ def frame(S, P, M, sparks, start, u):
         Y.puff(dr, SX, b, 21, 3, .9)
         return Frame(dr.items, tween=1, background=0, camera=None)
     g = Q.draw_body(dr, R, BLACK, persp, eyes=persp)
-    if END + 8 < u < END + 25:                                 # yerden kopan kisa kalem cizgileri: once ayak dibinde, sonra frende
-        rr, brake = random.Random(int(u)), u > END + 21
-        for q in ("f1", "f2") if brake or u < END + 18 else ():
+    if END + 8 < u < END + 18:                                 # ayak dibinde yerden kopan kisa kalem cizgileri
+        rr = random.Random(int(u))
+        for q in ("f1", "f2"):
             for _ in range(4 if u > END + 12 else 2):
                 x, L_ = R[q][0] + rr.uniform(-6, 30), rr.uniform(8, 20)
                 dr.seg((x, 264, R[q][2]), (x + L_, 264 - rr.uniform(2, 13), R[q][2]), 2.6, LINE, wb=.8, parts=3)

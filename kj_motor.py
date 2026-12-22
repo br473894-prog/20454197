@@ -198,8 +198,8 @@ class Draw:
                 continue
             self.flat(P, Q, min(ww, 700) + rim, col)
 
-    def fig(self, R, col, rim=0.0):
-        """Uzuvlar kameraya uzakliga gore siralanir. rim > 0: figurun cevresine beyaz ince kontur (3B / impact)."""
+    def fig(self, R, col, rim=0.0, hot=None):
+        """Uzuvlar kameraya uzakliga gore siralanir. hot: (ic renk, dis renk, tasma) parlayan bacaklar. rim > 0: figurun cevresine beyaz ince kontur (3B / impact)."""
         cam, m = self.cam, self.mono
         rc = m[1] if m else WHITE
         if m:
@@ -216,7 +216,14 @@ class Draw:
             k = 0 if m else .5 + .5 * math.tanh(sg * sd * .45)
             c = shade(col, k)
             G.append((z(R["e" + n], R["h" + n]) + sg * sd * .02, lambda n=n, c=c: limb((R["s" + n], R["e" + n], R["h" + n]), c, 14)))
-            G.append((z(R["k" + n], R["f" + n]) + sg * sd * .02, lambda n=n, c=c: limb((R["p" + n], R["k" + n], R["f" + n]), c, 14)))
+            leg = (R["p" + n], R["k" + n], R["f" + n])
+            G.append((z(R["k" + n], R["f" + n]) + sg * sd * .02, lambda leg=leg, c=c: limb(leg, c, 14)))
+            if hot and not m:
+                def glow(leg=leg):
+                    for cc, e in ((hot[1], hot[2]), (hot[0], 1.0)):
+                        self.seg(leg[1], leg[2], 14, cc, rim=e)
+                        self.seg(lerp(leg[0], leg[1], .35), leg[1], 10 if e > 1 else 6, cc, wb=14, parts=4, rim=e)
+                G[-1] = (G[-1][0], glow)
 
         def torso():
             limb((R["hip"], R["belly"], R["chest"], lerp(R["chest"], R["head"], .7)), col, 14)
@@ -307,6 +314,32 @@ class Draw:
                 self.flat(A[:2], B[:2], max(1, k * (j + .6) / 5), col)
 
 
+def aura(dr, R, f, g, cols, size=1.0, seed=3, n=26):
+    """Alev aura: govdenin cevresinde DOLU koyu bir kutle, ondan yukari kopan kivrik diller. f: kare (iki karede bir degisir), g: 0..1."""
+    if g <= .02:
+        return
+    J = [("hip", "chest"), ("chest", "head"), ("pr", "kr"), ("kr", "fr"), ("pl", "kl"), ("kl", "fl"), ("sr", "er"), ("er", "hr"), ("sl", "el"), ("el", "hl"), ("head", "head")]
+    k = dr.cam.f / dr.cam.view(R["belly"])[2]
+    for m, (col, fat, L0) in enumerate(((cols[0], 42, 120), (cols[1], 22, 74))):
+        fat, L0 = fat * size * g, L0 * size * g
+        for a, b in J:
+            d = 40 if b == "head" else 14
+            dr.seg(R[a], add(R[b], (.01, 0, 0)), d + fat * (.75 if b in ("fr", "fl") else 1), col, wb=d + fat * (.2 if b in ("fr", "fl") else .55 if b[0] == "h" and b != "head" else .75 if b[0] == "k" else 1), parts=5)
+        r = random.Random(seed + m)
+        for q in range(n):
+            a, b = J[r.randrange(len(J))]
+            u, off, sp, wob, side = r.random(), r.random(), r.uniform(.09, .15), r.uniform(0, 6), r.uniform(-1, 1)
+            ph = (f // 2 * 2 * sp + off) % 1.0
+            p = dr.cam.scr(lerp(R[a], R[b], u))
+            x, y = p[0] + side * (12 + fat * .45) * k, p[1] - ph * L0 * .55 * k
+            L, w = L0 * k * (.45 + .75 * math.sin(math.pi * ph)), fat * k * .75 * math.sin(math.pi * min(1, ph * .8 + .2))
+            if w < 6 * k or g < .3:                                   # sonerken kil gibi cizgi kalmasin
+                continue
+            P = [(x + 9 * k * math.sin(wob + j * 1.1 + ph * 5) * j / 3, y - L * j / 5) for j in range(6)]
+            for j in range(5):
+                dr.flat(P[j], P[j + 1], max(1, w * (1 - (j + .4) / 5) ** .9), col)
+
+
 def ground(dr, x0=-1500, x1=1500, col=(0xB4, 0xB4, 0xB8)):
     dr.seg((x0, 8.5, 0), (x1, 8.5, 0), 3, col)
 
@@ -320,7 +353,7 @@ FONT = {  # 4 x 6 izgara, cizgiler nokta dizisi
     "R": ("06 00 30 41 42 33 03", "23 46"), "S": ("41 30 10 01 02 13 33 44 45 36 16 05",), "T": ("00 40", "20 26"), "U": ("00 05 16 36 45 40",),
     "V": ("00 26 40",), "W": ("00 16 23 36 40",), "X": ("00 46", "40 06"), "Y": ("00 23 40", "23 26"), "Z": ("00 40 06 46",),
     "0": ("10 01 05 16 36 45 41 30 10",), "1": ("01 20 26",), "2": ("01 10 30 41 42 06 46",), "3": ("00 40 23 44 45 36 16 05",),
-    "4": ("36 30 04 44",), "5": ("40 00 03 33 44 45 36 06",), "-": ("13 33",), " ": (), "!": ("20 24", "26 26")}
+    "4": ("36 30 04 44",), "5": ("40 00 03 33 44 45 36 06",), "-": ("13 33",), " ": (), "!": ("20 24", "26 26"), ".": ("16 16",)}
 
 
 def _pts(s):

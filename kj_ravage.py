@@ -150,7 +150,7 @@ def scene():
     return K, V
 
 
-def eyes(dr, age, n, a=0, b=10, drop=0):
+def eyes(dr, age, n, a=0, b=10, drop=0, iris=None):
     """Bakis: yuzu kadraja tasan kirmizi daire; yari kapali gozler rakibi asagi dogru izler."""
     c = (W / 2 - 30, H / 2 + 40 + drop)
     dr.flat(c, (c[0] + .1, c[1]), 640, KJ_RED)
@@ -161,7 +161,9 @@ def eyes(dr, age, n, a=0, b=10, drop=0):
             u = -1 + (i + .5) / 4.5
             b = 34 * sc * math.sqrt(max(0, 1 - u * u))
             dr.flat((x + u * w, y + 4), (x + u * w, y + 4 + b), w * .26, WHITE)
-        dr.flat((x + 16 * sc, y + 10 + dy), (x + 16 * sc, y + 14 + dy), 21 * sc, BLACK)
+        if iris:                                               # guc isareti: iris parlar
+            dr.flat((x + 16 * sc, y + 11 + dy), (x + 16 * sc, y + 13 + dy), 34 * sc, iris)
+        dr.flat((x + 16 * sc, y + 10 + dy), (x + 16 * sc, y + 14 + dy), (13 if iris else 21) * sc, BLACK)
         dr.needle((x - w * 1.25, y + 6), (x + w * 1.2, y - 2), 24 * sc, BLACK, 12, 3, .5)      # ust kapak: agir, duz
         dr.needle((x - w * .7, y + 46 * sc), (x + w * .8, y + 42 * sc), 5, (0x90, 0x10, 0x12), 6, 1)       # goz alti cizgisi
         dr.needle((x - w * 1.15, y - 46 * sc), (x + w * 1.1, y - 42 * sc), 17 * sc, BLACK, 9, 2, .45)       # kas: ifadesiz

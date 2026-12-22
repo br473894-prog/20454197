@@ -33,3 +33,8 @@ Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultima
 5. SPIRALING STORM (`kj_storm.py`): "COME AT ME!" bekleyisi (sinema seritleri), yumrugun altindan gecis, gogse 2 vurus, kollardan tutup 3B iki tura yakin dondurme, firlatma.
    Donus: ayaklar sirayla basar (`spin_feet`), rakibin elleri KJ'nin ellerine kilitli, firtina = trail yaylari (`arc`).
 6. FURIOUS SLAP (`kj_slap.py`): duvar x = WX. Iter, basi egik bekler, bakis, yere yumruk, sonra KJ'nin arkasindan 3B tokat (dunya +z = ekranda sol).
+7. UYANIS "20 SERIES" (`kj_awaken.py`): basi egik, sakin cumle ("ENOUGH WARMING UP.", metni ben yazdim), iris parlar, tam ekran yazi, siyah zeminde alttan aura, kol itisi, sok dalgasi, aura soner.
+8. STOIC BOMB (`kj_bomb.py`): sicrayis, gokte iki kol yukari, gogusde kavusma, bacaklar parlar (`fig(hot=...)`), alttan cekim, dalis, sari patlama, 4 siyah beyaz kare, krater (`bowl`), kayalar (`chunk`), KJ kollari bagli kalkar.
+   Gok zemini kullanicinin kendi 'stoic bomb' gecisi (10).
+
+`aura(dr, R, kare, guc, (dis, ic))`: koyu ic kutle + kirmizi diller; KJ ayni kirmizi oldugu icin araya koyu ton ve beyaz kontur sart.

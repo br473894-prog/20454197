@@ -43,9 +43,10 @@ Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultima
 10. FIVE SEASONS (`kj_seasons.py`): yumruk dumani (`smoke`), yok olus, tepeden nisan (~4 sn, `reticle`, `top_runner`), gokte bes dev yumruk (`fist`), tek tek inis, isim karti, sakin inis.
 
 Tuzak: `pitch` gibi bir kanal ilk kez cok sonra anahtarlanirsa 0'dan oraya BUTUN sahne boyunca kayar. Oncesine `pitch=0` anahtari koy.
-11. UNLIMITED FLEX WORKS (`kj_flex.py`): bacak cekimi, golgede yuz (`face`), X isigi, "BECAUSE WITH THIS... IT'S OVER!", alev kanat (`wings`), pembe sis (`stream`: darbeler kare kare
-    akar, rastgele ziplamaz), beyaz parlama, uzayda kosu, yumruk hazirligi, ilk yumruk havayi catlatir (`WEB`, `glass`; gozler dokulur, `FALL_`), ikincisi parcalar (`shards`),
-    yer yarilir (`trench`), isim karti, KJ donup yurur gider. Wiki ve rehberlerde sahne tarifi yok: kullanicinin tarifi + eski dosyasi temel alindi.
+11. UNLIMITED FLEX WORKS (`kj_flex.py`), sira kullanicinin 2. tarifinden: KJ diz ustunden kalkar, "BECAUSE WITH THIS... IT'S OVER!", alkis -> karanlik ellerden yayilir,
+    default dance (`dance`: savrulma, kol-diz pompasi, comelis, yana tekme; `B`=10 kare/vurus, 16 vurus) + "KJ'S 21 SERIES", rakip gardini indirip bakar, alkis -> aydinlik + uzay,
+    3 tur donus (`SPINY`, `spin_trail`) ve sert durus, gercekligi cam gibi kirar (`glass`, `FALL_`, `shards`), isim karti, dev yumruk (`fist` + `draw_city` + `trench`), KJ yurur gider.
+    Ilk surum (kanat, pembe sis, uzayda kosu, X isigi) 850aded commit'inde duruyor.
 
 ## Durum
 11 bolumun hepsi yapildi. Eski dosyadaki Heavy Kick, Deadly Impact, Spin Rush ve kapanis yazilari tarifte yoktu, yapilmadi.

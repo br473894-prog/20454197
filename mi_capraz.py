@@ -54,7 +54,7 @@ def ust(t):
         u = min(1, (t - KAY - 8) / (DUS - KAY - 8))
         x += -16 * u
         a = -math.radians(76 * u ** 1.6)
-        y += (-CY - 11 - 13) * u ** 2.2
+        y += (-CY - 18 - 13) * u ** 2.2
         if t > DUS:
             e = t - DUS
             y -= 9 * math.sin(math.pi * e / 5) if e < 5 else 0

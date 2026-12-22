@@ -1,8 +1,9 @@
 """
 MKR vs I.G – deneme, 4. bolum: NAOYA (deneme.py bunu son darbenin arkasina ekler).
 
-Naoya kare kare atlayarak gelir -> yerdeki I.G'yi tekmeyle havaya firlatir -> I.G yere dusmeden yanina
-sicrayip avucuyla dokunur -> I.G cam kareye donusur (Projeksiyon Buyusu) -> cam dik iner, Naoya yaninda durur.
+Naoya kare kare atlayarak gelir -> yerdeki I.G'yi tekmeyle havaya firlatir -> sakin sakin yurur, dusen I.G'ye
+parmagiyla 'pit' diye dokunur -> I.G sapsal pozda cam olur, bir an havada asili kalir -> 'tonk' diye duser, sallanir.
+Cam sahnesi bilerek sade ve komik: flas, isin, buyuk kamera hareketi yok (kullanici istegi).
 Zaman t: bu bolumun yerel karesi. Butun koordinatlar dunya koordinati.
 """
 import math
@@ -12,14 +13,16 @@ import deneme_seri as Q
 import deneme_son as Z
 from pivot_format import Frame
 
-HAIR, TIP = (0xF4, 0xC8, 0x34), (0x26, 0x20, 0x1C)               # sari sac, koyu uclar
-SKIN, TOP, PANTS, LINE = (0xEE, 0xC0, 0x96), (0xEC, 0xE6, 0xD6), (0x2C, 0x30, 0x4C), (0x30, 0x2C, 0x2C)
-N_COL, GHOST = PANTS, (0x5E, 0x9C, 0xBE)
+# renkler kullanicinin attigi resimden
+HAIR, HAIR_D = (0xB6, 0xB2, 0x5C), (0x86, 0x82, 0x3C)
+SKIN, KIM, KIM_L = (0xF3, 0xD3, 0xB8), (0x22, 0x30, 0x42), (0x46, 0x58, 0x6E)          # ten, lacivert kimono
+SHIRT, HAK, HAK_D, LINE = (0xF2, 0xF2, 0xF4), (0xBE, 0xC0, 0xCC), (0x8C, 0x8F, 0xA2), (0x2A, 0x2A, 0x32)
+N_COL, GHOST = KIM, (0x5E, 0x9C, 0xBE)
 GLASS, GLASS_E, GLASS_D = (0xD6, 0xEF, 0xFA), (0x4A, 0xA6, 0xCC), (0x8C, 0xC8, 0xE2)
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 G, sm, lerp = 265.0, Q.smooth, Q.lerp
 
-IN, KICK, JUMP, TOUCH, FALL, LAND, END = 7, 21, 34, 38, 50, 58, 78
+IN, KICK, TOUCH, FALL, LAND, END = 7, 21, 44, 57, 62, 92
 
 
 def ig_end(O):
@@ -48,19 +51,24 @@ def scene():
     I.k(KICK, **st)
     x0, y0 = st["x"], st["y"]
     ap = KICK + 13.0
-    for j in range(1, 34):
+    for j in range(1, 2 * (TOUCH - KICK) + 1):
         t = KICK + j * 0.5
         u = (t - KICK) / (TOUCH - KICK)
         x = x0 + 150 * (1 - (1 - u) ** 1.5)
-        y = 14 + (y0 - 14) * ((t - ap) / (ap - KICK)) ** 2
-        th = -90 + 142 * (1 - (1 - u) ** 1.7)                       # govde saat yonunde doner
+        y = 14 + (y0 - 14) * ((t - ap) / (ap - KICK)) ** 2 * (1 if t < ap else 0.97)
+        th = -90 + 98 * (1 - (1 - u) ** 1.7)                       # govde saat yonunde doner
         k = min(1.0, (t - KICK) / 3.0)
         I.k(t, x=x, y=y, lean=th, chest=16 * k, neck=14 - 30 * k)
+        g = sm(TOUCH - 7, TOUCH, t)                                  # sapsal poz: kollar kaktus, bacaklar ayrik
         for f, lag, L, sp in (("f1", 34, 90, 4), ("f2", 8, 74, 20)):   # bacaklar donuste geride kalir
             a = math.radians(th - lag * k)
-            I.k(t, **{f: (x - math.sin(a) * (94 - (94 - L) * k) + sp * k * math.cos(a),
-                          y + math.cos(a) * (94 - (94 - L) * k) + sp * k * math.sin(a))})
-        I.k(t, u1=th + 90 + 48 * k, b1=18 + 22 * k, u2=th + 90 - 62 * k, b2=14 + 30 * k)
+            p = (x - math.sin(a) * (94 - (94 - L) * k) + sp * k * math.cos(a),
+                 y + math.cos(a) * (94 - (94 - L) * k) + sp * k * math.sin(a))
+            I.k(t, **{f: lerp(p, (x + (-46 if f == "f1" else 50), y + (74 if f == "f1" else 62)), g)})
+        w = 26 * math.sin((t - KICK) * 1.0) * sm(KICK + 6, KICK + 10, t) * (1 - g)      # havada kol cirpar
+        mixv = lambda a, b: a + (b - a) * g
+        I.k(t, u1=mixv(th + 90 + 48 * k + w, 196), b1=mixv(18 + 22 * k, -78),
+            u2=mixv(th + 90 - 62 * k - w, -14), b2=mixv(14 + 30 * k, 80))
 
     # ---- NAOYA
     N = D.Fig(1)
@@ -79,8 +87,12 @@ def scene():
     k(KICK + 2, x=-392, y=178, lean=-17, chest=-4, neck=10, f1=(-308, 200), u1=140, b1=30, u2=60, b2=30)
     k(KICK + 4, x=-391, y=177, lean=-25, chest=-6, neck=8, f1=(-311, 128), f2=(-398, G), u1=158, b1=24, u2=38, b2=34)
     k(KICK + 6, x=-386, y=179, lean=-16, chest=-4, neck=-4, f1=(-304, 176), u1=140, b1=40, u2=56, b2=50)
-    k(KICK + 9, x=-368, y=190, lean=12, chest=6, neck=-28, f1=(-338, G), u1=112, b1=50, u2=84, b2=60)
-    k(JUMP - 1, x=-360, y=214, lean=34, chest=10, neck=-52, f1=(-338, G), f2=(-398, G), u1=160, b1=20, u2=150, b2=20)
+    k(KICK + 9, x=-366, y=177, lean=0, chest=3, neck=-14, f1=(-338, G), f2=(-398, G), u1=128, b1=84, u2=96, b2=24)
+    # bir eli belinde, yukari bakarak iki sakin adim
+    N.step("f2", KICK + 9, KICK + 15, -272, lift=7)
+    k(KICK + 13, x=-332, y=175, lean=3, chest=3, neck=-16, u1=128, b1=84, u2=104, b2=22)
+    N.step("f1", KICK + 14, KICK + 20, -318, lift=7)
+    k(KICK + 18, x=-298, y=175, lean=2, chest=3, neck=-10, u1=128, b1=84, u2=92, b2=30)
     return O, K, I, N
 
 
@@ -98,20 +110,19 @@ class Pane:
         self.head = h
 
     def pose(self, t):
-        """merkez x, y, yatay daralma acisi (cam kendi ekseninde doner), yatiklik"""
+        """merkez x, y, yatay daralma acisi, yatiklik"""
         x, y = self.c
-        gy = 269 - self.h / 2
-        slow = 5 * sm(TOUCH, FALL, t)
-        f = min(1.0, max(0.0, (t - FALL) / (LAND - FALL))) ** 2
-        yy = y + slow + (gy - y - 5) * f
-        b = t - LAND
-        if 0 < b < 5:                                         # kucuk sekme
-            yy -= 9 * math.sin(math.pi * b / 5)
-        phi = 34 * sm(TOUCH + 3, FALL + 2, t) - 20 * sm(FALL + 2, LAND + 8, t)
-        roll = 9 * sm(TOUCH + 2, FALL, t) - 9 * sm(FALL, LAND, t)
-        if b > 0:
-            roll += 3.0 * math.exp(-b / 4.0) * math.sin(b * 1.1)
-        return x, yy, phi, roll
+        phi = 13.0                                            # hafif yan: camin kalinligi gorunsun
+        W, H = self.w / 2 * math.cos(math.radians(phi)), self.h / 2
+        if t < LAND:
+            f = min(1.0, max(0.0, (t - FALL) / (LAND - FALL))) ** 2
+            return x, y + (268 - H - y) * f, phi, 0.0
+        b = t - LAND                                          # alt kosesinin ustunde bir o yana bir bu yana sallanir
+        roll = 12 * math.exp(-b / 8.0) * math.sin(b * 0.72)
+        a = math.radians(roll)
+        sg = 1 if roll >= 0 else -1
+        px, py = x + sg * W, 268
+        return px - sg * W * math.cos(a) + H * math.sin(a), py - sg * W * math.sin(a) - H * math.cos(a), phi, roll
 
     def at(self, t, p, z=0.0):
         x, y, phi, roll = self.pose(t)
@@ -137,6 +148,11 @@ class Pane:
         for a, b in ((0, 1), (1, 2), (2, 5), (5, 7), (2, 6), (6, 8), (0, 9), (9, 11), (0, 10), (10, 12), (2, 3)):
             dr.seg(J[a], J[b], 14, col)
         dr.dot(T(self.head), 40, col)
+        e = lambda x, y: T((self.head[0] + x, self.head[1] + y))      # sapsal yuz: saskin gozler, minik agiz
+        for sg in (-1, 1):
+            dr.dot(e(8 * sg, -3), 13, WHITE)
+            dr.dot(e(5 * sg, -1), 4.5, BLACK)
+        dr.dot(e(0, 10), 6, BLACK)
         if not inv:                                           # capraz parlama
             for x0, w, tr in ((-0.55, 15, 95), (-0.22, 6, 95), (0.62, 9, 120)):
                 x1, x2 = x0 * W + 0.24 * H, x0 * W - 0.24 * H
@@ -152,39 +168,21 @@ class Pane:
 
 # ------------------------------------------------------------------ Naoya'nin havadaki ve son pozlari
 def naoya_air(N, P):
-    """Sicrama, dokunma, inis: avuc camin sol kenarinda kalir."""
+    """Parmakla dokunma ve camin dususunu izleme (ayaklar yerde)."""
     k = N.k
-
-    def by_pane(t, dx, y, lean, chest, neck, feet, **arm):
-        e = P.at(t, (-P.w / 2, 0))
-        k(t, x=e[0] - dx, y=y, lean=lean, chest=chest, neck=neck, **arm)
-        k(t, f1=(e[0] - dx + feet[0], y + feet[1]), f2=(e[0] - dx + feet[2], y + feet[3]))
-
-    def palm(t, frac):
-        e = P.at(t, (-P.w / 2, P.h * frac))
-        N.reach(t, "2", (e[0] - 6, e[1]))
-    cy = P.c[1]
-    k(JUMP + 1, x=-318, y=140, lean=26, chest=4, neck=-40, f1=(-350, 226), f2=(-318, 196), u1=170, b1=40, u2=-40, b2=60)
-    by_pane(JUMP + 3, 128, cy + 78, 24, 6, -30, (-52, 62, -10, 78), u1=160, b1=45, u2=-30, b2=40)
-    by_pane(TOUCH, 82, cy + 50, 16, 8, -14, (-62, 52, -4, 72), u1=150, b1=50)
-    by_pane(TOUCH + 4, 80, cy + 52, 13, 7, -10, (-66, 50, -4, 74), u1=156, b1=48)
-    by_pane(FALL, 78, cy + 56, 10, 6, -6, (-60, 58, 0, 78), u1=162, b1=46)
-    for t in (TOUCH, TOUCH + 2, TOUCH + 4, TOUCH + 7, TOUCH + 10, FALL):
-        palm(t, -0.12 - 0.02 * 0)
-    def edge(y, t):
-        """camin sol kenarinda y yuksekligindeki nokta (6 px disarisi)"""
-        a, b = P.at(t, (-P.w / 2, -P.h / 2)), P.at(t, (-P.w / 2, P.h / 2))
-        u = max(0.05, min(0.95, (y - a[1]) / (b[1] - a[1])))
-        return a[0] + (b[0] - a[0]) * u - 6, a[1] + (b[1] - a[1]) * u
-    # serbest dusus: once Naoya yere basar, coker, dogrulur
-    e = P.at(END, (-P.w / 2, 0))[0]
-    fx = e - 60
-    k(LAND - 1, x=fx, y=184, lean=10, chest=6, neck=-2, f1=(fx - 26, G), f2=(fx + 24, G), u1=150, b1=50, u2=20, b2=70)
-    k(LAND + 2, x=fx, y=208, lean=26, chest=10, neck=-8, u1=138, b1=60, u2=40, b2=80)
-    k(LAND + 12, x=fx, y=171, lean=-3, chest=3, neck=2, u1=128, b1=86)
-    k(END, x=fx, y=171, lean=-4, chest=3, neck=3, f1=(fx - 26, G), f2=(fx + 24, G), u1=128, b1=86)
-    for t in (FALL + 3, FALL + 5, LAND - 1, LAND + 2, LAND + 4, LAND + 7, LAND + 9, LAND + 12, END):
-        N.reach(t, "2", edge(N.spine(t)[2][1] + 6 * sm(LAND, LAND + 10, t) - 8 * (1 - sm(FALL, LAND, t)), t))
+    e = P.at(TOUCH, (-P.w / 2, 0))
+    k(TOUCH - 5, x=-289, y=176, lean=1, chest=3, neck=-3, u1=128, b1=84)
+    tip = (e[0] - 17, N.spine(TOUCH - 5)[2][1] + 4)
+    k(TOUCH - 3, u2=70, b2=104)                               # parmak hazir
+    k(TOUCH, x=-284, y=176, lean=5, chest=4, neck=-2, u1=128, b1=84)
+    N.reach(TOUCH, "2", tip, "hit")                           # pit
+    k(TOUCH + 5, x=-284, y=176, lean=5, chest=4, neck=-2)
+    N.reach(TOUCH + 5, "2", tip)
+    k(FALL - 1, x=-287, y=176, lean=1, chest=3, neck=0, u2=60, b2=96)
+    k(LAND + 1, x=-287, y=176, lean=1, chest=4, neck=6, u2=66, b2=96)
+    k(LAND + 3, x=-290, y=179, lean=-5, chest=1, neck=10, u1=128, b1=84)         # tonk: hafif irkilir
+    k(LAND + 11, x=-288, y=175, lean=1, chest=3, neck=6, u1=128, b1=84, u2=96, b2=22)
+    k(END, x=-288, y=175, lean=1, chest=3, neck=5, u1=128, b1=84, u2=96, b2=20)
 
 
 def fix_wrap(N):
@@ -212,48 +210,86 @@ def person(dr, F, t, col, tr=0, hair=False):
             dr.seg(z(J[a]), z(J[b]), 14, col)
         dr.dot(z(h), 40, col)
         return
-    mid = lambda a, b, u: z((J[a][0] + (J[b][0] - J[a][0]) * u, J[a][1] + (J[b][1] - J[a][1]) * u))
-
-    def cloth(parts, c):                                      # ince koyu kenar, sonra kumas
-        for rim, cc in ((2.6, LINE), (0, c)):
-            for p, q, w, wb in parts:
-                dr.seg(p, q, w, cc, wb=wb, parts=4 if wb != w else 1, rim=rim)
-
-    def arm(e, k):                                            # genis kimono kolu, ucunda el
-        dr.dot(z(J[k]), 12, LINE, rim=2.6)
-        dr.seg(mid(e, k, .6), z(J[k]), 10, SKIN)
-        dr.dot(z(J[k]), 12, SKIN)
-        cloth([(z(J[2]), z(J[e]), 14, 15), (z(J[e]), mid(e, k, .66), 15, 20)], TOP)
-
-    def leg(k, f):                                            # hakama: asagi dogru genisler
-        dr.dot(z(J[f]), 12, SKIN)
-        cloth([(z(J[0]), z(J[k]), 17, 19), (z(J[k]), mid(k, f, .86), 19, 25)], PANTS)
-    arm(5, 7)
-    leg(9, 11)
-    dr.seg(z(J[2]), z(J[3]), 11, SKIN)
-    leg(10, 12)
-    cloth([(mid(0, 1, .25), z(J[1]), 16, 16), (z(J[1]), z(J[2]), 16, 17)], TOP)
-    dr.seg(mid(0, 1, .12), mid(0, 1, .42), 17, PANTS)         # kusak
+    mix = lambda a, b, u: (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+    mid = lambda a, b, u: z(mix(J[a], J[b], u))
     ax = (J[4][0] - J[3][0], J[4][1] - J[3][1])
     L = math.hypot(*ax)
     up = (-ax[0] / L, -ax[1] / L)
     fw = (-up[1] * F.face, up[0] * F.face)
     q = lambda x, y: z((h[0] + fw[0] * x + up[0] * y, h[1] + fw[1] * x + up[1] * y))
-    dr.seg(mid(1, 2, .35), z((J[2][0] + fw[0] * 5, J[2][1] + fw[1] * 5)), 2.4, LINE)     # yaka
-    dr.dot(z(h), 40, LINE, rim=1.6)
-    dr.dot(z(h), 39, SKIN)
-    # sac: tepeden arkaya yatik tutamlar, uclari koyu
-    locks = (((13, 9), (19, 15), (24, 10), 8), ((9, 13), (15, 22), (21, 23), 9), ((1, 15), (4, 26), (9, 31), 10),
-             ((-7, 13), (-9, 24), (-8, 31), 10), ((-13, 8), (-20, 17), (-23, 23), 10), ((-16, 0), (-24, 5), (-30, 7), 10),
-             ((-15, -8), (-22, -8), (-28, -10), 9))
-    for a, b, c, w in locks:
-        dr.seg(q(*b), q(*c), w * 1.05, TIP, wb=w * .35, parts=4)
-    for a, b, c, w in locks:
-        dr.seg(q(*a), q(*b), w * 1.5, HAIR, wb=w * 1.0, parts=4)
-    for a, b, w in (((-9, 12), (9, 13), 12), ((-13, 3), (-10, 10), 12), ((-14, -7), (-13, 3), 9)):
-        dr.seg(q(*a), q(*b), w, HAIR)
-    dr.seg(q(10, 3), q(17, 1), 2.6, TIP)                      # kisik goz
-    dr.seg(q(9, 7), q(17, 4), 2, TIP)
+    tx, ty = J[2][0] - J[0][0], J[2][1] - J[0][1]             # govde ekseni ve on yonu
+    tl = math.hypot(tx, ty)
+    tf = (-ty / tl * F.face, tx / tl * F.face)
+    front = lambda p, d: z((p[0] + tf[0] * d, p[1] + tf[1] * d))
+
+    def cloth(parts, c, rim=2.4):                             # ince koyu kenar, sonra kumas
+        for r, cc in ((rim, LINE), (0, c)):
+            for p, k, w, wb in parts:
+                dr.seg(p, k, w, cc, wb=wb, parts=4 if wb != w else 1, rim=r)
+
+    def arm(e, k):
+        """beyaz manset + el, ustunde asagi sarkan genis kimono kolu"""
+        cloth([(mid(e, k, .5), mid(e, k, .84), 12, 12)], SHIRT)
+        dr.dot(z(J[k]), 12, LINE, rim=2.4)
+        dr.dot(z(J[k]), 12, SKIN)
+        parts = [(z(J[2]), z(J[e]), 16, 17), (z(J[e]), mid(e, k, .5), 17, 17)]
+        for m in range(7):                                    # kolun sarkan kumasi
+            u = m / 6.0
+            p = mix(J[2], J[e], .45 + .55 * u * 2) if u <= .5 else mix(J[e], J[k], .56 * (u - .5) * 2)
+            parts.append((z(p), z((p[0], p[1] + 5 + 19 * u)), 9, 9))
+        cloth(parts, KIM)
+        dr.seg(mid(2, e, .55), z((J[e][0], J[e][1] + 7)), 1.6, KIM_L)
+
+    def hakama():
+        """iki bacagi saran, asagi genisleyen pileli etek; bacaklar acilinca ortasi kisalir"""
+        legs = [(J[9], J[11]), (J[10], J[12])]
+        gap = math.dist(J[11], J[12])
+        hems = []
+        for kn, ft in legs:
+            hems.append((kn, mix(kn, ft, .93)))
+        path = []
+        for m in range(7):
+            u = m / 6.0
+            short = 1 - 0.55 * math.sin(math.pi * u) * max(0.0, min(1.0, (gap - 55) / 70))
+            kn, hm = mix(hems[0][0], hems[1][0], u), mix(hems[0][1], hems[1][1], u)
+            path.append((kn, mix(kn, hm, short) if short > .5 else mix(kn, hm, .5)))
+        for _, ft in legs:                                    # beyaz corap ucu
+            cloth([(z(ft), z((ft[0] + 5 * F.face, ft[1])), 9, 9)], SHIRT)
+        cloth([w for kn, hm in path for w in ((z(J[0]), z(kn), 19, 20), (z(kn), z(hm), 20, 23))], HAK)
+        for m in (0, 1, 3, 5, 6):                             # pileler
+            kn, hm = path[m]
+            o = (m - 3) * 1.6
+            dr.seg(z((J[0][0] + o * .5, J[0][1] + 5)), z((kn[0] + o, kn[1])), 1.7, HAK_D)
+            dr.seg(z((kn[0] + o, kn[1])), z((hm[0] + o, hm[1] + 5)), 1.7, HAK_D)
+    arm(5, 7)
+    hakama()
+    cloth([(z(J[2]), z(J[3]), 13, 12)], SHIRT)                                        # dik yaka
+    cloth([(mid(0, 1, .35), z(J[1]), 19, 20), (z(J[1]), z(J[2]), 20, 21)], KIM)
+    dr.seg(front(mix(J[2], J[3], .15), 5), front(mix(J[1], J[2], .5), 7.5), 4.2, SHIRT, wb=1.5, parts=3)     # V yaka
+    dr.seg(front(mix(J[1], J[2], .5), 7), front(mix(J[0], J[1], .55), 1), 1.6, KIM_L)
+    a, b = mix(J[0], J[1], .28), mix(J[0], J[1], .48)                                    # bel kusagi ve fiyonk
+    for r, c in ((2.4, LINE), (0, HAK)):
+        dr.seg(front(a, -6), front(a, 6), 11, c, rim=r)
+    dr.seg(front(b, -9), front(b, 9), 1.6, HAK_D)
+    for d in (-5, 5):
+        dr.seg(front(a, 6), z((a[0] + tf[0] * 7 + d, a[1] + 17)), 3.4, LINE)
+        dr.seg(front(a, 6), z((a[0] + tf[0] * 7 + d, a[1] + 17)), 2, SHIRT)
+    dr.dot(front(a, 6), 7, LINE)
+    dr.dot(front(a, 6), 5, SHIRT)
+    # kafa: yuzsuz
+    dr.dot(z(h), 38, LINE, rim=2.2)
+    dr.dot(z(h), 38, SKIN)
+    hair_parts = [((-11, -5), (-9, 9), 17, 18), ((-9, 9), (6, 13), 18, 15), ((-13, -4), (-13, -14), 11, 5),
+                  ((5, 15), (16, 10), 11, 8), ((16, 10), (20, 1), 8, 2.5), ((8, 13), (12, 3), 9, 2.5), ((1, 11), (4, 0), 10, 2.5),
+                  ((-4, 8), (-4, -8), 9, 3), ((0, 17), (8, 23), 9, 2.5), ((-7, 16), (-3, 24), 9, 2.5), ((-13, 9), (-21, 15), 9, 2.5),
+                  ((-16, 0), (-23, 1), 9, 2.5)]
+    for r, c in ((2.0, LINE), (0, HAIR)):
+        for p, k, w, wb in hair_parts:
+            dr.seg(q(*p), q(*k), w, c, wb=wb, parts=5, rim=r)
+    for p, k in (((-2, 16), (9, 13)), ((-9, 12), (-14, 2)), ((-3, 11), (-5, 0)), ((6, 14), (11, 6))):
+        dr.seg(q(*p), q(*k), 1.7, HAIR_D)
+    dr.dot(q(-7, -5), 8, LINE)                                # kulak
+    dr.dot(q(-7, -5), 6.4, SKIN)
     arm(6, 8)
 
 
@@ -274,6 +310,9 @@ def snapshot(dr, N, t, tr):
 
 LET = {"N": [((0, 1), (0, 0)), ((0, 0), (1, 1)), ((1, 1), (1, 0))], "A": [((0, 1), (.5, 0)), ((.5, 0), (1, 1)), ((.22, .62), (.78, .62))],
        "O": [((.3, 0), (.7, 0)), ((.7, 0), (1, .3)), ((1, .3), (1, .7)), ((1, .7), (.7, 1)), ((.7, 1), (.3, 1)), ((.3, 1), (0, .7)), ((0, .7), (0, .3)), ((0, .3), (.3, 0))],
+       "p": [((0, .3), (0, 1.35)), ((0, .3), (.8, .3)), ((.8, .3), (.8, 1)), ((.8, 1), (0, 1))], "i": [((.4, .3), (.4, 1))],
+       "t": [((.4, 0), (.4, 1)), ((.4, 1), (.8, 1)), ((0, .3), (.8, .3))], "o": [((0, .3), (.8, .3)), ((.8, .3), (.8, 1)), ((.8, 1), (0, 1)), ((0, 1), (0, .3))],
+       "n": [((0, .3), (0, 1)), ((0, .3), (.8, .3)), ((.8, .3), (.8, 1))], "k": [((0, 0), (0, 1)), ((.8, .3), (0, .7)), ((.25, .6), (.8, 1))],
        "Y": [((0, 0), (.5, .5)), ((1, 0), (.5, .5)), ((.5, .5), (.5, 1))]}
 
 
@@ -285,14 +324,22 @@ def label(dr, h, tr=0):
         x += 14.5
 
 
+def word(dr, txt, x, y, size, tilt, tr=0):
+    c, q = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    for m, ch in enumerate(txt):
+        for a, b in LET[ch]:
+            A = [((m * .95 + p[0] * .8) * size, p[1] * size * 1.15) for p in (a, b)]
+            dr.seg(*[(x + u * c - v * q, y + u * q + v * c, 0) for u, v in A], size * .2, BLACK, tr)
+
+
 def camera(P, t):
     d = Q.drift(110)
     keys = [(0, 120 + d - 193, 142, 0.68), (IN, -185, 142, 0.54), (KICK - 1, -180, 144, 0.55), (KICK + 5, -180, 128, 0.55),
-            (JUMP, -182, 120, 0.57), (TOUCH, P.c[0] - 45, P.c[1] + 12, 1.02), (FALL, P.c[0] - 38, P.c[1] + 18, 1.10),
-            (LAND + 4, -80, 142, 0.68), (END, -80, 142, 0.70)]
+            (TOUCH - 8, -185, 132, 0.60), (TOUCH + 3, P.c[0] - 60, 158, 0.80), (FALL, P.c[0] - 60, 160, 0.82),
+            (LAND + 10, P.c[0] - 50, 165, 0.80), (LAND + 22, -95, 145, 0.70), (END, -95, 145, 0.70)]
     v = [D.curve([(k[0], k[i], "m") for k in keys], t) for i in (1, 2, 3)]
     a = 0.0
-    for t0, A in ((KICK, 8.0), (TOUCH, 6.0), (LAND, 5.0)):
+    for t0, A in ((KICK, 8.0), (LAND, 1.5)):
         if t >= t0:
             a += A * math.exp(-(t - t0) / 1.5)
     return Z.cam_at(v[0], v[1], v[2], 0, (a * (-1) ** int(t), -0.6 * a))
@@ -307,43 +354,39 @@ def frame(S, P, t, inv=False):
     tN = t
     if t < IN + 4:                                            # iki karede bir atlar
         tN = IN + 2 * ((t - IN) // 2)
-    if JUMP <= t < TOUCH:
-        tN = JUMP + 1 + 2 * ((t - JUMP) // 2)
     # izler
-    for t0, a, life in ((IN, IN + 2, 9), (IN + 2, IN + 4, 9), (JUMP - 1, JUMP, 9), (JUMP + 1, JUMP + 2, 9), (JUMP + 3, TOUCH, 8)):
+    for t0, a, life in ((IN, IN + 2, 9), (IN + 2, IN + 4, 9)):
         if a <= t < a + life and not inv:
             snapshot(dr, N, t0, int(120 + 125 * (t - a) / life))
     RK = Q.arms(O, K, Q.body(K, s, "K"), s)
     for _, fn in sorted(Q.draw_body(dr, RK, ck, 0), key=lambda q: -q[0]):
         fn()
     if inv:                                                   # darbe isinlari
-        c = (-318, 255, 0) if t < JUMP else P.at(t, (-P.w / 2, 0))
+        c = (-318, 255, 0)
         Z.rays(dr, cam.proj(cam.view(c)), 22, 80, 22, (0x60, 0x60, 0x60), int(t))
     front = t >= TOUCH
     if t >= IN and not front:
         person(dr, N, tN, cn, hair=not inv)
     if front:
-        P.draw(dr, t, inv)
+        P.draw(dr, t, inv, {0: 1.10, 1: 0.96, 2: 1.03}.get(t - TOUCH, 1.0))      # kucuk 'pop'
         person(dr, N, t, cn, hair=not inv)
     else:
         person(dr, I, t, ci)
     if IN + 4 <= t < KICK + 1 and not inv:
         label(dr, N.head(t))
-    if t >= LAND + 6:
-        label(dr, N.head(t), int(255 * (1 - sm(LAND + 5, LAND + 11, t))))
     # tekme yayi ve toz
     if KICK <= t <= KICK + 4 and not inv:
         for m in range(6):
             a, b = t - 0.22 * (m + 1), t - 0.22 * m
             if a >= KICK - 1:
                 p, q = N.joints(a)[11], N.joints(b)[11]
-                dr.seg((p[0], p[1], 0), (q[0], q[1], 0), 13 - m, N_COL, 90 + 24 * m)
+                dr.seg((p[0], p[1], 0), (q[0], q[1], 0), 13 - m, HAK_D, 90 + 24 * m)
     if KICK + 1 <= t <= KICK + 9:
         for m in range(4):
             J = I.joints(t)[(0, 2, 11, 12)[m]]
             L = 60 * math.exp(-(t - KICK) / 5)
             dr.seg((J[0] - 6 + 4 * m, J[1] + 22, 0), (J[0] - 14 + 4 * m, J[1] + 22 + L, 0), 2.6, (0x66, 0x66, 0x66), int(40 + 20 * (t - KICK)))
-    for t0, x, n in ((IN + 4, -400, 6), (KICK, -345, 8), (JUMP, -365, 8), (LAND, P.c[0], 12)):
+    for t0, x, n in ((IN + 4, -400, 6), (KICK, -345, 8), (LAND, P.c[0], 6)):
         b = t - t0
         if 0 <= b < 9 and not inv:
             import random
@@ -352,12 +395,20 @@ def frame(S, P, t, inv=False):
             for m in range(n):
                 p = (x + (1 if m % 2 else -1) * r.uniform(20, 85) * e, 268 - r.uniform(4, 26) * e, 0)
                 dr.dot(p, r.uniform(7, 15) * (.5 + .6 * e), (0xB0, 0xB0, 0xB0), int(100 + 17 * b))
-    # dokunma: ic ice kareler disa acilir
+    if TOUCH - 4 <= t <= FALL - 2 and not inv:                # uzanan isaret parmagi
+        J = N.joints(t)
+        d = math.dist(J[6], J[8])
+        f = ((J[8][0] - J[6][0]) / d, (J[8][1] - J[6][1]) / d)
+        g = 11 * sm(TOUCH - 4, TOUCH - 2, t) * (1 - sm(FALL - 5, FALL - 2, t))
+        for w, c in ((7.4, LINE), (5, SKIN)):
+            dr.seg((J[8][0] + 4 * f[0], J[8][1] + 4 * f[1], 0), (J[8][0] + (4 + g) * f[0], J[8][1] + (4 + g) * f[1], 0), w, c)
     b = t - TOUCH
-    if 0 < b <= 6 and not inv:
-        for m in range(3):
-            g = 1 + 0.13 * (m + 1) * b
-            rect(dr, P.c[0] - P.w / 2 * g, P.c[1] - P.h / 2 * g, P.c[0] + P.w / 2 * g, P.c[1] + P.h / 2 * g, 3, GLASS_E, int(min(250, 60 + 45 * m + 26 * b)))
+    if 0 <= b <= 9:
+        e = P.at(t, (-P.w / 2, 0))
+        word(dr, "pit", e[0] - 52, N.joints(TOUCH)[8][1] - 82 - b * .8, 17, -10, int(255 * sm(5, 10, b)))
+    b = t - LAND
+    if 0 <= b <= 13:
+        word(dr, "tonk", P.c[0] + P.w / 2 + 14, 205 - b, 24 * (1.15 if b < 1 else 1), 7, int(255 * sm(8, 14, b)))
     return Frame(dr.items, tween=1, background=Z.BG_BLACK if inv else 0, camera=None)
 
 
@@ -373,9 +424,9 @@ def frames_new():
     S, P = setup()
     out = []
     for t in range(1, END + 1):
-        if t in (KICK, TOUCH):
+        if t == KICK:
             out.append(frame(S, P, float(t), inv=True))
         out.append(frame(S, P, float(t)))
-        if t in (KICK, TOUCH):
+        if t == KICK:
             out += [frame(S, P, t + 0.1), frame(S, P, t + 0.25)]
     return out

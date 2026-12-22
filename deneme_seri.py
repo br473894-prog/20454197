@@ -137,12 +137,19 @@ def shake(s):
     return side, min(back, 16), tw
 
 
+def width3d(s):
+    """Omuz/kalca genisligi: 3B'de tam, 2B yan gorunuste 0 (yoksa eklemler uzvun disina tasip kalin gorunur)."""
+    if s < 18:
+        return smooth(1, 17.5, s)
+    return 1 - smooth(88, 108, s)
+
+
 def body(F, s, who):
     """Yandan pozu 3B'ye tasir. Donen: eklem adi -> nokta."""
     t = T0 + s
     J2 = F.joints(t)
     dx = drift(s) if who == "O" else follow(s)
-    fw = (F.face, 0.0, 0.0)
+    fw, wd = (F.face, 0.0, 0.0), width3d(s)
     P = {j: (p[0] + dx, p[1], 0.0) for j, p in J2.items()}
     side, back, tw = shake(s) if who == "O" else (0.0, 0.0, twist(s))
     if who == "O":
@@ -151,12 +158,12 @@ def body(F, s, who):
     c, q = math.cos(math.radians(tw)), math.sin(math.radians(tw))
     R = {"hip": P[0], "belly": P[1], "chest": P[2], "head": lerp(P[3], P[4], 0.5)}
     for n, e, h, sg in (("1", 5, 7, 1), ("2", 6, 8, -1)):
-        off = (sg * 12 * q * F.face, 0.0, sg * 12 * c)
+        off = (sg * 12 * q * F.face * wd, 0.0, sg * 12 * c * wd)
         R["s" + n] = add(P[2], off)
         R["e" + n], R["h" + n] = add(P[e], off), add(P[h], off)
     for n, k, f, sg in (("1", 9, 11, 1), ("2", 10, 12, -1)):
-        R["p" + n] = add(P[0], (0, 0, sg * 7))
-        R["k" + n], R["f" + n] = add(P[k], (0, 0, sg * 10)), add(P[f], (0, 0, sg * 13))
+        R["p" + n] = add(P[0], (0, 0, sg * 7 * wd))
+        R["k" + n], R["f" + n] = add(P[k], (0, 0, sg * 10 * wd)), add(P[f], (0, 0, sg * 13 * wd))
     R["fw"] = fw
     return R
 

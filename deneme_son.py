@@ -25,9 +25,9 @@ def keys(O, K):
     # MKR: arka bacaktan iter, on ayak iceri basar, agirlik one gecer
     K.step("f2", T + 113.5, T + C - 0.6, 112, lift=7)
     k(115, x=169, y=192, lean=8, chest=2, neck=0)
-    k(C, x=160, y=190, lean=27, chest=6, neck=-24)
-    k(C + 2, x=157, y=193, lean=30, chest=7, neck=-26)
-    k(C + 8, x=157, y=192, lean=29, chest=7, neck=-24)
+    k(C, x=150, y=190, lean=27, chest=6, neck=-24)
+    k(C + 2, x=148, y=193, lean=30, chest=7, neck=-26)
+    k(C + 8, x=148, y=192, lean=29, chest=7, neck=-24)
     k(C + 22, x=152, y=182, lean=10, chest=7, neck=-4)
     k(END, x=153, y=181, lean=8, chest=6, neck=-3)
     K.step("f1", T + C + 9, T + C + 16, 186, lift=6)

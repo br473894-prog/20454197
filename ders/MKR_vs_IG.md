@@ -398,15 +398,18 @@ Kullanicinin kendi karelerindeki aparkata (1026–1030) dokunulmadi.
 - Onizleme araci duzeltildi: capraz cizgiler ince cikiyordu, uclar boncuk gibi gorunuyordu (.piv'de sorun yoktu).
 - Impact karelerinde bir karede ~590 cizgi var.
 
-### Deneme 4: Naoya (`deneme_naoya.py`, Pivot kare 1245–1328)
+### Deneme 4: Naoya (`deneme_naoya.py`, Pivot kare 1245–1339)
 
 Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden dokunup cama cevirsin";
 "basit stickman yap, boyle sacli kiyafetli basitce".
 
-- Tasarim: cop adam oranlari, sari sac (uclari koyu), acik kimono, lacivert hakama, isim etiketi. Ayri figur yok,
-  hepsi "çıbuk" cizgileriyle.
-- Projeksiyon Buyusu dili: kosarken ve sicrarken iki karede bir ATLAR, arkasinda cerceve icinde donuk pozlar kalir.
-- Tekme: arka bacak acilir, alttan yukari savrulur; I.G donerek yukselir (balistik), bacaklari donuste geride kalir.
-- Dokunma: I.G'nin o anki pozu duz bir cam kareye girer. Cam kendi ekseninde doner, kalinligi gorunur, dik iner.
-- Avuc temastan sona kadar camin kenarinda (olculdu). Naoya'nin basan ayagi kaymaz.
+- Tasarim (kullanicinin attigi resimden, YUZSUZ): zeytin-sari duzgun sac, lacivert genis kollu kimono, icinde beyaz
+  yakali gomlek ve manset, uzun pileli acik gri hakama, belde fiyonk. Ayri figur yok, hepsi "çıbuk" cizgileriyle.
+  Ilk surum (diken sac, acik kimono) "naoyaya benzemiyor" diye geri cevrildi.
+- Gelisi: iki karede bir ATLAR, arkasinda cerceve icinde donuk pozlar kalir. Tekmede tek siyah kare var.
+- **Cam sahnesi sade ve komik** (kullanici: "havali flashli degil, basit ve goofy"): flas, isin, sicrama yok. Naoya bir eli
+  belinde yurur, parmagiyla "pıt" dokunur; I.G sapsal pozda (kollar havada, saskin gozler) cam olur, bir an havada
+  asili kalir, "tonk" diye dusup koselerinin ustunde sallanir.
+- **3B -> 2B eklem hatasi** (kullanici buldu): omuz/kalca genisligi yan gorunuste de duruyordu, eklemler kalin gorunuyordu.
+  Artik `width3d` ile kamera yana donerken sifira iner. Yeni 3B sahnelerde de ayni kural.
 - Son darbe bolumunun sonundaki bekleme 6 kare kisaldi.

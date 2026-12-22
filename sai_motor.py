@@ -429,7 +429,7 @@ def impact(cam, n, p, draw, seed=3, r0=90, col=None):
     return make(dr.items, K_ if inv == BLACK else W_)
 
 
-def blast(dr, x0, y, a, reach=150, spread=1.0, life=12, n=17, seed=1, col=(OUT, GREY, OUT, GLOVE, (0xA8, 0xA8, 0xAE))):
+def blast(dr, x0, y, a, reach=150, spread=1.0, life=12, n=17, seed=1, d=1, col=(OUT, GREY, OUT, GLOVE, (0xA8, 0xA8, 0xAE))):
     """Yumrugun onunden kosan hava: sivri, farkli boylarda darbeler; basta sik, uca dogru acilir."""
     if not 0 <= a < life:
         return
@@ -438,10 +438,10 @@ def blast(dr, x0, y, a, reach=150, spread=1.0, life=12, n=17, seed=1, col=(OUT, 
     for q in range(n):
         v = (q - (n - 1) / 2) / ((n - 1) / 2)
         L = reach * r.uniform(1.0, 2.6)
-        x = x0 + reach * a * r.uniform(.75, 1.15) + 30 * abs(v)
+        x = reach * a * r.uniform(.75, 1.15) + 30 * abs(v)
         yy = y + v * 84 * spread
         slope = v * .09 * spread
-        dr.needle(dr.cam.scr((x, yy + slope * (x - x0), 0)), dr.cam.scr((x + L, yy + slope * (x + L - x0), 0)),
+        dr.needle(dr.cam.scr((x0 + d * x, yy + slope * x, 0)), dr.cam.scr((x0 + d * (x + L), yy + slope * (x + L), 0)),
                   r.uniform(5, 15) * k * dr.cam.f / 6000, col[q % len(col)], 8, 1, .72)
 
 
@@ -506,3 +506,46 @@ def cloud(dr, p, s, seed=0, col=WHITE, sh=(0xD6, 0xE6, 0xF2), n=7):
         for x, y, w in B:
             dr.flat((x, y + dy), (x + .1, y + dy), w, c)
         dr.flat((p[0] - s * .85, p[1] + .1 * s + dy), (p[0] + s * .85, p[1] + .1 * s + dy), .26 * s, c)
+
+
+def kart(lines, a, bg=RED, col=WHITE, slash=GLOVE, back=None, y0=None):
+    """Tam ekran isim karti: beyaz harf, kalin siyah kontur, kirmizi darbe. lines: [(yazi, boy)]."""
+    z = 1 + .5 * (1 - min(1, a / 3)) ** 2
+    dr = Draw(Cam((0, 0)))
+    if back:
+        back(dr)
+    tot = sum(s for _, s in lines) + 58 * (len(lines) - 1)
+    y = (H - tot) / 2 if y0 is None else y0
+    if len(lines) > 1:
+        ym = y + lines[0][1] + 29
+        dr.needle((-60, ym + 10), (W + 60, ym - 10), 42, slash, 14, 2, .4)
+    for s, size in lines:
+        sz = size * z
+        x = W / 2 - text_w(s, sz) / 2 + 6
+        text(dr, s, x, y - (sz - size) / 2, sz, BLACK, w=sz * .33)
+        text(dr, s, x, y - (sz - size) / 2, sz, col, w=sz * .2)
+        y += size + 58
+    return make(dr.items, bg)
+
+
+def olum(dr, c, s, col, w=.09):
+    """Kanji: OLUM (firca darbeleri)."""
+    q = lambda a, b: (c[0] + (a - 50) * s / 100, c[1] + (b - 50) * s / 100)
+    for P in ([(8, 17), (92, 14)], [(38, 17), (28, 42), (10, 62)], [(27, 38), (55, 36)], [(55, 36), (46, 66), (12, 96)], [(26, 55), (40, 70)],
+              [(88, 32), (62, 52)], [(62, 28), (62, 82)], [(62, 82), (68, 90), (90, 88)], [(90, 88), (92, 70)]):
+        for a, b in zip(P, P[1:]):
+            dr.flat(q(*a), q(*b), w * s, col)
+        a, b = P[0], P[-1]
+        dr.flat(q(*a), q(a[0] + 1.5, a[1] + 1.5), w * s * 1.35, col)
+
+
+def kayalar(dr, f, n=16, seed=3, up=5.0, size=1.0, gap=0):
+    """Ekranda yavasca yukselen taslar (Cam((0,0)) ile cizilir)."""
+    from kj_bomb import chunk
+    r = random.Random(seed)
+    for q in range(n):
+        x, off, sp, L = r.uniform(-W / 2, W / 2), r.uniform(0, H + 160), up * r.uniform(.6, 1.6), r.uniform(18, 62) * size
+        y = H / 2 + 80 - (off + sp * f) % (H + 160)
+        if abs(x) < gap:
+            x = math.copysign(gap + abs(x) * .5, x)
+        chunk(dr, x, y, L, L * r.uniform(.5, .75), r.uniform(-1, 1) + .02 * f * (1 if q % 2 else -1), q)

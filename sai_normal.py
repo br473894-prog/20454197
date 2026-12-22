@@ -62,7 +62,7 @@ def uzak(K, C, t):
                 for h in range(2):
                     a0 = 1.3 * m + 3.0 * h
                     dr.ring((xr, -190 - 60 * m, Z * max(0, (2 + 2.6 * m) / (D3 - U3))), 120 + (60 + 40 * m) * g, 15 * (1 - g / 7), BLACK, (0, 0, 1), (0, 1, 0), a0, a0 + 2.3, 14, m)
-        dr.foe3(F.pose(0, 1), 2)
+        dr.foe3(F.pose(0, 1))
     else:
         r = random.Random(12)
         for q in range(15):                                    # delikten savrulan kayalar

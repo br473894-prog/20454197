@@ -1,191 +1,270 @@
-"""Saitama 9: OMNI DIRECTIONAL PUNCH. Alti rakip birden atilir; ayagini yere vurup hepsini havaya kaldirir, her yone ayni anda yumruk atar."""
-import math
+"""Saitama 9: OMNI-DIRECTIONAL PUNCH. Doner, yere basar, her sey havalanir; kayadan kayaya ziplar; rakibi dort bir yandan yumruklar sarar."""
+from sade import *  # noqa: F401,F403
 
-from kj_ruin import run
-from sai_motor import *  # noqa: F401,F403
-
-STOMP, SPIN, STAR, RAIN, END = 24, 40, 66, 88, 152
-KX = 0
-FOES = [(-1, 372, 118), (1, 380, 104), (-1, 500, 214), (1, 520, 222), (-1, 640, 300), (1, 650, 316)]     # (taraf, baslangic, vuruldugu uzaklik)
-AIR = [(-150, 190), (150, 205), (-255, 120), (262, 105), (-90, 285), (104, 300)]                       # havada asili: (x, y yukseklik)
-DROP = [(-250, 96), (212, 101), (-150, 107), (300, 112), (-330, 119), (120, 134)]                      # dusus: (x, an)
+P, COK, SIC, HAVA, YAL, YUMR, VUR, YER, END = 15, 28, 37, 44, 104, 122, 172, 176, 238
+VX = 190
+BOY = 7                                                        # dusus animasyonu
 
 
 def scene():
-    K = Fig(SUIT, x=KX, h=97, lean=2, chest=6, neck=3, rh=(8, -71, 0), rf=(KX - 14, 0, 0), lf=(KX + 14, 0, 0), tw=0, z=0)
-    k = K.k
-    K.hold(8, "x", "h", "lean", "chest", "neck", "rh", "lh", "rf", "lf")
-    k(14, h=97, lean=-2, rh=(-10, -56, 14), lh=(16, -54, -14))
-    k(STOMP - 3, rf=(KX + 6, -64, 0), h=99, lean=-4, chest=2)
-    k(STOMP, rf=(KX - 26, 0, 0), h=80, lean=12, chest=8, neck=-8, rh=(6, -64, 18), lh=(14, -62, -18))
-    k(STOMP + 8, h=78)
-    # ---- yumruklar: govde hizla iki yana
-    for q in range(int((STAR - SPIN) / 2.5) + 1):
-        t = SPIN + 2.5 * q
-        k(t, tw=24 if q % 2 else -24, h=86, lean=4, chest=2, neck=0)
-    k(STAR, tw=0, h=84, lean=0, chest=0, neck=0)
-    k(RAIN - 4, tw=0, h=84, lean=0, chest=0, neck=0, rh=(30, -20, 26), lh=(30, -20, -26))
-    k(RAIN + 8, h=97, lean=2, chest=6, neck=3, rh=(8, -71, 0), lh=(4, -72, 0))
-    K.hold(RAIN - 2, "rf")
-    K.step("rf", RAIN - 2, RAIN + 6, KX - 14, lift=5)
-    k(133, neck=3)
-    k(138, neck=-14)                                           # son dusen icin yukari bakar
-    k(146, neck=6)
-    V = []
-    for (s, x0, x1), (ax, ay), (dx, dt) in zip(FOES, AIR, DROP):
-        F = Fig(BLACK, x=s * x0, h=84, yaw=180 if s > 0 else 0, lean=18, chest=10, neck=-12, pitch=0, air=0, ra=(-10, -84, 0), la=(26, -76, 0))
-        f = F.k
-        run(F, 0, 20, s * x0, s * (x1 + 14), -s, 5)
-        j = abs(ax) + ay
-        f(STOMP - 1, x=s * x1, h=82, lean=14)
-        F.hold(STOMP, "rf", "lf")
-        f(STOMP, h=80, pitch=0)
-        f(STOMP + .5, air=1)
-        f(STOMP + 7, x=ax, h=ay - 14, lean=-6, chest=-10, neck=-14, pitch=(-24, 18, -40, 30, -14, 26)[int(j) % 6], rh=(40, 44, 0), lh=(54, 24, 0), ra=(16, -84, 0), la=(40, -70, 0))
-        f(SPIN, x=ax, h=ay)
-        f(STAR, x=ax, h=ay + 4)
-        n = math.hypot(ax, ay - 150) or 1
-        f(STAR + 2, x=ax + 60 * ax / n, h=ay + 60 * (ay - 150) / n, lean=26, chest=20, neck=18, rh=(70, 0, 0), lh=(66, -20, 0))
-        f(STAR + 9, "l", x=ax + 1100 * ax / n, h=ay + 1100 * (ay - 150) / n + 300, pitch=(-500 if s > 0 else 480))
-        f(RAIN - 1, "l", x=dx, h=900, pitch=-90)
-        f(dt - 8, x=dx, h=900, lean=4, chest=6, neck=10, rh=(50, 24, 0), lh=(58, 6, 0), ra=(40, -80, 0), la=(56, -66, 0), pitch=-90)
-        f(dt, "l", h=14, pitch=-92)
-        f(dt + 3, h=26, pitch=-97, ra=(28, -86, 0), la=(12, -94, 0))
-        f(dt + 6, h=10, pitch=-90, lean=2, chest=4, neck=18, ra=(6, -98, 0), la=(24, -86, 0), rh=(0, 74, 0), lh=(10, -76, 0))
-        V.append(F)
-    return (K, *V)
+    K, V = dur(BLACK, -70), gard(VX)
+    k, v = K.k, V.k
+    K.hold(3, "x", "h", "lean", "chest", "neck", "rh", "lh", "yaw", "rf", "lf")
+    k(5, yaw=-40, h=86, lean=8, chest=8, rh=(16, -44, 22), lh=(18, -46, -22))
+    K.step("rf", 5, P, -52, lift=62)
+    k(9, yaw=130, h=99, lean=-2, chest=0, neck=4, rh=(6, -30, 46), lh=(6, -30, -46))
+    k(P - 2, yaw=338, h=101, lean=-3, chest=-2, neck=4, rh=(8, -20, 54), lh=(8, -20, -54))
+    k(P, yaw=360, h=80, lean=14, chest=10, neck=-12, rh=(4, -56, 34), lh=(6, -58, -34))
+    k(P + 3, h=76, lean=15, chest=11, neck=-13)
+    k(COK, h=86, lean=4, chest=0, neck=-28, rh=(-6, -66, 14), lh=(4, -66, -14))
+    k(COK + 6, h=58, lean=24, chest=14, neck=-34, rh=(-40, -52, 8), lh=(-34, -56, -8))
+    k(SIC, h=56, lean=24, chest=14, neck=-36, rh=(-44, -50, 8), lh=(-38, -54, -8))
+    K.hold(SIC, "rf", "lf", "x")
+    k(SIC, air=0)
+    k(SIC + .5, air=1)
+    k(SIC + 1.5, h=170, lean=2, chest=-4, neck=-8, rh=(6, -70, 0), lh=(2, -72, 0), ra=(-8, -98, 0), la=(-2, -99, 0))
+    k(HAVA, "l", h=1500)
+    # ---- rakip havalanir
+    V.hold(P, "x", "h", "rf", "lf", "rh", "lh", "lean", "chest", "neck", "pitch", "air")
+    v(P + .5, air=1)
+    v(P + 2, h=128, lean=10, chest=10, neck=10, rh=(20, -70, 0), lh=(40, -58, 0), ra=(16, -84, 0), la=(40, -64, 0))
+    v(P + 5, h=250, pitch=-24, rh=(50, 30, 0), lh=(52, -18, 0))
+    v(P + 10, "l", h=620, pitch=-90)
+    return K, V
 
 
-def star(dr, R, u, seed=4, n=26):
-    """Her yone ayni anda: govdeden disa uzayan dev kollar. u: 0..1 uzama."""
-    r = random.Random(seed)
-    A = []
-    for q in range(n):
-        an = math.tau * (q + r.uniform(-.32, .32)) / n
-        A.append((r.uniform(150, 400) * u, an, r.uniform(.8, 1.35)))
-    c = lerp(R["belly"], R["chest"], .6)
-    for L, an, w in sorted(A, key=lambda q: -q[0]):
-        d = (math.cos(an), math.sin(an), 0)
-        p, f = add(c, d, L), add(c, d, max(6, L - 40 * w))
-        su, gl = (dr.mono[0], dr.mono[0]) if dr.mono else (mix(SUIT, OUT, .22 * (q_ := (int(L) % 2))), mix(GLOVE, OUT, .22 * (int(L) % 2)))
-        rc = dr.mono[1] if dr.mono else OUT
-        dr.seg(c, f, 9 * w, rc, wb=22 * w, parts=4, rim=3.5)
-        dr.seg(f, p, 36 * w, rc, rim=3.5)
-        dr.seg(c, f, 9 * w, su, wb=22 * w, parts=4)
-        dr.seg(f, p, 36 * w, gl)
-        m = add(p, d, 9 * w)                                   # parmak araligi
-        s = (-d[1], d[0], 0)
-        for e in (-.28, 0, .28):
-            dr.seg(add(m, s, 36 * w * e), add(add(m, s, 36 * w * e), d, -13 * w), 2.4, rc)
+def kayalar3():
+    """Havada asili kayalar: (konum, yaricap)."""
+    r = random.Random(12)
+    L = []
+    cam = Cam((0, -560, 0), .6, -12, 38, 900)
+    while len(L) < 15:                                         # ekranda esit dagilsin, rakibin onu bos kalsin
+        an, d = r.uniform(0, math.tau), r.uniform(180, 560)
+        p = (d * math.cos(an), -600 + r.uniform(-170, 170), d * math.sin(an))
+        x, y = cam.scr(p)
+        o = [cam.scr(q[0]) for q in L]
+        if 60 < x < W - 60 and 95 < y < H - 40 and math.hypot(x - W / 2, (y - H / 2 + 10) * 1.2) > 118 and all(math.dist((x, y), q) > 105 - len(L) for q in o):
+            L.append((p, r.uniform(36, 58), len(L)))
+    return L
 
 
-def bare(R):
-    """Kollari serisi cizilecegi icin govdeyi kolsuz birak."""
-    Q = dict(R)
-    Q["hr"], Q["hl"], Q["er"], Q["el"] = R["sr"], R["sl"], R["sr"], R["sl"]
-    return Q
+def yol():
+    """Atilis plani: (kalkis ani, kaya). Once okunur ziplama, sonra hizlanir."""
+    r = random.Random(5)
+    cam = Cam((0, -560, 0), .6, -12, 38, 900)
+    orta = [q for p, _, q in KAYA if abs(cam.scr(p)[0] - W / 2) < 130]      # rakibin onu: orada durmaz
+    t, L, son = HAVA, [], -1
+    for d in [9, 8, 7, 5, 4, 4, 3, 3, 3] + [2] * 5 + [1] * 14:
+        q = r.choice([x for x in range(15) if x != son and (son < 0 or math.dist(KAYA[x][0], KAYA[son][0]) > 330) and (x not in orta or len(L) > 14)])
+        L.append((t, q))
+        son = q
+        t += d
+    return L
+
+
+KAYA = kayalar3()
+YOL = yol()
+
+
+def foe_hava(t, h=600, w=1):
+    """Havada savrulan rakip: donusu gitgide yavaslar, sonunda durup etrafina bakar."""
+    a = t - HAVA
+    s = math.sin(.42 * a) * math.exp(-max(0, t - YAL) / 6)
+    u = smooth(YAL, YAL + 8, t)
+    b = 26 * (smooth(YAL + 4, YAL + 8, t) - 2 * smooth(YAL + 11, YAL + 15, t))
+    return Fig(DUM, x=0, h=h, z=0, yaw=200 - 1.3 * min(a, 60) + b * .7, air=1, pitch=(-70 - 9 * a) * (1 - u) + (-720 + 12) * u if a < 80 else -708, lean=-6 + 14 * u, chest=-8 + 14 * u, neck=-8 + 10 * u, tw=b,
+               rh=(34 - 6 * u, 24 + 24 * s - 40 * u, 44 - 8 * u), lh=(26 - 4 * u, 34 - 20 * s - 40 * u, -46 + 8 * u), ra=(22 + 12 * s, -86, 12), la=(34 - 14 * s, -78, -12)).pose(0, w)
+
+
+def yumruklar():
+    """Kubbe: (ekran acisi, uzaklik, boy, egim, ayna, giris ani). Once uzaktakiler."""
+    r = random.Random(21)
+    L = []
+    for n, d, s, w0 in ((9, 178, 47, 0), (11, 288, 74, 14), (11, 420, 112, 25)):
+        for q in range(n):
+            a = math.tau * (q + r.uniform(-.16, .16) + (.5 if d == 288 else 0)) / n
+            L.append([a, d * r.uniform(.94, 1.08), s * r.uniform(.9, 1.12), r.uniform(-.32, .32), r.choice((-1, 1)), w0])
+    o = 0
+    for g in (0, 14, 25):                                      # tek tek, sonra saganak
+        I = [q for q in L if q[5] == g]
+        r.shuffle(I)
+        for m, q in enumerate(I):
+            q[5] = [0, 7, 11, 13, 14, 15, 16, 17, 18][m] if g == 0 else g + 3 + m * .8
+    return L
+
+
+KUBBE = yumruklar()
 
 
 def frames():
-    K, *V = scene()
-
-    def wind(t):
-        if STOMP <= t < STOMP + 8:
-            return (0, -20, 0)
-        if SPIN <= t < STAR + 4:
-            return (-14 * math.cos(.5 * t), -16, 14 * math.sin(.5 * t))
-        return (0, 0, 0)
-    C = Cape(K, END, wind)
+    K, V = scene()
+    C = Cape(K, SIC + 2, lambda t: (0, 0, 0))
+    # ---- inis
+    K2 = dur(BLACK, -150, h=560, air=1, lean=4, chest=4, neck=4, rh=(-10, 40, 20), lh=(10, 46, -20), ra=(6, -86, 0), la=(26, -62, 0))
+    j = K2.k
+    j(YER, h=560)
+    j(YER + 6, "l", h=100)
+    j(YER + 6, air=1)
+    j(YER + 6.5, air=0)
+    j(YER + 9, h=58, lean=26, chest=14, neck=-20, rh=(-10, -56, 26), lh=(26, -50, -22))
+    j(YER + 13, h=60, lean=24, chest=13, neck=-18)
+    j(YER + 24, h=97, lean=2, chest=6, neck=3, rh=(9, -71, 0), lh=(3, -73, 0))
+    C2 = Cape(Sonra(K2, YER), END, lambda t: (-12, -18, 0) if t < YER + 4 else (-46, -30, 0) if t < YER + 10 else (-26, -4, 0) if t < YER + 17 else (0, 0, 0))
+    # ---- rakip gokten duser
+    D = YER + 30
+    V2 = Fig(DUM, x=150, h=900, yaw=180, air=1, pitch=-40, lean=14, chest=14, neck=20, tw=0, rh=(40, 56, 0), lh=(50, 40, 0), ra=(40, -80, 0), la=(54, -66, 0))
+    V2.k(D - 13, h=900, pitch=-40)
+    V2.k(D, "l", pitch=-86)
+    dus(V2, D, 150, 46)
+    V2.k(D, "l", h=12)
     tl = Timeline(END)
-    tl.stop(STOMP, 2)
-    tl.stop(STAR, 4)
+    tl.stop(P, 2)
+    tl.stop(D, 1)
     T = tl.build()
-    I = {n: tl.idx(n) for n in (STOMP, SPIN, STAR, RAIN)}
-    from kj_bomb import chunk
+    I = {n: tl.idx(n) for n in (P, SIC, VUR, D)}
     out = []
     for i, t in enumerate(T):
-        since = lambda e: i - I[e]
-        b, p = since(STOMP), since(STAR)
-        RK = K.pose(t)
-        cam = Cam((KX, -168), 1.12)
-        if b in (0, 1) or 0 <= p < 4:
-            n = b if b in (0, 1) else p + 1
-
-            def draw(dr):
-                for F in V:
-                    dr.foe(F.pose(t))
-                if p >= 0:
-                    star(dr, RK, (.55, .85, 1, 1)[p])
-                    dr.hero(bare(RK), C.at(t))
-                else:
-                    dr.hero(RK, C.at(t))
-            out.append(impact(cam, n, (KX - 20, 0, 0) if p < 0 else RK["chest"], draw, 31, 60))
+        if t < HAVA:                                           # ---- 2B: don, bas, zipla
+            b, s = i - I[P] - 1, i - I[SIC] - 1
+            q, q2 = shake(b, 24, 13), shake(s, 14, 8)
+            dr = Draw(Cam((60, -128), 1.1, kick=(q[0] + q2[0], q[1] + q2[1])))
+            dr.seg((-2600, 9, 0), (2600, 9, 0), 4, BLACK)
+            ad(dr, "OMNI DIRECTIONAL PUNCH", i, 34)
+            if t >= P:                                         # yerden kopan kayalar
+                r = random.Random(3)
+                a = t - P
+                for m in range(17):
+                    x, z, vy = -330 + 52 * m + r.uniform(-16, 16), r.uniform(13, 34), r.uniform(20, 40)
+                    e = a - abs(x + 52) / 95
+                    if e > 0 and abs(x + 60) > 60:
+                        y = 9 + z * .6 - vy * e
+                        if y > -520:
+                            kaya(dr, dr.cam.scr((x, y, 0)), z * 1.1, 700 + m, r.uniform(0, 6) + r.uniform(-.12, .12) * e)
+            dr.foe(V.pose(t))
+            if t < SIC + 5:
+                dr.hero(K.pose(t), C.at(min(t, SIC + 2)) if t <= SIC + 2 else None)
+            dr.vurus((-52, 2, 0), i - I[P], 130, 4, -math.pi / 2)
+            if t >= SIC:                                       # ziplama: yerde halka + yukari cizgi
+                e = t - SIC
+                for m in range(2):
+                    if e - 1.4 * m >= 0:
+                        dr.ring((-60, 6, 0), 40 + 60 * (e - 1.4 * m), 9 * max(.15, 1 - e / 8), BLACK, (1, 0, 0), (0, .16, 0), 0, math.tau, 26, m)
+                ucan(dr, -60, e, 8, 8, 0, .8, (6, 15))
+                for m in range(5):
+                    dr.needle(dr.cam.scr((-60 + 13 * (m - 2), -30 - 20 * e, 0)), dr.cam.scr((-60 + 9 * (m - 2), -330 - 40 * e, 0)), 9 * (1 - e / 8), BLACK, 6, 1, .6)
+            out.append(make(dr.items))
             continue
-        if SPIN <= t < STAR:                                   # ---- kamera cevresinde doner, yumruk her yone
-            a = since(SPIN)
-            R = K.pose(t, 1)
-            dr = Draw(Cam((KX, -132, 0), 1.35, 20 + 6.2 * a, -4 + 10 * math.sin(.12 * a), 330, -4))
-            dr.rays((W / 2, H * .47), 230, 900, 34, (0x3A, 0x08, 0x0A), i, 16)
-            dr.rays((W / 2, H * .47), 260, 900, 16, GLOVE, i + 50, 8)
-            c = R["chest"]
-
-            def aim(r):
-                y, an = r.uniform(-.85, .85), r.uniform(0, math.tau)
-                q = math.sqrt(1 - y * y)
-                L = r.uniform(120, 185)
-                return (c[0] + L * q * math.cos(an), c[1] + L * y, c[2] + L * q * math.sin(an))
-            H_ = [(F.pose(t, 1)) for F in V]
-            nr, far = [], []
-            for R_ in H_:
-                q = dict(R_)
-                (nr if dr.cam.view(R_["hip"])[2] < dr.cam.view(c)[2] else far).append(q)
-            for q in far:
-                dr.foe(q, 3.0)
-            dr.hero(bare(R), C.at(t), 4)
-            barrage(dr, R, t, aim, 15, 5.0, 1.15, False, 21)
-            out.append(make(dr.items, RED))
+        if t < YUMR:                                           # ---- siyah gok: beyaz cizgilerle kayadan kayaya
+            a = t - HAVA
+            w = smooth(YAL - 2, YAL + 9, t)
+            dr = Draw(Cam((0, -600 + 40 * (1 - w), 0), .6 + .64 * w, -24 + .42 * a, 38 - 30 * w, 900, 0))
+            L = []
+            for p, z, q in KAYA:
+                vur = [t0 for t0, m in YOL if m == q and t0 <= t]
+                e = t - vur[-1] if vur else 99
+                g = 14 * math.exp(-e / 3) if e < 20 else 0      # basilinca geri teper
+                d = norm(p[:1] + (p[1] + 600,) + p[2:])
+                g += 900 * smooth(YAL, YAL + 14, t) ** 2        # sona dogru uzaklasir
+                L.append((add(p, d, g), z, q, e))
+            F = foe_hava(t)
+            zz = dr.cam.view(F["hip"])[2]
+            L.sort(key=lambda q: -dr.cam.view(q[0])[2])
+            S = []
+            for n in range(len(YOL) - 1):                      # izler
+                t1, A = YOL[n + 1][0], YOL[n][1]
+                e = t - (t1 - 1)
+                if 0 <= e < 5:
+                    pa, pb = add(KAYA[A][0], (0, -KAYA[A][1] * .8, 0)), add(KAYA[YOL[n + 1][1]][0], (0, -KAYA[YOL[n + 1][1]][1] * .8, 0))
+                    S.append((pa, pb, (1, .8, .5, .28, .12)[int(e)]))
+            done = False
+            for p, z, q, e in L:
+                if not done and dr.cam.view(p)[2] < zz:
+                    dr.foe3(F, 2.2)
+                    done = True
+                kaya3(dr, p, z, 30 + q, q + .012 * a, TASK, WHITE)
+                if 0 < e < 6:
+                    for m in range(4):
+                        r = random.Random(q * 9 + m)
+                        kaya3(dr, add(p, (r.uniform(-1, 1), r.uniform(-1, .4), r.uniform(-1, 1)), z * (.8 + .35 * e)), r.uniform(5, 11), m, e, TASK, WHITE)
+            if not done:
+                dr.foe3(F, 2.2)
+            for pa, pb, k in S:
+                A, B = dr.cam.scr(pa), dr.cam.scr(pb)
+                dr.needle(A, B, 26 * k + 1, WHITE, 8, 1, .75)
+            cur = [(t0, q) for t0, q in YOL if t0 <= t]
+            if cur and t < YOL[14][0]:                         # kayaya tutunan Saitama
+                t0, q = cur[-1]
+                n = len(cur)
+                nx = KAYA[YOL[n][1]][0]
+                p = KAYA[q][0]
+                e = t - t0
+                if e < YOL[n][0] - t0 - 1 or YOL[n][0] - t0 <= 2:
+                    y = math.degrees(math.atan2(nx[2] - p[2], nx[0] - p[0]))
+                    c = 1 - math.exp(-e / 1.2)
+                    k = Fig(BLACK, x=p[0], z=p[2], h=-(p[1] - KAYA[q][1] * .8) + 74 - 30 * c, yaw=y, air=1, lean=20 + 18 * c, chest=16, neck=-22, tw=0, rh=(-20 - 24 * c, -50, 16), lh=(24, -44, -16), ra=(-22, -72 + 26 * c, 6), la=(24, -72 + 28 * c, -6))
+                    dr.hero3(k.pose(0, 1), Cape(k, .5, lambda t: (0, 0, 0)).at(0), 2.2)
+            out.append(make(dr.items, K_))
             continue
-        k_ = shake(b - 2, 12, 10)
-        q = shake(p - 4, 22, 14) if p >= 0 else (0, 0)
-        kick = [k_[0] * .3 + q[0], -abs(k_[1]) * 1.4 + q[1]]
-        for dx, dt in DROP:
-            e = t - dt
-            if 0 <= e < 5:
-                kick[1] -= 5 * math.exp(-e / 1.6)
-        dr = Draw(Cam((KX, -168), 1.12, kick=tuple(kick)))
-        gone = None
-        if p >= 4:
-            gone = lambda X: .7 * smooth(0, 8, p - 4 - abs(X - W / 2) / 60)
-        city(dr, gone=gone)
-        yer(dr)
-        title(dr, "OMNI DIRECTIONAL PUNCH", i - 2, 24, size=36)
-        if b >= 2:
-            cracks(dr, KX - 20, b - 2, 15, 230 if t < SPIN else 260, 6)
-        if 2 <= b and t < SPIN:                                # yerden kopan taslar rakiplerle birlikte kalkar
-            r = random.Random(14)
-            for m in range(17):
-                x = KX + (m - 8) * 44 + r.uniform(-12, 12)
-                h = r.uniform(40, 250) * (1 - math.exp(-(b - 2) / 4.5))
-                chunk(dr, x, 8 - h, r.uniform(16, 44), r.uniform(12, 28), r.uniform(-1, 1) + .03 * b, m)
-            for m in range(6):
-                puff(dr, (KX + 80 * (m - 2.5), 4), b - 2 - abs(m - 2.5) * .7, 34, 60 + m, 5, 1 if m > 2 else -1)
-        for F in V:
-            if t < STOMP or t < STAR + 9 or t > RAIN:
-                dr.foe(F.pose(t))
-        for m, (dx, dt) in enumerate(DROP):
-            for s in (-1, 1):
-                puff(dr, (dx + 30 * s, 4), t - dt, 24, 700 + 2 * m + s, 5, s)
-        if p >= 4 and t < RAIN - 6:
-            u = 1 - smooth(STAR + 5, RAIN - 7, t)
-            if p < 13:
-                for m in range(22):                            # yumruklardan kacan hava
-                    an = math.tau * (m + .5 * math.sin(m * 7)) / 22
-                    c = dr.cam.scr(RK["chest"])
-                    r0 = 300 + 74 * (p - 4)
-                    dr.needle((c[0] + r0 * math.cos(an), c[1] + r0 * math.sin(an)), (c[0] + (r0 + 150) * math.cos(an), c[1] + (r0 + 150) * math.sin(an)), (15, 6, 10)[m % 3] * (1 - (p - 4) / 9), (OUT, GREY, GLOVE)[m % 3], 6, 1, .4)
-            star(dr, RK, max(.12, u))
-            dr.hero(bare(RK), C.at(t))
-        else:
-            dr.hero(RK, C.at(t))
+        if t < VUR:                                            # ---- kubbe: kirmizi yumruklar
+            a = t - YUMR
+            u = a / (VUR - YUMR)
+            hz = smooth(VUR - 4, VUR, t)
+            dr = Draw(Cam((0, -600, 0), 1.24 - .16 * smooth(0, 14, a), -24 + .42 * (t - HAVA), 8, 900, 0))
+            c = (W / 2, H / 2)
+            foe = False
+            for n, (an, d, s, eg, ay, w0) in enumerate(KUBBE):
+                if n == 9:
+                    dr.foe3(foe_hava(t), 2.2)
+                    foe = True
+                e = a - w0
+                if e < 0:
+                    continue
+                g = math.exp(-e / 1.3)
+                k = 1 + 1.7 * g - (.16 * math.sin(min(math.pi, e / 1.6)) if e < 5 else 0) - .10 * u - .52 * hz ** 2
+                z = s * (1 + .9 * g + .10 * u + .5 * hz ** 2)
+                p = (c[0] + 1.28 * d * k * math.cos(an), c[1] + .82 * d * k * math.sin(an))
+                if -z * 1.3 < p[0] < W + z * 1.3 and -z * 1.3 < p[1] < H + z * 1.3:
+                    yumruk(dr, p, z, eg, BLACK, ay=ay)
+            if not foe:
+                dr.foe3(foe_hava(t), 2.2)
+            out.append(make(dr.items, K_))
+            continue
+        if t < YER:                                            # ---- 4 kare siyah-beyaz, kamera sabit
+            n = i - I[VUR]
+            ink, inv = ((WHITE, BLACK), (BLACK, WHITE))[n % 2]
+            dr = Draw(Cam((0, -600, 0), 1.3, -24 + .42 * (VUR - HAVA), 8, 900), (ink, inv))
+            yildiz(dr, (W / 2, H / 2), ink, 4 + n)
+            F = foe_hava(VUR)
+            for m in (22, 0):                                  # etrafinda bosluk, ortada siluet
+                dr.mono = (inv, inv) if m else (ink, inv)
+                for A, B in (("hip", "belly"), ("belly", "chest"), ("chest", "head"), ("sr", "er"), ("er", "hr"), ("sl", "el"), ("el", "hl"), ("pr", "kr"), ("kr", "fr"), ("pl", "kl"), ("kl", "fl")):
+                    dr.seg(F[A], F[B], 14 + m, dr.mono[0])
+                dr.seg(F["head"], add(F["head"], (.01, 0, 0)), 40 + m, dr.mono[0])
+            out.append(make(dr.items, K_ if inv == BLACK else W_))
+            continue
+        b, c = i - tl.idx(YER + 6), i - I[D]                   # ---- 2B: iner, rakip arkasindan duser
+        q, q2 = shake(b, 8, 7), shake(c - 1, 12, 9)
+        dr = Draw(Cam((0, -128), 1.1, kick=(q[0] + q2[0], q[1] + q2[1])))
+        dr.seg((-2600, 9, 0), (2600, 9, 0), 4, BLACK)
+        for m in range(10):                                    # yagan kaya parcalari, yerde kalir
+            r = random.Random(90 + m)
+            x, z, t0 = (-430, -330, -290, -60, 20, 60, 270, 330, 400, 460)[m], r.uniform(8, 24), YER + r.uniform(2, 26)
+            y = -560 + 40 * (t - t0)
+            if t > t0:
+                kaya(dr, dr.cam.scr((x, min(y, 9 - z * .75), 0)), z * 1.1, 800 + m, r.uniform(0, 6) + .1 * min(t - t0, 14))
+        dr.foe(V2.pose(t))
+        dr.hero(K2.pose(t), C2.at(t))
+        if 0 <= b < 5:
+            dr.scuff(-120, 3, 5, 1, size=1.7)
+            dr.scuff(-180, 4, 5, -1, size=1.7)
+        dr.vurus((150, 4, 0), c, 90, 5, -math.pi / 2)
         out.append(make(dr.items))
     return out
+
+
+class Sonra:
+    def __init__(self, K, t0):
+        self.K, self.t0 = K, t0
+
+    def pose(self, t, w=.03):
+        return self.K.pose(max(t, self.t0), w)

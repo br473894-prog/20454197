@@ -71,26 +71,45 @@ class Draw(_Draw):
         for P in (L, Q, M):
             for p, q in zip(P, P[1:]):
                 self.flat(p, q, max(2.2, 3.2 * k), oc)
-        if math.dist(L[-1], Q[-1]) > 34 * k:                   # iki kisa kumas kivrimi
+        if min(math.dist(L[-1], Q[-1]), math.dist(L[5], Q[5]) * 1.25) > 34 * k:                   # iki kisa kumas kivrimi
             for j, i0 in ((3, 4), (6, 5)):
                 for i in range(i0, N - 1):
                     self.flat(at(i, j), at(i + 1, j), max(1.4, 2.2 * k), oc)
 
-    def hero3(self, R, C=None, rim=3.0, col=BLACK):
+    def fig3(self, R, col, rim=0.0, rc=WHITE):
+        """3B cop adam: uzuvlar uzakliga gore siralanir, aralarinda cizgi YOK. rim: yalniz en dista kenar (siyah zemin icin)."""
+        cam, m = self.cam, self.mono
+        z = lambda *q: sum(cam.view(p)[2] for p in q) / len(q)
+        sd = cam.view(add(R["chest"], R["S"], 10))[2] - cam.view(R["chest"])[2]
+        G = []
+        for n, sg in (("r", 1), ("l", -1)):
+            c = m[0] if m else shade(col, .5 + .5 * math.tanh(sg * sd * .45))
+            G.append((z(R["e" + n], R["h" + n]) + sg * sd * .02, [(R["s" + n], R["e" + n], 14, c), (R["e" + n], R["h" + n], 14, c)]))
+            G.append((z(R["k" + n], R["f" + n]) + sg * sd * .02, [(R["p" + n], R["k" + n], 14, c), (R["k" + n], R["f" + n], 14, c)]))
+        c = m[0] if m else col
+        G.append((z(R["hip"], R["chest"]), [(R["hip"], R["belly"], 14, c), (R["belly"], R["chest"], 14, c), (R["chest"], lerp(R["chest"], R["head"], .7), 14, c),
+                                            (R["sr"], R["sl"], 14, c), (R["pr"], R["pl"], 14, c)]))
+        G.append((min(z(R["head"]), z(R["hip"], R["chest"])) - .1, [(R["head"], add(R["head"], (.01, 0, 0)), 40, c)]))
+        G.sort(key=lambda q: -q[0])
+        if rim:
+            for _, P in G:
+                for p, q, w, _c in P:
+                    self.seg(p, q, w, m[1] if m else rc, rim=rim * 2)
+        for _, P in G:
+            for p, q, w, cc in P:
+                self.seg(p, q, w, cc)
+
+    def hero3(self, R, C=None, rim=0.0, col=BLACK):
         bk = dot(R["F"], self.cam.n) > .15                     # kamera sirtini goruyor: pelerin ustte
         if C is not None and not bk:
             self.cape3(C)
-        self.rimcol = WHITE
-        self.fig(R, col, rim)
+        self.fig3(R, col, rim)
         if C is not None and bk:
             self.cape3(C)
-            c = self.mono[0] if self.mono else col
-            self.seg(R["head"], add(R["head"], (.01, 0, 0)), 40, self.mono[1] if self.mono else WHITE, rim=rim)
-            self.seg(R["head"], add(R["head"], (.01, 0, 0)), 40, c)
+            self.seg(R["head"], add(R["head"], (.01, 0, 0)), 40, self.mono[0] if self.mono else col)
 
-    def foe3(self, R, rim=3.0, col=DUM):
-        self.rimcol = WHITE
-        self.fig(R, col, rim)
+    def foe3(self, R, rim=0.0, col=DUM):
+        self.fig3(R, col, rim)
 
     def kollar3(self, R, i, aim, n=6, col=BLACK, w=14, seed=0):
         """3B seri yumruk: n kol, her biri 4 karelik kendi dongusunde. aim(r) -> dunya noktasi."""
@@ -102,11 +121,8 @@ class Draw(_Draw):
             s = R["sr"] if j % 2 else R["sl"]
             p = lerp(s, aim(r), e)
             L.append((self.cam.view(p)[2], s, p, ph))
-        k = self.mono[0] if self.mono else col
-        rc = self.mono[1] if self.mono else WHITE
-        for _, s, p, ph in sorted(L, key=lambda q: -q[0]):
-            self.seg(s, p, w, rc, rim=3.0, parts=2)
-            self.seg(s, p, w, k, parts=2)
+        for q, (_, s, p, ph) in enumerate(sorted(L, key=lambda q: -q[0])):
+            self.seg(s, p, w, self.mono[0] if self.mono else shade(col, q % 2), parts=2)
             if ph == 1:
                 self.vurus(p, 1, 30 * self.cam.f / self.cam.view(p)[2], int(p[1]) + i)
 
@@ -154,6 +170,17 @@ def uzat(R, n, d=None, L=77.0):
     s = R["s" + n]
     R["e" + n], R["h" + n] = add(s, d, L * .49), add(s, d, L)
     return R
+
+
+def kaydir(R, d):
+    return {k: (v if k in "FUS" else add(v, d)) for k, v in R.items()}
+
+
+def dondur(R, c, a):
+    """Butun govdeyi c noktasi etrafinda (xy) a radyan dondur."""
+    ca, sa = math.cos(a), math.sin(a)
+    q = lambda p: (c[0] + (p[0] - c[0]) * ca - (p[1] - c[1]) * sa, c[1] + (p[0] - c[0]) * sa + (p[1] - c[1]) * ca, p[2])
+    return {k: (v if k in "FUS" else q(v)) for k, v in R.items()}
 
 
 def bulut(dr, x, y, s, seed):
@@ -204,6 +231,149 @@ def dag(dr, at, delik=-1, col=(0xD4, 0xD4, 0xDA), w=6, n=64):
             a = math.tau * q / 12 + r.uniform(-.2, .2)
             B = (A[0] + .07 * g * math.cos(a), A[1] + .1 * g * math.sin(a))
             dr.flat(at(*A), at(*B), w * .6, BLACK)
+
+
+# ------------------------------------------------------------------ ulti parcalari (hepsi duz renk + kalem kontur)
+KIR, KIRK = (0xD0, 0x14, 0x18), (0x86, 0x0A, 0x10)             # yumruk kirmizisi, golgesi
+TAS, TASK = (0xD4, 0xD4, 0xDA), (0x3C, 0x3C, 0x42)
+
+
+def cokgen(dr, P, col, oc=BLACK, w=4.0, ic=()):
+    """Dolu disbukey cokgen (ekran noktalari) + kontur. ic: icteki kirik cizgileri."""
+    ys = [p[1] for p in P]
+    h = max(ys) - min(ys)
+    m = max(2, min(26, int(h / 7)))
+    t = h / m
+    for q in range(m):
+        y = min(ys) + t * (q + .5)
+        X = [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) for a, b in zip(P, P[1:] + P[:1]) if (a[1] - y) * (b[1] - y) < 0]
+        if len(X) >= 2 and max(X) - min(X) > t * .6:
+            dr.flat((min(X) + t * .45, y), (max(X) - t * .45, y), t * 1.3, col)
+    if w:
+        for a, b in zip(P, P[1:] + P[:1]):
+            dr.flat(a, b, w, oc)
+        for a, b in ic:
+            dr.flat(a, b, w * .6, oc)
+
+
+def kaya(dr, c, r, seed, rot=0.0, col=TAS, oc=BLACK, w=None):
+    """Tek kaya (ekran): duzensiz cokgen, iki kirik cizgi."""
+    q = random.Random(seed)
+    n = q.choice((5, 6, 6, 7))
+    P = []
+    for i in range(n):
+        a = rot + math.tau * (i + q.uniform(-.28, .28)) / n
+        f = r * q.uniform(.78, 1.12)
+        P.append((c[0] + f * 1.12 * math.cos(a), c[1] + f * math.sin(a)))
+    m = (c[0] + r * .16 * math.cos(rot), c[1] + r * .16 * math.sin(rot))
+    cokgen(dr, P, col, oc, w or max(2.0, min(5, r * .09)), ((P[0], m), (P[n // 2], m)) if r > 13 else ())
+
+
+def kaya3(dr, p, r, seed, rot=0.0, col=TAS, oc=BLACK):
+    v = dr.cam.view(p)
+    if v[2] > 40:
+        c, s = dr.cam.proj(v), r * dr.cam.f / v[2]
+        if s > 1.5 and -s < c[0] < W + s and -s < c[1] < H + s:
+            kaya(dr, c, s, seed, rot, col, oc)
+
+
+def yumruk(dr, c, s, an=0.0, oc=BLACK, col=KIR, dk=KIRK, ay=1):
+    """Karsidan dev yumruk: yan yana dort parmak + basparmak. s: yarim boy (px). ay -1: aynali."""
+    ca, sa = math.cos(an), math.sin(an)
+    P = lambda u, v: (c[0] + s * (u * ay * ca - v * sa), c[1] + s * (u * ay * sa + v * ca))
+    o = max(2.5, s * .05)
+    F = [(-.74, -.36, .40), (-.27, -.52, .46), (.22, -.50, .46), (.68, -.32, .38)]
+    dr.flat(P(-.62, .5), P(.5, .5), s * .62 + o * 2, oc)
+    dr.flat(P(-.62, .5), P(.5, .5), s * .62, dk)
+    for u, a, b in F:
+        dr.flat(P(u, a), P(u * .97, b), s * .47 + o * 2, oc)
+        dr.flat(P(u, a), P(u * .97, b), s * .47, col)
+        dr.flat(P(u - .15, a + .1), P(u * .97 - .15, b - .04), s * .13, dk)
+    dr.flat(P(-.66, .70), P(.16, .60), s * .34 + o * 2, oc)
+    dr.flat(P(-.66, .70), P(.16, .60), s * .34, col)
+
+
+def firca(dr, P, w, col, seed, tel=7):
+    """Kuru firca darbesi: yan yana teller, uclari farkli yerde biter; kenardan siyrik lekeler."""
+    r = random.Random(seed)
+    L = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
+
+    def at(d):
+        for a, b in zip(P, P[1:]):
+            q = math.dist(a, b)
+            if d <= q or b is P[-1]:
+                k = d / q
+                n = ((a[1] - b[1]) / q, (b[0] - a[0]) / q)
+                return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), n
+            d -= q
+    for q in range(tel):
+        o = (q - (tel - 1) / 2) / tel
+        a, b = r.uniform(-.05, .05) * L, L * r.uniform(.93, 1.09)
+        m = max(3, len(P) * 2)
+        X = []
+        for i in range(m + 1):
+            p, n = at(a + (b - a) * i / m)
+            f = w * o * (1 + .12 * math.sin(3 * i / m + q))
+            X.append((p[0] + n[0] * f, p[1] + n[1] * f))
+        for i in range(m):
+            dr.flat(X[i], X[i + 1], w / tel * r.uniform(1.15, 1.7), col)
+    for _ in range(4):
+        p, n = at(L * r.uniform(.05, 1))
+        f = w * r.choice((-1, 1)) * r.uniform(.6, .95)
+        e = r.uniform(1.5, 5)
+        dr.flat((p[0] + n[0] * f, p[1] + n[1] * f), (p[0] + n[0] * f + e, p[1] + n[1] * f + r.uniform(-3, 3)), e, col)
+
+
+def olum_firca(dr, c, s, col=KIR):
+    """Fircayla yazilmis 死."""
+    K = [([(-.95, -.78), (.05, -.86), (1.0, -.92)], .17), ([(-.38, -.74), (-.55, -.3), (-.92, .12)], .15), ([(-.5, -.34), (.02, -.42), (-.12, .1), (-.42, .55), (-.86, .95)], .16),
+         ([(-.62, .02), (-.34, .22)], .15), ([(.86, -.42), (.52, -.08), (.3, .04)], .15), ([(.34, -.55), (.3, .1), (.34, .72), (.62, .86), (.95, .8), (1.0, .42)], .17)]
+    for q, (P, w) in enumerate(K):
+        firca(dr, [(c[0] + s * x, c[1] + s * y) for x, y in P], s * w * 1.2, col, q + 3)
+
+
+def yildiz(dr, c, ink, seed):
+    """Oyundaki siyah-beyaz darbe karesi: ortadan hac gibi patlayan isin + karalama cizgiler."""
+    r = random.Random(seed)
+    for an, w in ((0, 30), (math.pi, 30), (math.pi / 2, 36), (-math.pi / 2, 36)):
+        for q in range(4):
+            a = an + r.uniform(-.05, .05)
+            dr.needle((c[0] - 30 * math.cos(a), c[1] - 30 * math.sin(a)), (c[0] + 900 * math.cos(a), c[1] + 900 * math.sin(a)), w * r.uniform(.5, 1.1), ink, 8, 2, .2)
+    dr.rays(c, 24, 620, 46, ink, seed, 8)
+    for q in range(34):                                        # kirik karalamalar
+        a, d = r.uniform(0, math.tau), r.uniform(120, 430)
+        p = (c[0] + d * math.cos(a), c[1] + d * .7 * math.sin(a))
+        for _ in range(3):
+            e = (p[0] + r.uniform(-34, 34), p[1] + r.uniform(-34, 34))
+            dr.flat(p, e, r.uniform(1.5, 4.5), ink)
+            p = e
+
+
+def yarma(dr, x0, d, n, step, a, seed, hh=70, hiz=2.2, col=TAS):
+    """Yer boyunca kosup dikilen kaya sirti (dunya). a: yas; hiz: karede kac kaya."""
+    r = random.Random(seed)
+    for q in range(n):
+        x = x0 + d * step * (q + r.uniform(-.2, .2))
+        h, wd, eg = hh * r.uniform(.6, 1.35), step * r.uniform(.8, 1.25), r.uniform(.1, .7)
+        e = a - q / hiz
+        if e <= 0:
+            continue
+        g = 1 + .35 * math.exp(-e / 2.2) if e > 1.5 else e / 1.5 * 1.3
+        h *= g
+        top = [(x + d * h * eg - wd * .22, -h * r.uniform(.8, .95)), (x + d * h * eg + wd * .16, -h), (x + d * h * eg * .7 + wd * .46, -h * r.uniform(.45, .7))]
+        P = [dr.cam.scr((*p, 0)) for p in [(x - wd * .55, 9)] + top + [(x + wd * .6, 9)]]
+        cokgen(dr, P, col, BLACK, 4 * dr.cam.f / 6000, ((P[1], P[4]),))
+
+
+def ucan(dr, x0, a, n, seed, d=0, hiz=1.0, rr=(6, 17), col=TAS):
+    """Firlayan taslar (dunya, 2B): yay cizip duser."""
+    r = random.Random(seed)
+    k = dr.cam.f / 6000
+    for q in range(n):
+        vx, vy, z = (d * r.uniform(2, 22) + r.uniform(-9, 9)) * hiz, r.uniform(9, 27) * hiz, r.uniform(*rr)
+        x, y = x0 + vx * a + r.uniform(-20, 20), -vy * a + 1.25 * a * a
+        if a > 0 and y < 9 - z * .5:
+            kaya(dr, dr.cam.scr((x, y, 0)), z * k, seed * 50 + q, q + .22 * a, col)
 
 
 def ad(dr, s, i, dur=30):

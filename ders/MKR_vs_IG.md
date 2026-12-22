@@ -361,3 +361,18 @@ Eski 8 bolumluk kod git gecmisinde duruyor.
 - Mesafe: egilirken MKR'nin kalcasi 133 px uzakta, vurusta 108 px. Kafalar en yakin anda 41 px.
 - Olculdu: basan ayak kaymasi 0, yetismeyen bacak 0, ilk 1031 kare bayt bayt ayni.
 - Puan verilmedi: kareler tek tek kontrol edildi, normal hizda izlenemiyor. Akicilik karari kullanicinin.
+
+### Deneme 2, devam: 3B kamerali seri yumruk (kare 1092–1202, `deneme_seri.py`)
+
+Kullanici: "ileriye yumruklar ustten dusmesin", "seri yumrugu coklu 3d kamera angle'lari ile yap, hayal gucunu kullan".
+
+- **Ileri yumruk duz cikar.** Kaburga/cene onunden hedefe duz cizgi; kol omzun ustunden donmez.
+  Ilk bolumdeki ustten savrulan krose de duz sag yumruga cevrildi (kare 1048–1056).
+- Iskelet 3 boyutlu, kamera perspektif. Uzuvlar "çıbuk" parcalariyla, kameraya yaklastikca kalinlasarak ve
+  derinlik sirasiyla cizilir. Ayni renkte uzuvlar ust uste binince ince kenar cizgisi ayirir.
+- Cekimler: yandan arkaya donus / omuz ustu (sayilabilir 5 yumruk) / I.G'nin gozunden / arkadan vinc gibi
+  dolanan / tepeden donen / yandan son yumruk ve kolun geri cekilmesi.
+- Kamera I.G'nin tam arkasindan gecerken yukselir; yoksa I.G, MKR'yi kapatiyor.
+- Zeminde soluk izgara: donen kamerada derinlik icin sart. Yandan gorunuse donunce solar.
+- Olculdu: 56 yumrugun hepsi govdeye degiyor, MKR'nin ayagi kaymiyor.
+- 3B karelerde karakterler tek cop adam degil, ayri cizgiler (karede en cok ~280). Pivot'ta elle duzenlemek zor.

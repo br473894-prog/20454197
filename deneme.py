@@ -1,9 +1,9 @@
 """
-MKR vs I.G – deneme: ILK KARSILASMA (kare 1032'den itibaren), bastan yapilan kisa bolum.
+MKR vs I.G – deneme: ILK KARSILASMA (kare 1032'den itibaren) ve 3B kamerali SERI YUMRUK (deneme_seri.py).
 
     python3 deneme.py "MKR_vs_IG_MAIN.piv"   -> cikti/MKR_vs_IG_deneme.piv
 
-Jab -> geri kacis -> genis kroşe -> altina egilme -> yuklenme -> mideye aparkat -> katlanip geri dusme.
+Jab -> geri kacis -> sag direk -> altina egilme -> yuklenme -> mideye aparkat -> katlanip geri dusme.
 I.G (#646400) solda, MKR (siyah) sagda. Beyaz zemin, 18 fps, ayaklar y=265'e basar.
 
 Yontem (onceki 8 bolumluk surumden farki):
@@ -163,16 +163,16 @@ def scene():
     K.k(T_JAB + 2, x=289, y=185, lean=-8, chest=-8, neck=-6)
     K.k(17, x=288, y=184, lean=7, chest=8, neck=-3, **GUARD)
 
-    # ---- I.G KROSE: sag kol arkaya acilir, govde geri burulur; sonra ustten genis yay
-    O.k(17, x=149, y=183, lean=5, chest=2, neck=3, u2=54, b2=112, u1=128, b1=96)
-    O.k(20, x=145, y=187, lean=-6, chest=-6, neck=12, u1=196, b1=58, u2=46, b2=92)
-    O.k(21, x=147, y=187, lean=-3, chest=-4, neck=9, u1=212, b1=56)
-    O.k(22, x=153, y=184, lean=8, chest=6, neck=-4, u1=284, b1=40)
-    O.k(T_HOOK, x=160, y=184, lean=17, chest=12, neck=-14, u1=351, b1=14, u2=78, b2=112)
-    O.k(24, x=163, y=185, lean=20, chest=14, neck=-16, u1=392, b1=24)
-    O.k(26, x=161, y=185, lean=17, chest=12, neck=-12, u1=420, b1=50, u2=92, b2=112)
-    O.k(28, x=153, y=182, lean=9, chest=8, neck=-6, u1=434, b1=92)
-    # MKR: dizlerinden coker, bas one-asagi yay cizer, kroşe ustunden gecer
+    # ---- I.G SAG DIREK: yumruk kaburgada kurulur, omuzdan DUZ cikar (yukaridan inmez)
+    O.k(17, x=149, y=183, lean=5, chest=2, neck=3, u2=54, b2=112, u1=112, b1=122)
+    O.k(20, x=145, y=187, lean=-6, chest=-6, neck=12, u1=158, b1=132, u2=46, b2=92)
+    O.k(21, x=147, y=187, lean=-3, chest=-4, neck=9, u1=160, b1=130)
+    O.k(22, x=153, y=184, lean=8, chest=6, neck=-4, u1=78, b1=92)
+    O.k(T_HOOK, x=160, y=184, lean=17, chest=12, neck=-14, u1=-20, b1=3, u2=78, b2=112)
+    O.k(24, x=163, y=185, lean=20, chest=14, neck=-16, u1=-14, b1=8)
+    O.k(26, x=161, y=185, lean=17, chest=12, neck=-12, u1=34, b1=70, u2=92, b2=112)
+    O.k(28, x=153, y=182, lean=9, chest=8, neck=-6, u1=66, b1=112)
+    # MKR: dizlerinden coker, bas one-asagi yay cizer, yumruk ustunden gecer
     K.k(20, x=289, y=184, lean=8, chest=8, neck=-4, **GUARD)
     K.k(22.5, x=295, y=198, lean=30, chest=16, neck=-6)
     K.k(24, x=297, y=204, lean=39, chest=18, neck=-14, u1=92, b1=128, u2=66, b2=118)
@@ -182,7 +182,7 @@ def scene():
     K.k(28, x=279, y=206, lean=29, chest=8, neck=-14, u1=144, b1=54)
 
     # ---- APARKAT: bacaktan kalkar, yumruk alttan mideye
-    O.k(T_HIT, x=151, y=181, lean=8, chest=8, neck=-6, u1=438, b1=118, u2=72, b2=122)
+    O.k(T_HIT, x=151, y=181, lean=8, chest=8, neck=-6, u1=76, b1=122, u2=72, b2=122)
     O.k(T_HIT, f1=(126, G), f2=(180, G))
     K.k(T_HIT, x=259, y=199, lean=22, chest=5, neck=-14, u2=78, b2=126)
     K.reach(T_HIT, "1", (O.spine(T_HIT)[1][0] + 10, O.spine(T_HIT)[1][1] + 1), "hit")
@@ -191,7 +191,7 @@ def scene():
     # temas surer: MKR dogrulurken yumruk I.G'yi kaldirir; I.G yumrugun ustune katlanir
     O.k(T_HIT + 1, x=140, y=171, lean=20, chest=17, neck=2)
     O.k(T_HIT + 2, x=127, y=161, lean=30, chest=23, neck=6)
-    O.k(T_HIT + 3, x=115, y=155, lean=35, chest=28, neck=15, u1=440, b1=48, u2=74, b2=34)
+    O.k(T_HIT + 3, x=115, y=155, lean=35, chest=28, neck=15, u1=80, b1=48, u2=74, b2=34)
     K.k(T_HIT + 1, x=253, y=190, lean=19, chest=3, neck=-14)
     K.k(T_HIT + 2, x=248, y=182, lean=15, chest=1, neck=-12)
     for i in (1, 2):
@@ -212,7 +212,7 @@ def scene():
         O.k(T_HIT + i, f1=p1, f2=p2)
     O.k(T_HIT + 8, f1=(47, G), f2=(97, G - 3))
     O.k(T_HIT + 8.6, f2=(95, G))
-    O.k(T_HIT + 6, lean=36, chest=30, neck=18, u1=452, b1=56, u2=86, b2=50)
+    O.k(T_HIT + 6, lean=36, chest=30, neck=18, u1=92, b1=56, u2=86, b2=50)
     O.k(T_HIT + 9, x=65, y=186)
     O.k(T_HIT + 11, x=61, y=201, lean=43, chest=28, neck=6)                         # cokme
     O.step("f1", T_HIT + 11, T_HIT + 15, 24, lift=7)
@@ -221,7 +221,7 @@ def scene():
     O.k(T_HIT + 21, x=51, y=193, lean=31, chest=23, neck=-14)
     O.k(T_END, x=51, y=192, lean=30, chest=22, neck=-20)
     # bir kol mideyi tutar (dirsek geride), oteki el one egilen govdeyi dizden destekler
-    for t, u in ((T_HIT + 11, 520), (T_HIT + 16, 528), (T_HIT + 21, 528), (T_END, 528)):
+    for t, u in ((T_HIT + 11, 160), (T_HIT + 16, 168), (T_HIT + 21, 168), (T_END, 168)):
         O.k(t, u1=u, b1=104)
     for t in (T_HIT + 12, T_HIT + 15, T_HIT + 17, T_HIT + 19, T_HIT + 21, T_END):
         J = O.joints(t)
@@ -293,7 +293,8 @@ if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "MKR_vs_IG_MAIN.piv"
     anim = Animation.load_piv(src)
     n0 = len(anim.frames)
-    new = frames_new()
+    import deneme_seri
+    new = frames_new() + deneme_seri.frames_new()
     anim.frames.extend(new)
     out = os.path.join(ROOT, "cikti", "MKR_vs_IG_deneme.piv")
     anim.save_piv(out)

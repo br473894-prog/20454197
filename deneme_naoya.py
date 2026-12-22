@@ -199,7 +199,8 @@ def fix_wrap(N):
 
 
 # ------------------------------------------------------------------ cizim
-def person(dr, F, t, col, tr=0, hair=False):
+def person(dr, F, t, col, tr=0, hair=False, part=None):
+    """part: None butun, 'alt' yalniz bacaklar ve kusak, 'ust' belden yukarisi."""
     J = F.joints(t)
     h = F.head(t)
     z = lambda p, d=0.0: (p[0], p[1], d)
@@ -278,14 +279,21 @@ def person(dr, F, t, col, tr=0, hair=False):
             o = (m - 3) * 1.6
             dr.seg(z((J[0][0] + o * .5, J[0][1] + 5)), z((kn[0] + o, kn[1])), 1.7, HAK_D)
             dr.seg(z((kn[0] + o, kn[1])), z((hm[0] + o, hm[1] + 5)), 1.7, HAK_D)
-    arm(5, 7)
-    hakama()
+    if part != "alt":
+        arm(5, 7)
+    if part != "ust":
+        hakama()
+    if part == "alt":
+        a = mix(J[0], J[1], .28)
+        for r, c in ((2.4, LINE), (0, HAK)):
+            dr.seg(front(a, -6), front(a, 6), 11, c, rim=r)
+        return
     cloth([(z(J[2]), z(J[3]), 13, 12)], SHIRT)                                        # dik yaka
     cloth([(mid(0, 1, .35), z(J[1]), 19, 20), (z(J[1]), z(J[2]), 20, 21)], KIM)
     dr.seg(front(mix(J[2], J[3], .15), 5), front(mix(J[1], J[2], .5), 7.5), 4.2, SHIRT, wb=1.5, parts=3)     # V yaka
     dr.seg(front(mix(J[1], J[2], .5), 7), front(mix(J[0], J[1], .55), 1), 1.6, KIM_L)
     a, b = mix(J[0], J[1], .28), mix(J[0], J[1], .48)                                    # bel kusagi ve fiyonk
-    for r, c in ((2.4, LINE), (0, HAK)):
+    for r, c in ((2.4, LINE), (0, HAK)) if part is None else ():
         dr.seg(front(a, -6), front(a, 6), 11, c, rim=r)
     dr.seg(front(b, -9), front(b, 9), 1.6, HAK_D)
     for d in (-5, 5):

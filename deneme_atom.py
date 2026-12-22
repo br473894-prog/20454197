@@ -1,10 +1,9 @@
 """
 MKR vs I.G – deneme, 6. bolum: ATOMIK KESIK (deneme.py bunu kilic bolumunun arkasina ekler).
 
-0-12   beyaz, 2B: gerilme bir kademe daha coker, sonra firlar (squash -> stretch).
-13-    siyah dunya, her sey beyaz. Ilk kesik okunur ve durur; sonraki gecisler gittikce kisalir;
-       sonunda MKR gorunmez, yalniz kesikler cogalir. Kesikler incelip havada ip gibi asili kalir.
-LAND   solda durur, sessizlik. IP: yalniz siyah-beyaz impact frame'ler. Son: tek yatay cizgi. (Sonucu bilerek gosterilmez.)
+Atilma kilic bolumunun 3B cekiminde biter. Burasi 2B: siyah dunya, her sey beyaz. MKR'nin AYAKLARI SABIT, oldugu
+yerden savurur. Ilk kesik okunur ve durur; savuruslar gittikce hizlanir, kesikler cogalir, incelip havada ip gibi kalir.
+IP: yalniz siyah-beyaz impact frame'ler. Son: tek yatay cizgi (Naoya'nin belinden gecen ilk kesik).
 """
 import math
 import random
@@ -18,8 +17,8 @@ from pivot_format import Frame
 
 G, sm, add = 265.0, Q.smooth, Q.add
 BLACK, WHITE = (0, 0, 0), (255, 255, 255)
-B, FLURRY, LAND, IP, END = 13, 53, 68, 91, 102
-CX, CY, SC = -230.0, 142.0, 0.61                               # siyah dunyanin sabit kamerasi
+FLURRY, FIN, IP, END = 53, 68, 88, 99
+CX, CY, SC = -108.0, 142.0, 0.74                               # sabit kamera (sonuc sahnesiyle ayni)
 
 DARK = {L.LINE, Y.LINE, Y.KIM_L, Y.HAIR_D, Y.HAK_D, BLACK}
 
@@ -37,13 +36,16 @@ class Mono(Q.Draw):
         super().flat(P, Q_, w, col, tr)
 
 
+HOME = 12.0                                                    # atilmanin indigi yer; ayaklar buraya gore SABIT
+
+
 # ------------------------------------------------------------------ MKR
 FIELDS = ("x", "y", "lean", "chest", "neck", "hx", "hy", "sw", "ax", "ay", "bx", "by")
 
 
 def body(face, q, grip=1.0):
     """q: kalca x y; egimler; el (gogse gore, ileri +); kilic acisi (yuz uzayi: 0 ileri, -90 yukari, 180 geri);
-    on ayak a, arka ayak b (kalcaya gore, ileri +, y dunya)."""
+    on ayak a, arka ayak b (HOME'a gore, ileri +, y dunya)."""
     F = face
     p, a, J = (q["x"], q["y"]), -90.0, [(q["x"], q["y"])]
     for n, l in (("lean", 32), ("chest", 32), ("neck", 23)):
@@ -54,7 +56,7 @@ def body(face, q, grip=1.0):
     R = {"hip": z(J[0]), "belly": z(J[1]), "chest": z(J[2]), "head": z(J[3]), "fw": (F, 0, 0)}
     for n, k in (("1", "a"), ("2", "b")):
         R["s" + n], R["p" + n] = R["chest"], R["hip"]
-        m, e = D.limb((q["x"] * F, q["y"]), (q["x"] * F + q[k + "x"], q[k + "y"]), 50, 50, -1)
+        m, e = D.limb((q["x"] * F, q["y"]), (HOME * F + q[k + "x"], q[k + "y"]), 50, 50, -1)
         R["k" + n], R["f" + n] = (m[0] * F, m[1], 0.0), (e[0] * F, e[1], 0.0)
     s = math.radians(q["sw"])
     dv = (F * math.cos(s), math.sin(s), 0.0)
@@ -71,39 +73,34 @@ def keyed(keys, t):
 
 
 P_ = lambda *v: dict(zip(FIELDS, v))
-# baslangic pozu kilic bolumunun son karesiyle ayni (yuz -1: ileri = sola)
-RUSH = [(0, P_(73, 206, 1, 3, 3, -22, -14, -135, 61, G, -57, G)),
-        (8, P_(88, 213, 13, 8, -6, -33, -8, -158, 76, G, -42, G)),            # iyice coker, geri yuklenir
-        (10, P_(70, 205, 30, 9, -14, -30, -12, -165, 62, 262, -60, G)),
-        (12, P_(6, 192, 50, 8, -26, -26, -18, -160, 66, 236, -88, 250)),      # uzar
-        (13, P_(-60, 188, 54, 6, -30, -8, -36, -120, 58, 240, -92, 236)),
-        (15, P_(-196, 190, 50, 8, -28, 42, -22, -40, 50, 244, -94, 232)),     # kesik tam camin onunde
-        (17, P_(-330, 200, 38, 10, -18, 50, 26, 24, 62, 262, -84, 246)),
-        (19, P_(-380, 212, 22, 12, -8, 40, 42, 44, 64, G, -62, G)),
-        (22, P_(-398, 215, 17, 10, -6, 40, 34, 38, 60, G, -66, G)),           # kayarak durur
-        (27, P_(-400, 211, 13, 8, -3, 41, 31, 34, 60, G, -67, G))]
-REST = [(LAND, P_(-330, 200, 34, 10, -18, 46, 6, -10, 62, 262, -84, 246)),
-        (LAND + 2, P_(-376, 213, 23, 12, -9, 42, 38, 36, 64, G, -60, G)),
-        (LAND + 5, P_(-398, 216, 17, 11, -6, 42, 36, 42, 60, G, -66, G)),
-        (LAND + 10, P_(-400, 209, 10, 6, 0, 42, 32, 34, 59, G, -67, G)),
-        (IP - 5, P_(-400, 206, 5, 4, 5, 43, 30, 31, 59, G, -67, G)),          # dogrulur, kilici indirir
-        (IP, P_(-400, 206, 4, 4, 6, 43, 30, 30, 59, G, -67, G))]
-# havadaki gecisler: (bas, sure, nereden, nereye, yuz)
-PASS = [(29, 6, (-440, 214), (40, 40), 1), (37, 5, (55, 20), (-440, 205), -1), (43, 4, (-460, 70), (30, 214), 1),
-        (48, 4, (30, 205), (-430, 20), -1)]
+FEET = (60, G, -60, G)
+HIGH = lambda d=0: P_(14, 202, 2 + d, 0, 2, -36, -20, -148 - 4 * d, *FEET)
+LOW = lambda d=0: P_(10, 207, 20 + d, 10, -9, 42, 26, 42 - 6 * d, *FEET)
+# savuruslar: (basladigi, bittigi, poz). Ayaklar hic oynamaz; aralar gittikce kisalir.
+SWING = [(0, 4, LOW()), (15, 20, HIGH()), (24, 27, LOW(3)), (31, 34, HIGH(2)), (37, 40, LOW(-3)), (42, 45, HIGH(-1)), (46, 48, LOW(2)),
+         (49, 51, HIGH(1))] + [(52 + 2 * i, 54 + 2 * i, (LOW, HIGH)[i % 2]((i * 5) % 7 - 3)) for i in range(7)]
+KEYS = [(0, P_(12, 204, 26, 9, -9, -2, -44, -88, *FEET))]
+for a_, b_, q_ in SWING:
+    if a_ > KEYS[-1][0]:
+        KEYS.append((a_, dict(KEYS[-1][1])))
+    KEYS.append((b_, q_))
+KEYS += [(FIN + 5, P_(13, 206, 9, 6, -4, -20, 34, 148, *FEET)), (FIN + 9, P_(13, 204, 7, 5, -3, -22, 38, 155, *FEET)),
+         (IP - 4, P_(13, 201, 4, 4, 2, -20, 42, 146, *FEET)), (IP, P_(13, 201, 4, 4, 2, -20, 42, 145, *FEET))]
 
 
-def flying(i, t):
-    """Havada gecis: kilic geride baslar, onden savrulur; ortasi hizli, uclari yumusak."""
-    t0, n, A, C, F = PASS[i]
-    v = (t - t0) / n
-    w = v * v * (3 - 2 * v)
-    up = (C[1] - A[1]) / 200.0
-    s = sm(.2, .85, v)
-    y = A[1] + (C[1] - A[1]) * w - 26 * math.sin(math.pi * v)
-    q = P_(A[0] + (C[0] - A[0]) * w, y, 40 + 16 * up, 10 - 14 * s, -22 + 6 * s, -28 + 78 * s, -24 + 10 * math.sin(math.pi * s) * -3 + 44 * s,
-           -170 + 205 * s, 52 - 16 * s, y + 52 + 14 * s, -80, y + 44 - 24 * s)
-    return body(F, q, 1 - .5 * s)
+def actor(t):
+    return body(-1, keyed(KEYS, t), 1 - sm(FIN, FIN + 4, t))
+
+
+def tail(dr, t, col):
+    """Kilic ucunun gercek yolu: incelen dolu hilal."""
+    n = 10
+    p = [actor(max(0, t - 1.7 * i / n)) for i in range(n + 1)]
+    p = [add(a[1], a[2], 100) for a in p]
+    if sum(math.dist(a, b) for a, b in zip(p, p[1:])) < 30:
+        return
+    for i in range(n):
+        dr.seg(p[i], p[i + 1], 15 * (1 - i / n) + 1, col, wb=15 * (1 - (i + 1) / n) + .8, parts=2)
 
 
 # ------------------------------------------------------------------ kesikler (ekran uzayi)
@@ -119,23 +116,27 @@ def through(c, a, L0=330):
     return (c[0] - L0 * math.cos(a), c[1] - L0 * math.sin(a)), (c[0] + L0 * math.cos(a), c[1] + L0 * math.sin(a))
 
 
+_scr = lambda x, y, c=Z.cam_at(CX, CY, SC): c.proj(c.view((x, y, 0)))
+FINAL = (_scr(330, 158.6), _scr(-560, 178))                    # ilk kesigin ayni dogrusu
+
+
 def build(cam):
     """Butun kesikler: (dogum, buyume suresi, p, q, kalinlik) ve yaylar (dogum, merkez, r, a0, a1, w)."""
     r = random.Random(5)
     scr = lambda x, y: cam.proj(cam.view((x, y, 0)))
     cuts, arcs = [], []
-    a, b = scr(60, 158), scr(-430, 150)
-    cuts.append((14, 4, (a[0] + 90, a[1] - 3), (b[0] - 60, b[1] + 3), 9))
-    for t0, n, A, C, F in PASS:
-        a, b = scr(A[0], A[1] - 45), scr(C[0], C[1] - 45)
-        d = math.atan2(b[1] - a[1], b[0] - a[0])
-        k = 120
-        cuts.append((t0 + 1, n - 1, (a[0] - k * math.cos(d), a[1] - k * math.sin(d)), (b[0] + k * math.cos(d), b[1] + k * math.sin(d)), 8))
-    c0, ang = scr(-142, 176), 0.4
+    a, b = scr(130, 163), scr(-420, 175)                       # ilk kesik: camin ve Naoya'nin belinden gecer
+    cuts.append((1, 3, a, b, 10))
+    c0 = scr(-180, 172)
+    for m, (t0, t1, _) in enumerate(SWING[1:8]):
+        d = (.42, -.95, 2.3, .12, -.5, 1.25, -1.9)[m]
+        p, q = through((c0[0] + (20, -35, 45, 0, -50, 60, 10)[m], c0[1] + (0, -20, 10, 45, 15, 0, -30)[m]), d, 340)
+        cuts.append(((t0 + t1) // 2, 2, p, q, 8))
+    ang = 0.4
     for i, n in enumerate((1, 0, 1, 1, 1, 2, 1, 2, 2, 3, 3, 4, 4, 5)):
         for _ in range(n):
             ang += 2.39996 + r.uniform(-.25, .25)              # altin aci: yonler ust uste binmez
-            c = (c0[0] + r.uniform(-95, 105), c0[1] + r.uniform(-75, 70))
+            c = (c0[0] + r.uniform(-105, 105), c0[1] + r.uniform(-75, 70))
             p, q = through(c, ang, r.uniform(250, 380))
             cuts.append((FLURRY + i, 1, p, q, r.uniform(4.5, 9)))
         if n and i % 2 == 0 or i > 9:
@@ -174,15 +175,15 @@ def draw_cuts(dr, S, t, col=WHITE, thick=None):
 # ------------------------------------------------------------------ sahne parcalari
 def roll(t):
     w = lambda a, k: k * math.exp(-(t - a) / 6.0) * math.sin((t - a) * .7) if t > a else 0.0
-    return L.tilt(L.END + t) + w(15, -2.6) + sum(w(p[0] + p[1] / 2, 1.5 * p[4]) for p in PASS)
+    return L.tilt(L.LUNGE + t) + w(2, -2.6) + sum(w((a + b) / 2, -1.3) for a, b, _ in SWING[1:8])
 
 
 def pane(dr, P, t, mode):
     """mode: 'renk' | 'ters' (siyah zeminde beyaz cizgi) | 'dolu' (beyaz cam, siyah I.G)"""
-    L.pane(P, L.END, roll(t))
+    L.pane(P, L.LUNGE, roll(t))
     if mode == "renk":
         P.draw(dr, float(Y.END))
-        L.gouge(dr, P, L.END)
+        L.gouge(dr, P, L.LUNGE)
         return
     old, dr.raw = dr.raw, True
     ink, inv = (dr.ink, dr.inv) if mode == "ters" else (dr.inv, dr.ink)
@@ -217,31 +218,6 @@ def mkr(dr, R, h, dv, col):
         fn()
 
 
-def streaks(dr, R0, R1, col):
-    """Uzama: onceki kareden bu kareye, vucudun kendi renginde incelerek biten dolu kuyruk."""
-    for n, w, u in (("head", 24, .35), ("chest", 15, .15), ("belly", 14, .3), ("hip", 14, .1), ("k2", 11, .4), ("f2", 9, .2), ("h1", 9, .45)):
-        dr.seg(Q.lerp(R0[n], R1[n], u), R1[n], 1.2, col, wb=w, parts=10)
-
-
-def actor(t):
-    """O karede gorunen MKR: (poz, onceki poz | None)"""
-    f = None
-    if t < 29:
-        f = lambda x: body(-1, keyed(RUSH, x), 1 - .75 * sm(15, 19, x))
-    elif t >= LAND:
-        f = lambda x: body(-1, keyed(REST, x), .25 * (1 - sm(LAND, LAND + 6, x)))
-    for i, p in enumerate(PASS):
-        if p[0] <= t <= p[0] + p[1]:
-            f = lambda x, i=i: flying(i, x)
-    if not f:
-        return None, None
-    A = f(t)
-    lo = LAND if t >= LAND else max([0] + [p[0] for p in PASS if p[0] <= t])
-    prev = f(max(lo, t - 1.0))
-    fast = math.dist(A[0]["hip"][:2], prev[0]["hip"][:2]) > 30
-    return A, prev[0] if fast else None
-
-
 def world(dr, S, P, t, mode, col, cuts=None, thick=None):
     """Sira: cam, kesikler, Naoya, MKR (kesikler figurlerin arkasinda kalir; kimin kesildigi belli edilmez)."""
     pane(dr, P, t, mode)
@@ -249,22 +225,15 @@ def world(dr, S, P, t, mode, col, cuts=None, thick=None):
         dr.raw = True
         draw_cuts(dr, cuts, t, col, thick)
         dr.raw = False
-    Y.person(dr, S[3], Y.END + L.END + t, None, hair=True)
-    A, prev = actor(t)
-    if A:
-        if prev:
-            streaks(dr, prev, A[0], WHITE if isinstance(dr, Mono) else col)
-        mkr(dr, *A, col)
+    Y.person(dr, S[3], Y.END + L.LUNGE + t, None, hair=True)
+    if mode == "ters" and not thick:
+        tail(dr, t, WHITE)
+    mkr(dr, *actor(t), col)
 
 
 def frame(S, P, cuts, t):
-    if t < B:
-        dr = Q.Draw(Z.cam_at(-84, 146, .66))
-        world(dr, S, P, t, "renk", BLACK)
-        Y.puff(dr, 128, t - 10, 31, 4, 1.2)
-        return Frame(dr.items, tween=1, background=0, camera=None)
     if t < IP:
-        k = sum(3 * math.exp(-(t - a) / 1.4) * (-1) ** int(t) for a in (15, 32, 40, 45, 50) if 0 <= t - a < 5)
+        k = sum(3 * math.exp(-(t - a) / 1.4) * (-1) ** int(t) for a in (2, 26, 33, 39, 44) if 0 <= t - a < 5)
         dr = Mono(Z.cam_at(CX, CY, SC, 0, (k, -.4 * k)))
         world(dr, S, P, t, "ters", WHITE, cuts)
         return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
@@ -285,33 +254,36 @@ def frame(S, P, cuts, t):
             needle(dr, p, q, r.uniform(4, 9), BLACK)
         return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
     if j < 6:                                                  # MKR'ye yakin: beyaz zeminde siluet, isinlar arkadan
-        dr = Mono(Z.cam_at(-440, 158, 1.22 + .07 * (j - 4), 5), BLACK)
+        dr = Mono(Z.cam_at(38, 158, 1.22 + .07 * (j - 4), 5), BLACK)
         dr.raw = True
         Z.rays(dr, (215, 120), 28, 150, 28, BLACK, 80 + int(j))
         dr.raw = False
-        A, _ = actor(IP)
-        mkr(dr, *A, BLACK)
+        mkr(dr, *actor(IP), BLACK)
         return Frame(dr.items, tween=1, background=0, camera=None)
     dr = Mono(Z.cam_at(CX, CY, SC))                            # tek yatay kesik, incelerek kalir
     dr.raw = True
     w = (24, 15, 8, 4, 2, 1.4)[min(5, int(j - 6))]
-    needle(dr, (-160, 161), (560, 143), w, WHITE, 24)
+    needle(dr, *FINAL, w, WHITE, 24)
     return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
 
 
 def setup():
     S, P, M, start = L.setup()
-    N, e = S[3], Y.END + L.END
+    N, e = S[3], Y.END + L.LUNGE
     k = lambda t, **ch: N.k(e + t, **ch)
-    k(2, **{n: N.v(n, e) for n in ("x", "y", "lean", "chest", "neck", "u1", "b1", "u2", "b2")})
-    k(9, x=-299, lean=-19, chest=-6, neck=2)
-    k(B + 3, x=-300, y=207, lean=24, chest=16, neck=16, u1=-38, b1=112, u2=-50, b2=104)    # comelip basini korur
-    k(B + 30, x=-300, y=209, lean=27, chest=18, neck=17)
-    k(LAND + 8, x=-300, y=209, lean=27, chest=18, neck=17)
-    k(IP, x=-300, y=206, lean=22, chest=14, neck=2)            # ses kesilince basini azicik kaldirir
+    k(30, x=-307, y=209, lean=27, chest=18, neck=17)
+    k(FIN + 8, x=-307, y=209, lean=27, chest=18, neck=17)
+    k(IP, x=-307, y=206, lean=22, chest=14, neck=4)            # ses kesilince basini azicik kaldirir
+    after(N, e + END)
     N.sim = None
-    N.build(Y.END, e + END + 2)
+    N.build(Y.END, e + END + 175)
     return S, P, build(Z.cam_at(CX, CY, SC))
+
+
+def after(N, e):
+    """Sonuc sahnesi anahtarlari deneme_sonuc'ta doldurulur."""
+    import deneme_sonuc
+    deneme_sonuc.naoya_keys(N, e)
 
 
 def frames_new():

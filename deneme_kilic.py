@@ -24,6 +24,7 @@ BLADE = 98.0                                                   # elden kilic ucu
 
 DROP, GRAB, CUT, TAP = 47, 106, 156, 170
 RUB0, RUB1, COIL, END = 178, 220, 248, 286
+LUNGE = END + 19                                               # atilma ayni 3B cekimde surer; kesikler siyah sahnede
 SX = 50.0                                                      # kilicin saplandigi yer
 Z1 = -45.0                                                     # 3B cekimde MKR camin kamera tarafinda
 
@@ -103,7 +104,14 @@ def scene(K):
     k(COIL, x=75, y=197, lean=-5, chest=-1, neck=1)
     k(COIL + 9, x=74, y=202, lean=-1, chest=2, neck=2)
     k(END, x=73, y=206, lean=1, chest=3, neck=3)
-    M.build(0, END)
+    # ---- atilma (3B): iyice coker, ileri firlar, basar
+    k(END + 9, x=90, y=214, lean=12, chest=8, neck=-3)
+    M.step("f1", END + 10, END + 17, -48, lift=20)
+    M.step("f2", END + 14, END + 20, 72, lift=8)
+    k(END + 14, x=48, y=197, lean=40, chest=10, neck=-18)
+    k(END + 18, x=12, y=204, lean=26, chest=9, neck=-12)
+    k(LUNGE + 3, x=12, y=205, lean=22, chest=9, neck=-10)
+    M.build(0, LUNGE + 1)
     return M
 
 
@@ -179,7 +187,7 @@ def pose(M, u, start):
     """3B govde (Q.draw_body bicimi) + kilic (el noktasi, yon)."""
     J = M.joints(u)
     three = u > RUB1
-    wd, z0 = (1.0, Z1) if three else (0.0, 0.0)
+    wd, z0 = (1.0, Z1 - 35 * sm(END + 9, END + 18, u)) if three else (0.0, 0.0)
     tw = 10 + 38 * sm(RUB1 + 6, COIL + 5, u) + 8 * sm(COIL, END, u) if three else 0.0
     c, q = math.cos(math.radians(tw)), math.sin(math.radians(tw))
     P = {j: (p[0], p[1], z0) for j, p in J.items()}
@@ -230,10 +238,11 @@ def pose(M, u, start):
         A0 = math.degrees(math.atan2(d0[1], d0[0]))
         v = sm(RUB1, COIL, u)
         h1 = track([(RUB1, W(h0[0], h0[1], Z1 + 4)), (RUB1 + 9, C(-2, 47, -34)), (RUB1 + 18, C(14, 12, -33)),
-                    (COIL, C(15, -13, -30)), (COIL + 8, C(19, -16, -30)), (END, C(22, -14, -30))], u, R)
+                    (COIL, C(15, -13, -30)), (COIL + 8, C(19, -16, -30)), (END, C(22, -14, -30)), (END + 9, C(31, -8, -30)),
+                        (END + 14, C(24, -26, -30)), (LUNGE, C(2, -44, -28))], u, R)
         # bilek gecikir: kilic elden sonra doner, tepede fazla gider, sonra oturur
         a = math.radians(ang_([(RUB1, A0), (RUB1 + 5, A0 - 7), (RUB1 + 12, 108), (RUB1 + 20, 20), (COIL, -42), (COIL + 6, -62),
-                               (COIL + 15, -51), (END, -45)], u))
+                               (COIL + 15, -51), (END, -45), (END + 9, -20), (END + 14, -36), (LUNGE, -92)], u))
         z = 0.12 + 0.10 * v
         n = math.sqrt(1 - z * z)
         dv = (n * math.cos(a), n * math.sin(a), z)
@@ -331,7 +340,7 @@ def camera(M, u):
     if u <= RUB1:                                               # surtme: duz yandan, sabit
         return Z.cam_at(-28, 151, 1.12), 0.0
     c = Q.Cam((0, 0, 0), 0, 0, 1, 1)                            # gerilme: genis aci, cok yavas yaklasir
-    v = (u - RUB1) / (END - RUB1)
+    v = min(1.0, (u - RUB1) / (END - RUB1))
     c.C = (CAM[0], CAM[1], CAM[2] + 7 * v)
     c.set(add(c.C, CAM_N), CAM_F, -3, (0, 0))
     return c, 1.0
@@ -372,6 +381,11 @@ def frame(S, P, M, sparks, start, u):
         Y.puff(dr, SX, b, 21, 3, .9)
         return Frame(dr.items, tween=1, background=0, camera=None)
     g = Q.draw_body(dr, R, BLACK, persp, eyes=persp)
+    if u > END + 11:                                           # firlayis: govdenin arkasinda incelen dolu kuyruklar
+        R0 = pose(M, u - 1.0, start)[0]
+        for n, w, a in (("head", 22, .4), ("chest", 14, .2), ("hip", 14, .1), ("k2", 11, .4)):
+            if math.dist(R0[n], R[n]) > 9:
+                dr.seg(lerp(R0[n], R[n], a - .6), R[n], 1.2, BLACK, wb=w, parts=10)
     depth = lambda p: cam.view(p)[2]
     side = Q.norm(Q.cross(dv, Q.cross((0, 1, 0), dv) if abs(dv[1]) < .95 else (0, 0, 1)))
     g.append(((depth(h) + depth(add(h, dv, 60))) / 2 + 2, lambda: sword(dr, h, dv, side)))
@@ -404,11 +418,17 @@ def setup():
     nk(RUB1, x=-290, lean=-2, chest=2, neck=3)
     nk(COIL + 2, x=-296, lean=-12, chest=-4, neck=3)           # geri cekilir
     nk(END, x=-297, lean=-15, chest=-5, neck=5)
-    N.build(e, e + END)
+    nk(END + 8, x=-300, lean=-19, chest=-6, neck=2)
+    nk(END + 9, y=N.v("y", e + END))
+    nk(LUNGE + 6, x=-306, y=207, lean=24, chest=16, neck=16)   # comelip basini korur
+    for n, v in (("u1", -38), ("b1", 112), ("u2", -50), ("b2", 104)):
+        nk(END + 2, **{n: N.v(n, e + END)})
+        nk(LUNGE + 5, **{n: v})
+    N.build(e, e + LUNGE + 2)
     return S, P, M, start
 
 
 def frames_new():
     S, P, M, start = setup()
     sp = make_sparks(M, P, start)
-    return [frame(S, P, M, sp, start, float(u)) for u in range(1, END + 1)]
+    return [frame(S, P, M, sp, start, float(u)) for u in range(1, LUNGE + 1)]

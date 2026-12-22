@@ -385,3 +385,15 @@ Yukaridaki kare numaralari eski surume ait. Aparkatli surum git gecmisinde.
 Kullanicinin kendi karelerindeki aparkata (1026–1030) dokunulmadi.
 - **Dis cizgi:** hep beyaz ve cok ince (ekranda 1 px), kamera yaklasinca kalinlasmaz. Kalin ya da renkli
   dis cizgi kullaniciya kotu gorundu.
+
+### Deneme 3: kurulma + rontgenli son darbe (`deneme_son.py`, Pivot kare 1174–1250)
+
+- **Kurulma pozu (son hali):** dirsek yandan acilip omuz hizasinda geriye gider, yumruk kulagin arkasinda yukarida
+  (L sekli), on kol bukuk ve one, agirlik bukuk arka bacakta. Kolu duz arkaya acmak insan gibi durmadi.
+- Vurusta yumruk kulak hizasindan DUZ gider, on kol kaburgaya cekilir, arka omuz one doner.
+- Impact dizisi: siyah/beyaz isin, beyaz/siyah diken, kirmizi halka, 12 kare yandan rontgen, halka,
+  kullanicinin `impact1` patlamasi, soluk flas.
+- Rontgen: her kemik once acik kenar, sonra dolgu; catlaklar darbe noktasindan dallanir, cene ayri doner,
+  yumruk kemikleri kafayla birlikte ilerler (ayrilmaz).
+- Onizleme araci duzeltildi: capraz cizgiler ince cikiyordu, uclar boncuk gibi gorunuyordu (.piv'de sorun yoktu).
+- Impact karelerinde bir karede ~590 cizgi var.

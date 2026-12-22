@@ -326,8 +326,13 @@ class Renderer:
             return
         if len(pl) > 2:
             d.line(pl, fill=col, width=wi, joint="curve")
-        else:
+        elif w < 2 or math.dist(pl[0], pl[1]) < 1e-6:
             d.line(pl, fill=col, width=wi)
+        else:                               # tam kalinlik (PIL capraz cizgiyi ince cizer, uclar boncuk gibi kalir)
+            (x0, y0), (x1, y1) = pl
+            k = w / 2 / math.dist(pl[0], pl[1])
+            nx, ny = -(y1 - y0) * k, (x1 - x0) * k
+            d.polygon([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], fill=col)
         if w >= 2:
             r = w / 2
             for c in (pl[0], pl[-1]):

@@ -12,7 +12,7 @@ Cekimler (yerel zaman s, 18 fps):
   C  36- 53  I.G'nin gozunden: yumruklar kameraya gelir, hizlanir
   D  54- 75  alcak acidan I.G'nin arkasindan dolanan kamera: kollar yelpaze
   E  76- 87  tepeden, donerek
-  F  88-109  yandan: son yumruk, I.G sersem; MKR son darbe icin kolunu geri ceker
+  F  88-113  yandan: son yumruk, I.G sersem; MKR son darbe icin kurulur (devami: deneme_son.py)
 """
 import math
 import random
@@ -103,9 +103,11 @@ def scene():
     # son yumruk ve geri cekilis
     k(95, x=139, y=192, lean=21, chest=11, neck=-17)
     k(97, x=140, y=192, lean=20, chest=10, neck=-15)
-    k(103, x=171, y=186, lean=-9, chest=-9, neck=9)
-    k(106, x=180, y=188, lean=-15, chest=-13, neck=19)
-    k(113, x=183, y=189, lean=-18, chest=-14, neck=22)
+    k(103, x=166, y=189, lean=-2, chest=-4, neck=4)
+    k(107, x=174, y=194, lean=-5, chest=-7, neck=12)
+    k(113, x=177, y=196, lean=-7, chest=-9, neck=15)
+    import deneme_son
+    deneme_son.keys(O, K)
     # I.G gardini tutmaya calisir, ilk yumruklarda kollari duser
     o(5, x=50, y=183, lean=8, chest=7, neck=-6, **D.GUARD)
     o(14, x=48, y=183, lean=7, chest=6, neck=-5, u1=88, b1=104, u2=66, b2=96)
@@ -187,7 +189,7 @@ def ext(hand, s):
 def twist(s):
     """Omuzlar yumrugu surer: +1 taraf (kol 1) one gelince pozitif."""
     v = 26 * (ext("1", s)[0] - ext("2", s)[0])
-    return v * (1 - smooth(97, 100, s)) - 48 * smooth(98, 106, s)
+    return v * (1 - smooth(97, 100, s)) - 48 * smooth(98, 106, s) + 118 * smooth(113.4, 117, s) - 60 * smooth(124, 137, s)
 
 
 def target(O, j, s):
@@ -212,20 +214,11 @@ def arms(O, K, R, s):
         if j is not None:
             p = lerp(p, target(O, j, s), v)
         if n == "2":                                          # gerilme: on kol rakibi nisan alir
-            p = lerp(p, add(add(c, fw, 71), (0, 4, 0)), smooth(98, 106, s))
+            p = lerp(p, add(add(c, fw, 56), (0, -10, 0)), smooth(98, 106, s))
         R["e" + n], R["h" + n] = ik3(c, p, 38, 40, (-fw[0] * 0.45, 1.0, sg * 0.35))
     if s > 97:
-        # gerilme: arka kol omuzdan geriye acilir, neredeyse duz; aciyla doner (dirsek savrulmaz)
-        f, c, e, h = R["fw"][0], R["s1"], R["e1"], R["h1"]
-        u0 = math.degrees(math.atan2(e[1] - c[1], (e[0] - c[0]) * f)) % 360
-        w0 = math.degrees(math.atan2(h[1] - e[1], (h[0] - e[0]) * f))
-        k = smooth(97, 106, s)
-        u = u0 + (184 + 4 * smooth(106, 113, s) - u0) * k
-        b = (u0 - w0) % 360 * (1 - k) + 26 * k
-        z = (1 - k)
-        R["e1"] = add(c, (38 * f * math.cos(math.radians(u)), 38 * math.sin(math.radians(u)), (e[2] - c[2]) * z))
-        R["h1"] = add(R["e1"], (40 * f * math.cos(math.radians(u - b)), 40 * math.sin(math.radians(u - b)),
-                                (h[2] - e[2]) * z))
+        import deneme_son
+        deneme_son.big_arm(O, R, s)
     return R
 
 
@@ -416,16 +409,20 @@ def speed(dr, seed, tr):
         dr.flat((200 + r0 * c, 150 + r0 * q), (200 + 290 * c, 150 + 290 * q), r.uniform(2, 5), (0x60, 0x60, 0x60), tr)
 
 
-def frame(O, K, s):
-    cam, shot, persp = camera(O, s)
+def frame(O, K, s, cam=None, cols=None, bg=0, extra=None):
+    c0, shot, persp = camera(O, s)
+    cam = cam or c0
+    ck, co = cols or (D.BLACK, D.IG_COL)
     dr = Draw(cam)
     RO = body(O, s, "O")
     RK = arms(O, K, body(K, s, "K"), s)
+    if extra:
+        extra(dr, RO, RK, 0)
     if shot == "C" and s in HITS:
         speed(dr, s, 90)
-    g = draw_body(dr, RK, D.BLACK, persp, eyes=persp if s >= 14 else 0)
+    g = draw_body(dr, RK, ck, persp, eyes=persp if s >= 14 else 0)
     if shot != "C":
-        g += draw_body(dr, RO, D.IG_COL, persp)
+        g += draw_body(dr, RO, co, persp)
     for (a, e, h, tr) in ghosts(O, RK, s):
         zz = sum(cam.view(q)[2] for q in (a, e, h)) / 3
         g.append((zz + 3, lambda A=(a, e, h), tr=tr: limb(dr, A, (0x18, 0x18, 0x18), 0, tr=tr)))
@@ -435,7 +432,9 @@ def frame(O, K, s):
         j = HITS.index(s)
         if s < 49 or s % 2 == 0 or s == 95:
             star(dr, RK["h2" if j % 2 == 0 else "h1"], 30 if s == 95 else 22 if s < 49 else 16, s)
-    return Frame(dr.items, tween=1, background=0, camera=None)
+    if extra:
+        extra(dr, RO, RK, 1)
+    return Frame(dr.items, tween=1, background=bg, camera=None)
 
 
 def frames_new():

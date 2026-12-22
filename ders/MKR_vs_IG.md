@@ -398,18 +398,25 @@ Kullanicinin kendi karelerindeki aparkata (1026–1030) dokunulmadi.
 - Onizleme araci duzeltildi: capraz cizgiler ince cikiyordu, uclar boncuk gibi gorunuyordu (.piv'de sorun yoktu).
 - Impact karelerinde bir karede ~590 cizgi var.
 
-### Deneme 4: Naoya (`deneme_naoya.py`, Pivot kare 1245–1339)
+### Deneme 4: Naoya (`deneme_naoya.py`, Pivot kare 1245–1335)
 
 Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden dokunup cama cevirsin";
 "basit stickman yap, boyle sacli kiyafetli basitce".
 
 - Tasarim (kullanicinin attigi resimden, YUZSUZ): zeytin-sari duzgun sac, lacivert genis kollu kimono, icinde beyaz
-  yakali gomlek ve manset, uzun pileli acik gri hakama, belde fiyonk. Ayri figur yok, hepsi "çıbuk" cizgileriyle.
+  yakali gomlek ve manset, uzun pileli acik gri hakama, belde fiyonk; etegin altindan ayaklar az gorunur. Isim etiketi YOK (kullanici kaldirtti). Ayri figur yok, hepsi "çıbuk" cizgileriyle.
   Ilk surum (diken sac, acik kimono) "naoyaya benzemiyor" diye geri cevrildi.
-- Gelisi: iki karede bir ATLAR, arkasinda cerceve icinde donuk pozlar kalir. Tekmede tek siyah kare var.
+- Gelisi: iki karede bir ATLAR; izi kendi renklerinde incelen firca cizgileri. Tekmede tek siyah kare var.
 - **Cam sahnesi sade ve komik** (kullanici: "havali flashli degil, basit ve goofy"): flas, isin, sicrama yok. Naoya bir eli
-  belinde yurur, parmagiyla "pıt" dokunur; I.G sapsal pozda (kollar havada, saskin gozler) cam olur, bir an havada
-  asili kalir, "tonk" diye dusup koselerinin ustunde sallanir.
+  belinde yurur, eliyle dokunur (yazi, parmak ve cizgi yok); I.G sapsal pozda (kollar havada, YUZSUZ) cam olur, bir an havada
+  asili kalir, dusup koselerinin ustunde sallanir.
 - **3B -> 2B eklem hatasi** (kullanici buldu): omuz/kalca genisligi yan gorunuste de duruyordu, eklemler kalin gorunuyordu.
   Artik `width3d` ile kamera yana donerken sifira iner. Yeni 3B sahnelerde de ayni kural.
 - Son darbe bolumunun sonundaki bekleme 6 kare kisaldi.
+
+### "Daha az AI dursun" (kullanici, son sahneler icin)
+
+- Surekli suzulen kamera yok: sabit cekim + kesme.
+- Saydam mavi hayaletler, cerceveler, gri toz yuvarlaklari, geometrik yazilar kaldirildi; yerine kisa kalem cizgileri.
+- Bekleyen karakter gardda donup kalmaz: MKR kollarini indirir, irkilir, ucan I.G'yi basiyla izler, egilip cama bakar.
+- Kumas ve sac harekete geç uyar (etek, kol, tutamlar gecikir).

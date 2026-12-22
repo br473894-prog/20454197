@@ -28,9 +28,10 @@ def keys(O, K):
     k(C, x=150, y=190, lean=27, chest=6, neck=-24)
     k(C + 2, x=148, y=193, lean=30, chest=7, neck=-26)
     k(C + 8, x=148, y=192, lean=29, chest=7, neck=-24)
-    k(C + 22, x=152, y=182, lean=10, chest=7, neck=-4)
-    k(END, x=153, y=181, lean=8, chest=6, neck=-3)
-    K.step("f1", T + C + 9, T + C + 16, 186, lift=6)
+    k(C + 12, x=147, y=191, lean=28, chest=8, neck=-20)
+    k(C + 20, x=151, y=178, lean=6, chest=7, neck=4)          # dogrulur, omuzlari duser, yerdeki I.G'ye bakar
+    k(END, x=153, y=177, lean=2, chest=6, neck=7)
+    K.step("f1", T + C + 13, T + C + 19, 186, lift=6)
     # I.G: bastan savrulur, sirti yere paralel ucar, sirtustu duser, bir kez seker, kayarak durur
     o(C - 0.5, x=41, y=191, lean=6, chest=10, neck=14, u1=94, b1=16, u2=84, b2=22)
     o(C, x=40, y=190, lean=-6, chest=-4, neck=-16)
@@ -64,14 +65,19 @@ def big_arm(O, R, s):
         v = min(1.0, (s - 113.4) / (C - 113.4)) ** 1.9
         p = lerp(p, add(H, (17, 2, 0)), v)
         pole = lerp(pole, (-fw[0] * 0.2, 1.0, 0.3), v)
-        r = sm(C + 7, C + 20, s)                            # yumruk havada kalir, sonra garda doner
+        rho = sm(C + 15, C + 25, s)                         # kollar yana iner (gardda heykel gibi durmaz)
+        r = sm(C + 10, C + 18, s)                            # yumruk havada kalir, sonra garda doner
         p = lerp(add(c, fw, 77) if s > C + 0.5 else p, add(add(c, fw, 26), (0, 6, 4)), r)
         if s > C + 0.5:
             p = lerp(p, add(p, (0, 3, 0)), 1 - r)
+        p = lerp(p, add(c, (fw[0] * 5, 73, 0)), rho)
+        pole = lerp(pole, (-fw[0], 0.35, 0.1), rho)
         # on kol: vurusla birlikte cene yanina cekilir
-        q = lerp(add(add(R["s2"], fw, 3), (0, 30, -8)), add(add(R["s2"], fw, 27), (0, -7, 5)), sm(C + 7, C + 20, s))
+        q = lerp(add(add(R["s2"], fw, 3), (0, 30, -8)), add(add(R["s2"], fw, 27), (0, -7, 5)), sm(C + 10, C + 18, s))
+        q = lerp(q, add(R["s2"], (fw[0] * 13, 71, 0)), rho)
         a = sm(113.4, C, s)
-        R["e2"], R["h2"] = Q.ik3(R["s2"], lerp(R["h2"], q, a), 38, 40, (-fw[0] * 0.45, 1.0, -0.35))
+        R["e2"], R["h2"] = Q.ik3(R["s2"], lerp(R["h2"], q, a), 38, 40,
+                                   lerp((-fw[0] * 0.45, 1.0, -0.35), (-fw[0], 0.35, -0.1), rho))
     R["e1"], R["h1"] = Q.ik3(c, p, 38, 40, pole)
 
 
@@ -315,16 +321,10 @@ def trail(O, K, s):
                 J = RO[("head", "chest", "belly", "hip", "k1", "k2", "chest")[m]]
                 p = add(J, (r.uniform(14, 26), r.uniform(-9, 9), 0))
                 dr.seg(p, add(p, (r.uniform(35, 75), -4 if a < 5 else -16, 0)), 2.6, (0x55, 0x55, 0x55), int(40 + 18 * a))
-        for t0, n in ((12, 9), (16, 5)):
-            b = a - t0
-            if phase and 0 <= b <= 9:
-                r = random.Random(t0)
-                x0 = O.v("x", Q.T0 + C + t0) + Q.drift(110)
-                for m in range(n):
-                    sg = 1 if m % 2 else -1
-                    e = 1 - math.exp(-b / 3.0)
-                    p = (x0 + r.uniform(-60, 40) + sg * r.uniform(20, 70) * e, 266 - r.uniform(8, 34) * e, 0)
-                    dr.dot(p, r.uniform(8, 17) * (0.5 + .7 * e), (0xA8, 0xA8, 0xA8), int(90 + 160 * b / 9))
+        if phase:
+            import deneme_naoya as Y
+            for t0, n in ((12, 4), (16, 2)):
+                Y.puff(dr, O.v("x", Q.T0 + C + t0) + Q.drift(110) - 20, a - t0, t0, n, 1.5)
         if phase and 17 <= a <= 27:                                # kayma cizgileri
             x = RO["hip"][0]
             for m in range(3):

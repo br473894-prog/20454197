@@ -25,6 +25,8 @@ N = 114
 CUTS = (0, 18, 36, 54, 76, 88)
 HITS = [20, 24, 28, 31, 34, 37, 40, 42, 44, 46, 48] + list(range(49, 93)) + [95]
 RED = (0xE0, 0x00, 0x00)
+WHITE = (255, 255, 255)
+RIM = 2.0          # dis cizgi: ekranda her yanda 1 px, kamera yaklassa da kalinlasmaz
 
 
 def add(a, b, k=1.0):
@@ -312,7 +314,7 @@ class Draw:
     def __init__(self, cam):
         self.cam, self.items, self.id = cam, [], 93000
 
-    def seg(self, a, b, w, col, tr=0, wb=None, parts=1, lim=260):
+    def seg(self, a, b, w, col, tr=0, wb=None, parts=1, lim=260, rim=0.0):
         """3B parca -> perspektif kalinlikli çıbuklar."""
         A, B = self.cam.view(a), self.cam.view(b)
         if A[2] < self.NEAR and B[2] < self.NEAR:
@@ -333,26 +335,25 @@ class Draw:
             P, Q = self.cam.proj(p), self.cam.proj(q)
             if max(P[0], Q[0]) < -200 or min(P[0], Q[0]) > 600 or max(P[1], Q[1]) < -200 or min(P[1], Q[1]) > 500:
                 continue
-            self.flat(P, Q, min(ww * self.cam.f / z, lim), col, tr)
+            self.flat(P, Q, min(ww * self.cam.f / z, lim) + rim, col, tr)
 
     def flat(self, P, Q, w, col, tr=0):
         self.id += 1
         self.items.append(D.line(self.id, P, Q, w, col, tr))
 
-    def dot(self, p, d, col, tr=0):
-        self.seg(p, add(p, (0.01, 0, 0)), d, col, tr)
+    def dot(self, p, d, col, tr=0, rim=0.0):
+        self.seg(p, add(p, (0.01, 0, 0)), d, col, tr, rim=rim)
 
 
 def limb(dr, pts, col, edge, fist=0.0, tr=0, w=14.0):
     """Bir uzuv: once ince beyaz kenar (ust uste binince ayrilsin), sonra dolgu."""
     a, b, c = pts
-    rim = (255, 255, 255) if col == D.BLACK else (0xA4, 0xA4, 0x4C)
-    if edge > 0.2 and not tr:
-        e = w + 4 * edge
-        dr.seg(lerp(a, b, 0.45), b, e, rim, parts=2)
-        dr.seg(b, c, e, rim, parts=3)
+    if edge > 0.05 and not tr:
+        r = RIM * min(1.0, edge * 2)
+        dr.seg(lerp(a, b, 0.45), b, w, WHITE, parts=2, rim=r)
+        dr.seg(b, c, w, WHITE, parts=3, rim=r)
         if fist:
-            dr.dot(c, w + fist + 4 * edge, rim)
+            dr.dot(c, w + fist, WHITE, rim=r)
     n = 1 if tr else 4
     dr.seg(a, b, w, col, tr, parts=n)
     dr.seg(b, c, w, col, tr, parts=n)
@@ -374,8 +375,8 @@ def draw_body(dr, R, col, persp, arms_first=(), eyes=0.0):
         dr.seg(R["chest"], R["head"], 14, col, parts=2)
 
     def head():
-        if persp > 0.2:
-            dr.dot(R["head"], 40 + 4 * persp, (255, 255, 255))
+        if persp > 0.05:
+            dr.dot(R["head"], 40, WHITE, rim=RIM * min(1.0, persp * 2))
         dr.seg(R["chest"], lerp(R["chest"], R["head"], 0.75), 13, col)
         dr.dot(R["head"], 40, col)
         to = norm(sub(dr.cam.C, R["head"]))

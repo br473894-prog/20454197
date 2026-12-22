@@ -415,6 +415,10 @@ def govde(dr, J):
 
 def mkr_ciz(dr, M, t):
     A.mkr(dr, *M.pose(t), BLACK, None)
+    mkr_yara(dr, M, t)
+
+
+def mkr_yara(dr, M, t):
     if t >= UP and not isinstance(dr, A.Mono):                 # agzi kanar, kasinda kesik
         J = M.pose(t)[0]
         h, u = J["head"], Q.norm(Q.sub(J["head"], J["chest"]))

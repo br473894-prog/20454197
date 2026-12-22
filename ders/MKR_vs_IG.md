@@ -497,3 +497,21 @@ Kullanici secimi: "Son yumruk dovusu". Ikisi yorgun, yarali, silahsiz. Kimin kaz
 - El omuz hizasindan gecerken dirsek bir karede ters atlar: kurulurken ve vururken eli govdenin ALTINDAN (0, +32) ya da USTUNDEN gecir.
 - Karsi karsiya iki yumrukta kalca arasi 148 birim: kollar duz, kafalar ayrik kalir.
 - Yorgunluk: vurustan sonra dengesi kacan adim, yarayi tutan el, dizlere dayanan eller. Nefes / titreme yok.
+
+### Deneme 10: son (`deneme_final.py`, Pivot kare 2491-2788)
+
+Kullanici "sen sec" dedi. Secim: I.G ayakta kalir ama MKR'yi oldurmek istemez. Hikayenin basindaki "Join me" teklifi tersine doner.
+
+| Pivot kare | Olay |
+|---|---|
+| 2491–2544 | Alin alina; MKR son bir yumruk atar (2528), gucu yetmez, yumruk gogse dokunup kayar |
+| 2545–2575 | MKR'nin dizleri cozulur, kicustu duser (2557); dayandigi sey gidince I.G de one tokezler |
+| 2576–2623 | MKR kalkmaya calisir, eli kanda kayar (2588), basi duser; I.G iki adim yaklasir |
+| 2624–2669 | I.G elini uzatir: "JOIN ME"; MKR ele bakar, uzanir, yarida durur, yine uzanir |
+| 2670–2692 | Eller degmeden MKR'nin eli karelere ayrilir (o bir virustu); once kol, sonra govde, en son basi |
+| 2693–2741 | I.G yakalamaya atilir, avucunda tek kare kalir |
+| 2742–2788 | Genis: son kare de yukselir, I.G arkasindan bakar |
+
+- `KEM`: uzuvlar sirayla (parmak ucundan basa) 11 birimlik izgara karelerine doner; kareler yavas kopar, sonra hizlanir. Saydamlik / hayalet yok.
+- `Son.pose`: oturan figurde diz yukari bakar.
+- Bu bolumde impact karesi yok; tek kamera sarsintisi MKR yere dusunce.

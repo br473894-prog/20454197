@@ -150,11 +150,11 @@ def scene():
     return K, V
 
 
-def eyes(dr, age, n):
+def eyes(dr, age, n, a=0, b=10, drop=0):
     """Bakis: yuzu kadraja tasan kirmizi daire; yari kapali gozler rakibi asagi dogru izler."""
-    c = (W / 2 - 30, H / 2 + 40)
+    c = (W / 2 - 30, H / 2 + 40 + drop)
     dr.flat(c, (c[0] + .1, c[1]), 640, KJ_RED)
-    dy = 10 * smooth(0, n, age)                                # gozbebekleri dusen rakibi izler
+    dy = a + (b - a) * smooth(0, n * .7, age) if a else 10 * smooth(0, n, age)                              # gozbebekleri dusen rakibi izler
     for sx, sc in ((60, 1.0), (232, .8)):
         x, y, w = c[0] + sx, c[1] - 26, 74 * sc
         for i in range(9):                                     # goz aki: ustten kapakla kesik

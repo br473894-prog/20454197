@@ -30,3 +30,6 @@ Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultima
 4. COLLATERAL RUIN (`kj_ruin.py`): iki rakip iki yandan; kirmizi-siyah halkalar daralip kalinlasir, patlar; yer catlar.
 
 `Fig.above(t0, t1)`: yuvarlanirken / yatarken govde yerin altina girmesin diye kalcayi yukseltir.
+5. SPIRALING STORM (`kj_storm.py`): "COME AT ME!" bekleyisi (sinema seritleri), yumrugun altindan gecis, gogse 2 vurus, kollardan tutup 3B iki tura yakin dondurme, firlatma.
+   Donus: ayaklar sirayla basar (`spin_feet`), rakibin elleri KJ'nin ellerine kilitli, firtina = trail yaylari (`arc`).
+6. FURIOUS SLAP (`kj_slap.py`): duvar x = WX. Iter, basi egik bekler, bakis, yere yumruk, sonra KJ'nin arkasindan 3B tokat (dunya +z = ekranda sol).

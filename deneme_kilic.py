@@ -21,8 +21,8 @@ BLACK, WHITE, LINE = (0, 0, 0), (255, 255, 255), (0x26, 0x2A, 0x30)
 STEEL, STEEL_D, GRIP, GUARD = (0xDC, 0xE4, 0xEC), (0x9A, 0xA8, 0xB6), (0x8E, 0x12, 0x1E), (0xC8, 0xA0, 0x38)
 BLADE = 98.0                                                   # elden kilic ucuna: 14 + BLADE
 
-DROP, GRAB, CUT = 21, 45, 62
-RUB0, RUB1, COIL, END = 65, 85, 96, 120
+DROP, GRAB, CUT = 47, 106, 146
+RUB0, RUB1, COIL, END = 156, 198, 226, 262
 SX = 50.0                                                      # kilicin saplandigi yer
 Z0, Z1 = -30.0, -100.0                                         # MKR camin kamera tarafinda; 3B cekimde daha onde
 DX = -92.0                                                     # 3B cekimde camin capraz onune alinir (kesme aninda)
@@ -36,43 +36,56 @@ def scene(K):
     for n in ("x", "f1x", "f2x"):
         st[n] += d
     M = D.Fig(-1)
-    k = M.k
-    k(0, **st)
-    k(7, x=119, y=176, lean=0, chest=3, neck=5)
-    k(DROP, x=119, y=176, lean=1, chest=4, neck=8)
-    k(DROP + 2, x=125, y=180, lean=-11, chest=-5, neck=-4)     # irkilir
-    k(DROP + 6, x=122, y=177, lean=-4, chest=1, neck=14)       # kilica bakar
-    k(DROP + 10, x=122, y=177, lean=-4, chest=1, neck=16)
-    k(DROP + 14, x=122, y=177, lean=-8, chest=-5, neck=-22)    # nereden dustu?
-    k(DROP + 17, x=122, y=177, lean=-8, chest=-5, neck=-22)
-    k(GRAB, x=111, y=181, lean=13, chest=10, neck=2)
-    k(GRAB + 3, x=110, y=184, lean=14, chest=10, neck=2)
-    k(GRAB + 9, x=118, y=179, lean=-4, chest=0, neck=2)
-    k(CUT - 1, x=117, y=179, lean=2, chest=4, neck=0, f1=(st["f1x"], G), f2=(st["f2x"], G))
-    # ---- 3B cekim
-    k(CUT, x=10, y=182, lean=15, chest=8, neck=-6, f1=(-32, G), f2=(58, G))
+
+    def k(t, **ch):                                            # hareket kalcadan baslar; gol, gogus, bas sirayla gecikir
+        for n, v in ch.items():
+            M.k(t + {"lean": 1, "chest": 2.2, "neck": 3.4}.get(n, 0), **{n: v})
+    M.k(0, **st)
+    k(5, x=st["x"] - 1, y=st["y"] + 1.5, lean=st["lean"] + 1)  # dogrulmadan once hafif coker
+    k(18, x=120, y=177, lean=-1, chest=2, neck=4)
+    k(25, x=119, y=176.5, lean=1, chest=3, neck=7)
+    k(37, x=118, y=177, lean=2, chest=4, neck=11)              # kasirken basini ele yatirir
+    k(DROP, x=119, y=176.5, lean=1, chest=4, neck=8)
+    k(DROP + 4, x=126, y=181, lean=-10, chest=-5, neck=-5)     # irkilir
+    k(DROP + 12, x=123, y=177.5, lean=-4, chest=1, neck=13)    # kilica bakar
+    k(DROP + 21, x=122, y=177, lean=-3, chest=2, neck=17)
+    k(DROP + 30, x=122.5, y=176.5, lean=-7, chest=-4, neck=-19)     # nereden dustu?
+    k(DROP + 37, x=122, y=177, lean=-7, chest=-5, neck=-22)
+    k(DROP + 47, x=119, y=177, lean=2, chest=5, neck=10)
+    k(GRAB, x=111, y=182, lean=13, chest=10, neck=3)
+    k(GRAB + 7, x=109, y=187, lean=16, chest=11, neck=3)       # agirligini verir
+    k(GRAB + 17, x=115, y=181, lean=3, chest=3, neck=1)
+    k(GRAB + 25, x=120, y=177.5, lean=-6, chest=-2, neck=0)
+    k(GRAB + 34, x=118, y=179, lean=0, chest=2, neck=1)
+    M.k(CUT - 1, x=117.5, y=179, lean=1, chest=3, neck=1, f1=(st["f1x"], G), f2=(st["f2x"], G))
+    # ---- kilic camda
+    M.k(CUT, x=12, y=181, lean=13, chest=7, neck=-6, f1=(-32, G), f2=(58, G))
     k(RUB0, x=6, y=184, lean=17, chest=9, neck=-8)
-    M.step("f1", RUB0 + 12, RUB0 + 17, 14, lift=6)
-    M.step("f2", RUB0 + 8, RUB0 + 13, 86, lift=6)
-    k(RUB0 + 10, x=22, y=183, lean=11, chest=7, neck=-4)
+    k(RUB0 + 9, x=9, y=185, lean=16, chest=9, neck=-7)
+    M.step("f2", RUB0 + 15, RUB0 + 24, 84, lift=7)
+    M.step("f1", RUB0 + 23, RUB0 + 32, 14, lift=7)
+    k(RUB0 + 21, x=23, y=183, lean=11, chest=7, neck=-4)
     k(RUB1, x=58, y=184, lean=2, chest=2, neck=2)
-    M.step("f1", RUB1 + 3, COIL - 2, -10, lift=8)
-    M.step("f2", COIL - 3, COIL + 1, 124, lift=5)
-    k(COIL, x=58, y=196, lean=2, chest=2, neck=0)
-    k(END, x=60, y=203, lean=-1, chest=2, neck=3)
+    # ---- gerilme
+    k(RUB1 + 8, x=60, y=187, lean=7, chest=6, neck=2)          # once asagi yuklenir
+    M.step("f1", RUB1 + 7, RUB1 + 16, -4, lift=8)
+    M.step("f2", RUB1 + 17, RUB1 + 25, 124, lift=6)
+    k(RUB1 + 18, x=58, y=192, lean=2, chest=1, neck=0)
+    k(COIL, x=62, y=197, lean=-4, chest=0, neck=1)
+    k(COIL + 9, x=61, y=201.5, lean=-1, chest=2, neck=2)
+    k(END, x=60, y=205, lean=1, chest=3, neck=3)
     return M
 
 
 def track(keys, u, R):
-    """El yolu: [(zaman, nokta ureten islev, 'm' | 'in')]; 'in' hizlanarak varir."""
-    if u <= keys[0][0]:
-        return keys[0][1](R)
-    for a, b in zip(keys, keys[1:]):
-        if u <= b[0]:
-            v = (u - a[0]) / (b[0] - a[0])
-            v = v ** 1.9 if b[2] == "in" else v * v * (3 - 2 * v)
-            return lerp(a[1](R), b[1](R), v)
-    return keys[-1][1](R)
+    """El yolu: [(zaman, nokta ureten islev)]. Ara noktalarda durmaz, kavisle gecer."""
+    pts = [(t, f(R)) for t, f in keys]
+    return tuple(D.curve([(t, q[i], "m") for t, q in pts], u) for i in range(3))
+
+
+ang_ = lambda keys, u: D.curve([(t, v, "m") for t, v in keys], u)
+# kasima: uc kisa, duraklama, iki uzun; esit araliklarla degil
+SCR = [(21, 0), (24, -8), (26.5, 1), (29.5, -9), (32, 0), (34.5, -7), (37, 1), (41, 0), (44.5, -10), (48, -3), (54, 0)]
 
 
 C = lambda x, y, z=0.0: lambda R: add(R["chest"], (x, y, z))
@@ -83,12 +96,12 @@ RUB_A, RUB_B = (-80.0, 112.0, -27.0), (30.0, 146.0, -26.0)     # surtme boyunca 
 
 
 def rub(u):
-    return ((u - RUB0) / (RUB1 - RUB0)) ** 1.45
+    return ((u - RUB0) / (RUB1 - RUB0)) ** 1.5
 
 
 def hilt_y(u):
     """Dusen / saplanan kilicin kabza yuksekligi."""
-    return 158.0 - 300.0 * max(0.0, (DROP - u) / 4.0)
+    return 158.0 - 300.0 * max(0.0, (DROP - u) / 5.0) ** .85
 
 
 def pose(M, u, start):
@@ -98,7 +111,7 @@ def pose(M, u, start):
     wd, z0 = (1.0, Z1) if u > RUB1 else (0.0, Z0) if three else (0.0, 0.0)
     tw = 0.0
     if three:
-        tw = 34 - 24 * sm(RUB0, RUB1, u) + 38 * sm(RUB1 + 2, COIL + 2, u) + 8 * sm(COIL, END, u)
+        tw = 34 - 24 * sm(RUB0, RUB1, u) + 38 * sm(RUB1 + 6, COIL + 5, u) + 8 * sm(COIL, END, u)
     c, q = math.cos(math.radians(tw)), math.sin(math.radians(tw))
     dx = DX if u > RUB1 else 0.0
     P = {j: (p[0] + dx, p[1], z0) for j, p in J.items()}
@@ -113,26 +126,28 @@ def pose(M, u, start):
     ang = None
     pole1, pole2 = (0.5, 1.0, 0.3), (0.5, 1.0, -0.3)
     if not three:
-        h2 = track([(0, C(*start["h2"]), "m"), (6, C(22, 0), "m"), (11, H(19, -10), "m"), (DROP + 16, H(19, -10), "m"),
-                    (DROP + 20, C(26, 20), "m"), (GRAB, C(8, 72), "m")], u, R)
-        if 11 <= u < DROP:                                      # kasima: kisa kisa, duzensiz
-            w = min(1.0, u - 10)
-            h2 = add(h2, (-3.5 * w * math.sin(u * 2.1), 8 * w * math.sin(u * 2.1) - 3, 0))
-        up = sm(3, 8, u) * (1 - sm(DROP + 16, DROP + 21, u))
+        h2 = track([(0, C(*start["h2"])), (6, C(4, 60)), (14, C(27, 14)), (21, H(19, -10)), (DROP + 38, H(19, -10)),
+                    (DROP + 44, C(27, 22)), (DROP + 53, C(10, 70)), (GRAB + 7, C(12, 71)), (GRAB + 17, C(-2, 72)),
+                    (GRAB + 27, C(10, 72)), (CUT, C(7, 73))], u, R)
+        w = ang_(SCR, u)
+        h2 = add(h2, (-.4 * w, w, 0))
+        up = sm(5, 16, u) * (1 - sm(DROP + 38, DROP + 50, u))
         pole2 = lerp(pole2, (1.0, 0.7, -0.3), up)
-        h1 = track([(0, C(*start["h1"]), "m"), (GRAB - 7, C(4, 73), "m"), (GRAB, W(SX, 158), "m"), (GRAB + 3, W(SX, 159), "m"),
-                    (GRAB + 7, W(SX + 6, 112), "m"), (CUT - 3, C(-46, 20), "m")], u, R)
+        h1 = track([(0, C(*start["h1"])), (12, C(-6, 72)), (20, C(5, 73)), (DROP, C(3, 73)), (DROP + 5, C(-20, 68)),
+                    (DROP + 14, C(8, 72)), (DROP + 24, C(3, 73)), (GRAB - 18, C(3, 73)), (GRAB - 8, C(-34, 58)),
+                    (GRAB, W(SX, 158)), (GRAB + 8, W(SX, 159)), (GRAB + 18, W(SX + 7, 112)), (GRAB + 27, C(-45, 12)),
+                    (GRAB + 35, C(-46, 20)), (CUT, C(-46, 21))], u, R)
         pole1 = (0.5, 1.0, 0.0)
         if u < GRAB:
             hand = (SX, hilt_y(u), 0.0)
             b = u - DROP
-            ang = 90 + (9 * math.exp(-b / 4.5) * math.sin(b * 1.9) if b > 0 else 0)
+            ang = 90 + (8 * math.exp(-b / 6.0) * math.sin(b * 1.35) if b > 0 else 0)
             if b > 0:                                          # ucu sapli, kabza titrer
                 L = 112
                 hand = (SX + L * math.sin(math.radians(ang - 90)), 270 - L * math.cos(math.radians(ang - 90)), 0.0)
         else:
             hand = h1
-            ang = 90 + 146 * sm(GRAB + 6, CUT - 3, u)
+            ang = ang_([(GRAB + 10, 90), (GRAB + 18, 104), (GRAB + 26, 205), (GRAB + 31, 242), (GRAB + 37, 235), (CUT, 234)], u)
         dv = (math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0)
     else:
         if u <= RUB1:
@@ -147,16 +162,16 @@ def pose(M, u, start):
             h2 = lerp(h2, add(R["chest"], (22, 50, -30)), v)
         else:
             v = sm(RUB1, COIL, u)
-            c = sm(COIL, END, u)
-            top = (15 + 7 * c, -13 - 2 * c, -30)                # sol omzunun yani: kameraya yakin, okunur
-            low = add(R["chest"], (2, 44, -34))
-            h1 = lerp(lerp((RUB_B[0] + DX, RUB_B[1], Z1 + 4), low, sm(RUB1, RUB1 + 5, u)), add(R["chest"], top), sm(RUB1 + 3, COIL, u))
-            a = math.radians(170 - (170 + 54 - 9 * c) * v)      # uc asagidan arkaya, oradan yukari doner
+            h1 = track([(RUB1, W(RUB_B[0] + DX, RUB_B[1], Z1 + 4)), (RUB1 + 9, C(-2, 47, -34)), (RUB1 + 18, C(14, 12, -33)),
+                        (COIL, C(15, -13, -30)), (COIL + 8, C(19, -16, -30)), (END, C(22, -14, -30))], u, R)
+            # bilek gecikir: kilic elden sonra doner, tepede fazla gider, sonra oturur
+            a = math.radians(ang_([(RUB1, 170), (RUB1 + 5, 161), (RUB1 + 12, 112), (RUB1 + 20, 20), (COIL, -42), (COIL + 6, -62),
+                                   (COIL + 15, -51), (END, -45)], u))
             z = 0.12 + 0.10 * v
             n = math.sqrt(1 - z * z)
             dv = (n * math.cos(a), n * math.sin(a), z)
             free = add(R["chest"], (22, 50, -30))
-            h2 = lerp(free, add(h1, dv, -13), sm(RUB1 + 3, COIL - 1, u))
+            h2 = lerp(free, add(h1, dv, -13), sm(RUB1 + 9, COIL - 2, u))
             pole2 = lerp(pole2, (0.9, 0.5, -0.4), v)
             pole1 = lerp(pole1, (-0.8, 0.7, -0.1), v)
         hand = h1
@@ -201,11 +216,11 @@ def make_sparks(M, P, start):
     while u <= RUB1:
         c = contact(M, u, start)
         if c[0] <= edge + 3:
-            sp = 4 + 9 * rub(u)
+            sp = 3 + 7.5 * rub(u)
             for _ in range(int(3 + 7 * rub(u))):
                 a = r.gauss(-0.55, 0.55)
                 v = sp * r.uniform(.6, 1.7)
-                out.append((u, c, (v * math.cos(a), v * math.sin(a), -abs(r.gauss(0, .55)) * v), r.uniform(4, 10), r.uniform(1.6, 3.4)))
+                out.append((u, c, (v * math.cos(a), v * math.sin(a), -abs(r.gauss(0, .55)) * v), r.uniform(5, 11) if r.random() < .85 else r.uniform(13, 20), r.uniform(1.6, 3.4)))
         u += 0.5
     return out
 
@@ -227,22 +242,14 @@ def draw_sparks(dr, S, u):
             dr.seg(lerp(p0, p1, .5), p1, w * .5, (0xFF, 0xF0, 0xA0))
 
 
-def flare(dr, p, r, seed, cols=((0xFF, 0x9A, 0x18), (0xFF, 0xF4, 0xB8))):
-    """Temas noktasinda duzensiz yildiz."""
+def glow(dr, p, r, seed):
+    """Temas noktasi: her karede baska uzunlukta uc dort kisa parlak cizgi (duzgun yildiz degil)."""
     rr = random.Random(seed)
-    v = dr.cam.view(p)
-    if v[2] < 20:
-        return
-    X = dr.cam.proj(v)
-    a0 = rr.uniform(0, 1)
-    for col, k in zip(cols, (1.0, .55)):
-        for m in range(7):
-            a = a0 + math.tau * m / 7
-            L = r * k * (1.0 if m % 2 else .55) * (.8 + .4 * ((m * 37 + seed) % 10) / 10)
-            for i in range(4):
-                f0, f1 = i / 4, (i + 1) / 4
-                dr.flat((X[0] + L * f0 * math.cos(a), X[1] + L * f0 * math.sin(a)), (X[0] + L * f1 * math.cos(a), X[1] + L * f1 * math.sin(a)),
-                        max(1, r * .28 * k * (1 - f0)), col)
+    X = dr.cam.proj(dr.cam.view(p))
+    for col, k in (((0xFF, 0x9A, 0x18), 1.0), ((0xFF, 0xF4, 0xB8), .55)):
+        for _ in range(4):
+            a, L = rr.gauss(-0.6, 1.1), r * k * rr.uniform(.8, 2.4)
+            dr.flat(X, (X[0] + L * math.cos(a), X[1] + L * math.sin(a)), max(1.5, r * .55 * k), col)
 
 
 # ------------------------------------------------------------------ kareler
@@ -250,15 +257,12 @@ def camera(M, u):
     if u < CUT:
         k = 0.0
         if DROP <= u < DROP + 5:
-            k = 4 * math.exp(-(u - DROP) / 1.3) * (-1) ** int(u)
-        if u < 8 or u >= GRAB + 4:                             # genis
+            k = 2.5 * math.exp(-(u - DROP) / 1.3) * (-1) ** int(u)
+        if u < 13 or u >= GRAB + 11:                             # genis
             return Z.cam_at(-95, 146, 0.72, 0, (k, 0)), 0.0
         return Z.cam_at(62, 146, 1.12, 0, (k, -abs(k) * .7)), 0.0      # kasima ve kilic: yakin
-    if u <= RUB1:                                               # surtme: duz yandan, ince titresim
-        r, a = random.Random(int(u) * 5), 0.0
-        if u >= RUB0:
-            a = .5 + 1.4 * rub(u)
-        return Z.cam_at(-58, 152, 1.12, 0, (r.uniform(-a, a), r.uniform(-a, a))), 0.0
+    if u <= RUB1:                                               # surtme: duz yandan, sabit
+        return Z.cam_at(-58, 152, 1.12), 0.0
     c = Q.Cam((0, 0, 0), 0, 0, 1, 1)                            # gerilme: genis aci, cok yavas yaklasir
     v = (u - RUB1) / (END - RUB1)
     c.C = (CAM[0] + 8 * v, CAM[1], CAM[2] + 10 * v)
@@ -288,7 +292,7 @@ def frame(S, P, M, sparks, start, u):
             dr.seg(p, q, 4.6, (0x5A, 0x8E, 0xA8))
         for (a, p), (_, q) in zip(pts, pts[1:]):
             hot = u - a
-            dr.seg(p, q, 2.4, (0xFF, 0x8A, 0x1C) if hot < 3 else (0xFF, 0xC8, 0x80) if hot < 6 else WHITE)
+            dr.seg(p, q, 2.4, (0xFF, 0x8A, 0x1C) if hot < 5 else (0xFF, 0xC8, 0x80) if hot < 11 else WHITE)
     if u < CUT:
         if u > DROP - 4:
             sword(dr, h, dv, (-dv[1], dv[0], 0.0))
@@ -299,32 +303,18 @@ def frame(S, P, M, sparks, start, u):
             fn()
         b = u - DROP
         Y.puff(dr, SX, b, 21, 3, .9)
-        if DROP + 1 <= u <= DROP + 4:                          # irkilme cizgileri
-            e = R["head"]
-            Y.ticks(dr, e[0], e[1], u - DROP - 1, (-150, -178, -122), 30, 11)
         return Frame(dr.items, tween=1, background=0, camera=None)
     g = Q.draw_body(dr, R, BLACK, persp, eyes=persp)
     depth = lambda p: cam.view(p)[2]
     side = Q.norm(Q.cross(dv, Q.cross((0, 1, 0), dv) if abs(dv[1]) < .95 else (0, 0, 1)))
     g.append(((depth(h) + depth(add(h, dv, 60))) / 2 + 2, lambda: sword(dr, h, dv, side)))
-    if RUB1 + 2 <= u <= COIL:                                   # kilicin savrulma izi: incelen firca yayi
-        def arc():
-            n = 9
-            pr = [pose(M, max(RUB1 + .01, u - 1.7 * i / n), start) for i in range(n + 1)]
-            tp = [add(a[1], a[2], 104) for a in pr]
-            for i in range(n):
-                dr.seg(tp[i], tp[i + 1], 9 * (1 - i / n) + 1, (0x50, 0x5A, 0x66), wb=9 * (1 - (i + 1) / n) + .6, parts=2)
-        g.append((depth(add(h, dv, 104)) + 5, arc))
     for _, fn in sorted(g, key=lambda q: -q[0]):
         fn()
     draw_sparks(dr, sparks, u)
     if RUB0 <= u <= RUB1:
         c = contact(M, u, start)
         if c[0] <= P.c[0] + P.w / 2 + 2:
-            flare(dr, c, 13 + 13 * rub(u) + 4 * (int(u) % 2), int(u))
-    b = u - (END - 10)                                         # gerilme: kilicin ucundan parilti
-    if 0 <= b < 5:
-        flare(dr, add(h, dv, 92), (16, 30, 24, 14, 7)[int(b)], 3, ((0x9C, 0xC8, 0xE8), WHITE))
+            glow(dr, c, 5 + 4 * rub(u), int(u))
     return Frame(dr.items, tween=1, background=0, camera=None)
 
 
@@ -336,12 +326,17 @@ def setup():
     R0 = Q.arms(O, K, Q.body(K, s, "K"), s)
     start = {n: tuple(a - b for a, b in zip(R0[n], R0["chest"])) for n in ("h1", "h2")}
     e = Y.END                                                  # Naoya da kilica irkilir, sonra kollarini indirir
-    N.k(e + DROP, x=-288, lean=1, chest=3, neck=5)
-    N.k(e + DROP + 3, x=-292, lean=-7, chest=0, neck=0)
-    N.k(e + DROP + 9, x=-289, lean=-1, chest=3, neck=3)
-    N.k(e + RUB1 - 1, x=-289, lean=0, chest=3, neck=4)         # kilic kalkinca geri cekilir
-    N.k(e + COIL, x=-296, lean=-13, chest=-4, neck=4)
-    N.k(e + END, x=-297, lean=-15, chest=-5, neck=5)
+    def nk(t, **ch):
+        for n, v in ch.items():
+            N.k(e + t + {"lean": 1, "chest": 2.2, "neck": 3.4}.get(n, 0), **{n: v})
+    nk(DROP, x=-288, lean=1, chest=3, neck=5)
+    nk(DROP + 6, x=-292, lean=-7, chest=0, neck=0)
+    nk(DROP + 18, x=-289, lean=-1, chest=3, neck=3)
+    nk(GRAB + 14, x=-289, lean=0, chest=3, neck=5)
+    nk(GRAB + 28, x=-291, lean=-4, chest=1, neck=1)            # kilic kalkinca irkilir
+    nk(RUB1, x=-290, lean=-2, chest=2, neck=3)
+    nk(COIL + 2, x=-296, lean=-12, chest=-4, neck=3)           # geri cekilir
+    nk(END, x=-297, lean=-15, chest=-5, neck=5)
     return S, P, M, start
 
 

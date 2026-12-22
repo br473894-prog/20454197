@@ -421,7 +421,7 @@ Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden d
 - Bekleyen karakter gardda donup kalmaz: MKR kollarini indirir, irkilir, ucan I.G'yi basiyla izler, egilip cama bakar.
 - Kumas ve sac harekete geç uyar (etek, kol, tutamlar gecikir).
 
-### Deneme 5: kilic (`deneme_kilic.py`, Pivot kare 1336–1455)
+### Deneme 5: kilic (`deneme_kilic.py`, Pivot kare 1336–1597)
 
 Kullanici: "mkr kafasini kasisin, ortasinda onune kilic dussun, alsin ve cama surup kivilcim cikarsin, sonra slash icin
 gerilsin, on yogunluklu capraz 3d kamera acisi".
@@ -433,3 +433,9 @@ gerilsin, on yogunluklu capraz 3d kamera acisi".
   kesme aninda MKR camin capraz onune (kameraya yakin) alindi: onde buyuk MKR, arkada cam, solda Naoya.
 - Gerilme: kilic kameraya YAKIN omza alinir. Uzak omuzda vucut kilici kapatiyordu.
 - Siyah kolu siyah kafanin onunden gecirme: el basin arkasinda, dirsek disarida olunca okunur.
+- Ikinci tur, "daha yavas ve akici yap, ai duruyor": sure 6.7 -> 14.6 sn. Robotik durmanin sebepleri ve cozumleri:
+  - El her ara anahtarda duruyordu -> `track` artik surekli egri, ara noktadan hizini koruyarak kavisle gecer.
+  - Butun vucut ayni karede baslayip bitiyordu -> kalca, gol +1, gogus +2.2, bas +3.4 kare gecikir; kilic bilekten gecikir.
+  - Hazirlik ve oturma yoktu -> cekmeden once coker, tepede hafif fazla gider, sonra yavasca yerlesir.
+  - Kasima esit sinustu -> uc kisa, duraklama, iki uzun.
+  - Silindi: kilic pariltisi, duzgun koseli kivilcim yildizi, gri savrulma izi, irkilme cizgileri, kamera titremesi.

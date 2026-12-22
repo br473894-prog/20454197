@@ -397,3 +397,16 @@ Kullanicinin kendi karelerindeki aparkata (1026–1030) dokunulmadi.
   yumruk kemikleri kafayla birlikte ilerler (ayrilmaz).
 - Onizleme araci duzeltildi: capraz cizgiler ince cikiyordu, uclar boncuk gibi gorunuyordu (.piv'de sorun yoktu).
 - Impact karelerinde bir karede ~590 cizgi var.
+
+### Deneme 4: Naoya (`deneme_naoya.py`, Pivot kare 1245–1328)
+
+Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden dokunup cama cevirsin";
+"basit stickman yap, boyle sacli kiyafetli basitce".
+
+- Tasarim: cop adam oranlari, sari sac (uclari koyu), acik kimono, lacivert hakama, isim etiketi. Ayri figur yok,
+  hepsi "çıbuk" cizgileriyle.
+- Projeksiyon Buyusu dili: kosarken ve sicrarken iki karede bir ATLAR, arkasinda cerceve icinde donuk pozlar kalir.
+- Tekme: arka bacak acilir, alttan yukari savrulur; I.G donerek yukselir (balistik), bacaklari donuste geride kalir.
+- Dokunma: I.G'nin o anki pozu duz bir cam kareye girer. Cam kendi ekseninde doner, kalinligi gorunur, dik iner.
+- Avuc temastan sona kadar camin kenarinda (olculdu). Naoya'nin basan ayagi kaymaz.
+- Son darbe bolumunun sonundaki bekleme 6 kare kisaldi.

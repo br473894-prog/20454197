@@ -12,7 +12,7 @@ import deneme_seri as Q
 from pivot_format import Frame, Instance
 
 C = 117                    # temas ani (yerel s)
-END = 156
+END = 150
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 BG_WHITE, BG_BLACK, BG_RED = 0, 7, 16
 sm, lerp, add = Q.smooth, Q.lerp, Q.add

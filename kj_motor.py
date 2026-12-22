@@ -169,6 +169,7 @@ def shake(age, amp, n=7):
 # ------------------------------------------------------------------ cizim
 class Draw:
     NEAR = 16.0
+    rimcol = WHITE
 
     def __init__(self, cam, mono=None):
         """mono: (murekkep, zemin): iki renkli impact frame; her sey murekkep, ayirici konturlar zemin rengi."""
@@ -201,7 +202,7 @@ class Draw:
     def fig(self, R, col, rim=0.0, hot=None):
         """Uzuvlar kameraya uzakliga gore siralanir. hot: (ic renk, dis renk, tasma) parlayan bacaklar. rim > 0: figurun cevresine beyaz ince kontur (3B / impact)."""
         cam, m = self.cam, self.mono
-        rc = m[1] if m else WHITE
+        rc = m[1] if m else self.rimcol
         if m:
             col, rim = m[0], max(rim, 5.0)
         z = lambda *q: sum(cam.view(p)[2] for p in q) / len(q)
@@ -353,7 +354,7 @@ FONT = {  # 4 x 6 izgara, cizgiler nokta dizisi
     "R": ("06 00 30 41 42 33 03", "23 46"), "S": ("41 30 10 01 02 13 33 44 45 36 16 05",), "T": ("00 40", "20 26"), "U": ("00 05 16 36 45 40",),
     "V": ("00 26 40",), "W": ("00 16 23 36 40",), "X": ("00 46", "40 06"), "Y": ("00 23 40", "23 26"), "Z": ("00 40 06 46",),
     "0": ("10 01 05 16 36 45 41 30 10",), "1": ("01 20 26",), "2": ("01 10 30 41 42 06 46",), "3": ("00 40 23 44 45 36 16 05",),
-    "4": ("36 30 04 44",), "5": ("40 00 03 33 44 45 36 06",), "-": ("13 33",), " ": (), "!": ("20 24", "26 26"), ".": ("16 16",)}
+    "4": ("36 30 04 44",), "5": ("40 00 03 33 44 45 36 06",), "-": ("13 33",), " ": (), "!": ("20 24", "26 26"), ".": ("16 16",), "'": ("20 11.5",)}
 
 
 def _pts(s):

@@ -385,27 +385,24 @@ def burst(dr, c):
 
 
 # ------------------------------------------------------------------ MKR
-STAND = [(0, dict(A.KEYS[-1][1])), (CRACK, dict(A.KEYS[-1][1])),
-         (BREAK + 14, A.P_(15, 193, 2, 3, 6, -18, 50, 128, *A.FEET)), (WIDE, A.P_(15, 193, 2, 3, 6, -18, 50, 126, *A.FEET)),
-         (BOOM, A.P_(15, 193, 2, 3, 5, -18, 50, 126, *A.FEET)), (BOOM + 4, A.P_(19, 195, -6, -2, 2, -20, 48, 122, *A.FEET)),
-         (BOOM + 16, A.P_(15, 193, 1, 3, 6, -18, 51, 127, *A.FEET)), (END, A.P_(15, 193, 2, 3, 7, -18, 52, 128, *A.FEET))]
+# Sirti donuk ve tamamen donmus: A.STILL (hic oynamaz, arkasinda olanlara bakmaz)
 
 
 # ------------------------------------------------------------------ kare
 def frame(E, c):
     N, e, P, O, polys, shards, blood, X = E
     kick = (0, 0)
-    for t, a in ((BREAK, 4), (BOOM, 6)):
+    for t, a in ((1, 6), (BREAK, 4), (BOOM + 1, 7)):           # sarsinti hep impact frame'den SONRA baslar
         if 0 <= c - t < 7:
             k = a * math.exp(-(c - t) / 1.7) * (-1) ** int(c)
             kick = (k, -.5 * k)
     close = CLOSE <= c < WIDE
-    cam = Z.cam_at(-282, 172, 1.22, 0, kick) if close else Z.cam_at(-150 if c >= WIDE else A.CX, A.CY, A.SC, 0, kick)
-    if BOOM <= c < BOOM + 2:                                   # tek vurus: siyah zeminde beyaz, renk yok
+    cam = Z.cam_at(-282, 172, 1.22, 0, kick) if close else Z.cam_at(A.CX, A.CY, A.SC, 0, kick)
+    if c == BOOM:                                   # tek vurus: siyah zeminde beyaz, renk yok
         dr = A.Mono(cam)
         burst(dr, c + 1)
         draw_ig(dr, O, c)
-        A.mkr(dr, *A.body(-1, A.keyed(STAND, c), 0), WHITE)
+        A.mkr(dr, *A.STILL, WHITE)
         return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
     dr = Q.Draw(cam)
     pool(dr, O.v("x", END) + 26, 34, c, BREAK + 24, END)
@@ -431,8 +428,7 @@ def frame(E, c):
             for s in shards[::2]:
                 s.draw(dr, c - BREAK)
     draw_naoya(dr, N, e, c)
-    if not close:
-        A.mkr(dr, *A.body(-1, A.keyed(STAND, c), 0), BLACK)
+    A.mkr(dr, *A.STILL, BLACK)
     burst(dr, c)
     if c >= BOOM:
         draw_scraps(dr, X, c)

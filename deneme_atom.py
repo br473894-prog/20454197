@@ -1,8 +1,8 @@
 """
 MKR vs I.G – deneme, 6. bolum: ATOMIK KESIK (deneme.py bunu kilic bolumunun arkasina ekler).
 
-Atilma kilic bolumunun 3B cekiminde biter. Burasi 2B: siyah dunya, her sey beyaz. MKR'nin AYAKLARI SABIT, oldugu
-yerden savurur. Ilk kesik okunur ve durur; savuruslar gittikce hizlanir, kesikler cogalir, incelip havada ip gibi kalir.
+Atilma kilic bolumunun 3B cekiminde biter. Burasi 2B: siyah dunya, her sey beyaz. MKR'nin AYAKLARI SABIT, indigi
+yerde donar, hicbir yeri oynamaz; kesikler kendiliginden cikar. Ilk kesik okunur ve durur; sonra hizlanip cogalir, incelip havada ip gibi kalir.
 IP: yalniz siyah-beyaz impact frame'ler. Son: tek yatay cizgi (Naoya'nin belinden gecen ilk kesik).
 """
 import math
@@ -17,8 +17,8 @@ from pivot_format import Frame
 
 G, sm, add = 265.0, Q.smooth, Q.add
 BLACK, WHITE = (0, 0, 0), (255, 255, 255)
-FLURRY, FIN, IP, END = 53, 68, 88, 99
-CX, CY, SC = -108.0, 142.0, 0.74                               # sabit kamera (sonuc sahnesiyle ayni)
+FLURRY, FIN, IP, END = 53, 68, 84, 90
+CX, CY, SC = -348.0, 142.0, 0.70                               # sabit kamera (sonuc sahnesiyle ayni)
 
 DARK = {L.LINE, Y.LINE, Y.KIM_L, Y.HAIR_D, Y.HAK_D, BLACK}
 
@@ -36,7 +36,7 @@ class Mono(Q.Draw):
         super().flat(P, Q_, w, col, tr)
 
 
-HOME = 12.0                                                    # atilmanin indigi yer; ayaklar buraya gore SABIT
+HOME = L.HOME                                                  # atilmanin indigi yer (Naoya'nin otesi); ayaklar SABIT
 
 
 # ------------------------------------------------------------------ MKR
@@ -68,39 +68,11 @@ def body(face, q, grip=1.0):
     return R, R["h1"], dv
 
 
-def keyed(keys, t):
-    return {n: D.curve([(k[0], float(k[1][n]), "m") for k in keys], t) for n in FIELDS}
-
-
 P_ = lambda *v: dict(zip(FIELDS, v))
 FEET = (60, G, -60, G)
-HIGH = lambda d=0: P_(14, 202, 2 + d, 0, 2, -36, -20, -148 - 4 * d, *FEET)
-LOW = lambda d=0: P_(10, 207, 20 + d, 10, -9, 42, 26, 42 - 6 * d, *FEET)
-# savuruslar: (basladigi, bittigi, poz). Ayaklar hic oynamaz; aralar gittikce kisalir.
-SWING = [(0, 4, LOW()), (15, 20, HIGH()), (24, 27, LOW(3)), (31, 34, HIGH(2)), (37, 40, LOW(-3)), (42, 45, HIGH(-1)), (46, 48, LOW(2)),
-         (49, 51, HIGH(1))] + [(52 + 2 * i, 54 + 2 * i, (LOW, HIGH)[i % 2]((i * 5) % 7 - 3)) for i in range(7)]
-KEYS = [(0, P_(12, 204, 26, 9, -9, -2, -44, -88, *FEET))]
-for a_, b_, q_ in SWING:
-    if a_ > KEYS[-1][0]:
-        KEYS.append((a_, dict(KEYS[-1][1])))
-    KEYS.append((b_, q_))
-KEYS += [(FIN + 5, P_(13, 206, 9, 6, -4, -20, 34, 148, *FEET)), (FIN + 9, P_(13, 204, 7, 5, -3, -22, 38, 155, *FEET)),
-         (IP - 4, P_(13, 201, 4, 4, 2, -20, 42, 146, *FEET)), (IP, P_(13, 201, 4, 4, 2, -20, 42, 145, *FEET))]
-
-
-def actor(t):
-    return body(-1, keyed(KEYS, t), 1 - sm(FIN, FIN + 4, t))
-
-
-def tail(dr, t, col):
-    """Kilic ucunun gercek yolu: incelen dolu hilal."""
-    n = 10
-    p = [actor(max(0, t - 1.7 * i / n)) for i in range(n + 1)]
-    p = [add(a[1], a[2], 100) for a in p]
-    if sum(math.dist(a, b) for a, b in zip(p, p[1:])) < 30:
-        return
-    for i in range(n):
-        dr.seg(p[i], p[i + 1], 15 * (1 - i / n) + 1, col, wb=15 * (1 - (i + 1) / n) + .8, parts=2)
+POSE = P_(HOME, 207, 20, 10, -9, 42, 26, 42, *FEET)            # atilmanin son karesiyle ayni; MKR bundan sonra HIC oynamaz
+CUTS = (1, 17, 25, 32, 38, 43, 47, 50)                         # tek tek okunan kesiklerin anlari; sonra FLURRY
+STILL = body(-1, POSE)
 
 
 # ------------------------------------------------------------------ kesikler (ekran uzayi)
@@ -117,7 +89,7 @@ def through(c, a, L0=330):
 
 
 _scr = lambda x, y, c=Z.cam_at(CX, CY, SC): c.proj(c.view((x, y, 0)))
-FINAL = (_scr(330, 158.6), _scr(-560, 178))                    # ilk kesigin ayni dogrusu
+FINAL = (_scr(60, 165), _scr(-760, 182.8))                    # ilk kesigin ayni dogrusu
 
 
 def build(cam):
@@ -125,13 +97,13 @@ def build(cam):
     r = random.Random(5)
     scr = lambda x, y: cam.proj(cam.view((x, y, 0)))
     cuts, arcs = [], []
-    a, b = scr(130, 163), scr(-420, 175)                       # ilk kesik: camin ve Naoya'nin belinden gecer
+    a, b = scr(-10, 166.6), scr(-590, 179)                       # ilk kesik: camin ve Naoya'nin belinden gecer
     cuts.append((1, 3, a, b, 10))
-    c0 = scr(-180, 172)
-    for m, (t0, t1, _) in enumerate(SWING[1:8]):
+    c0 = scr(-250, 168)
+    for m, t0 in enumerate(CUTS[1:]):
         d = (.42, -.95, 2.3, .12, -.5, 1.25, -1.9)[m]
         p, q = through((c0[0] + (20, -35, 45, 0, -50, 60, 10)[m], c0[1] + (0, -20, 10, 45, 15, 0, -30)[m]), d, 340)
-        cuts.append(((t0 + t1) // 2, 2, p, q, 8))
+        cuts.append((t0, 2, p, q, 8))
     ang = 0.4
     for i, n in enumerate((1, 0, 1, 1, 1, 2, 1, 2, 2, 3, 3, 4, 4, 5)):
         for _ in range(n):
@@ -175,7 +147,7 @@ def draw_cuts(dr, S, t, col=WHITE, thick=None):
 # ------------------------------------------------------------------ sahne parcalari
 def roll(t):
     w = lambda a, k: k * math.exp(-(t - a) / 6.0) * math.sin((t - a) * .7) if t > a else 0.0
-    return L.tilt(L.LUNGE + t) + w(2, -2.6) + sum(w((a + b) / 2, -1.3) for a, b, _ in SWING[1:8])
+    return L.tilt(L.LUNGE + t) + w(2, -1.2) + sum(w(a, -1.3) for a in CUTS[1:])
 
 
 def pane(dr, P, t, mode):
@@ -226,44 +198,40 @@ def world(dr, S, P, t, mode, col, cuts=None, thick=None):
         draw_cuts(dr, cuts, t, col, thick)
         dr.raw = False
     Y.person(dr, S[3], Y.END + L.LUNGE + t, None, hair=True)
-    if mode == "ters" and not thick:
-        tail(dr, t, WHITE)
-    mkr(dr, *actor(t), col)
+    mkr(dr, *STILL, col)
 
 
 def frame(S, P, cuts, t):
-    if t < IP:
-        k = sum(3 * math.exp(-(t - a) / 1.4) * (-1) ** int(t) for a in (2, 26, 33, 39, 44) if 0 <= t - a < 5)
-        dr = Mono(Z.cam_at(CX, CY, SC, 0, (k, -.4 * k)))
+    # Kamera bu sahnede de impact frame'lerde de HIC oynamaz. Sarsinti impact frame'lerden SONRA (sonuc sahnesinde).
+    cam, j = Z.cam_at(CX, CY, SC), int(t - IP)
+    if j < 0:
+        dr = Mono(cam)
         world(dr, S, P, t, "ters", WHITE, cuts)
         return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
-    # ---- impact frame'ler: yalniz siyah ve beyaz
-    j = t - IP
-    if j < 2:                                                  # ters donmus genis: butun kesikler ayni anda acilir
-        dr = Mono(Z.cam_at(CX, CY, SC * (1 + .03 * j)), BLACK)
+    c0 = _scr(-250, 172)
+    if j == 0:                                                 # birer karelik impact frame'ler: 1) ters donmus, butun kesikler acik
+        dr = Mono(cam, BLACK)
         world(dr, S, P, IP, "ters", BLACK, cuts, .5)
         return Frame(dr.items, tween=1, background=0, camera=None)
-    if j < 4:                                                  # cama yakin: beyaz cam, siyah I.G, kesikler camda siyah
-        dr = Mono(Z.cam_at(-142, 176, 1.38 + .07 * (j - 2), -4))
+    if j == 1:                                                 # 2) siyah zemin, cam bembeyaz, isinlar
+        dr = Mono(cam)
         dr.raw = True
-        Z.rays(dr, (200, 150), 30, 135, 34, WHITE, 60 + int(j))
-        pane(dr, P, IP, "dolu")
-        r = random.Random(9)
-        for i in range(9):
-            p, q = through((200 + r.uniform(-60, 60), 150 + r.uniform(-90, 90)), i * 2.39996 + .5, 300)
-            needle(dr, p, q, r.uniform(4, 9), BLACK)
-        return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
-    if j < 6:                                                  # MKR'ye yakin: beyaz zeminde siluet, isinlar arkadan
-        dr = Mono(Z.cam_at(38, 158, 1.22 + .07 * (j - 4), 5), BLACK)
-        dr.raw = True
-        Z.rays(dr, (215, 120), 28, 150, 28, BLACK, 80 + int(j))
+        Z.rays(dr, c0, 34, 165, 34, WHITE, 60)
         dr.raw = False
-        mkr(dr, *actor(IP), BLACK)
+        world(dr, S, P, IP, "dolu", WHITE)
+        return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
+    if j == 2:                                                 # 3) beyaz zemin, siluetler, kalin uc kesik
+        dr = Mono(cam, BLACK)
+        dr.raw = True
+        Z.rays(dr, c0, 30, 175, 30, BLACK, 80)
+        for a, w in ((-.62, 26), (.5, 20), (2.0, 15)):
+            needle(dr, *through(c0, a, 420), w, BLACK, 20)
+        dr.raw = False
+        world(dr, S, P, IP, "ters", BLACK)
         return Frame(dr.items, tween=1, background=0, camera=None)
-    dr = Mono(Z.cam_at(CX, CY, SC))                            # tek yatay kesik, incelerek kalir
+    dr = Mono(cam)                                             # 4) tek yatay kesik, incelerek kalir
     dr.raw = True
-    w = (24, 15, 8, 4, 2, 1.4)[min(5, int(j - 6))]
-    needle(dr, *FINAL, w, WHITE, 24)
+    needle(dr, *FINAL, (24, 12, 5, 2, 1.4)[min(4, j - 3)], WHITE, 24)
     return Frame(dr.items, tween=1, background=Z.BG_BLACK, camera=None)
 
 

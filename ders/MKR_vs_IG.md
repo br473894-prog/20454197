@@ -445,18 +445,19 @@ gerilsin, on yogunluklu capraz 3d kamera acisi".
   - `Spring`: govde kanallari anahtarlari sonumlu yayla izler (kalca sert, bas yumusak) -> overshoot + settle bedava gelir.
   - Tepki: cam vurusta devrilir gibi olup sallanir, kivilcim yerden seker, Naoya irkilir.
 
-### Deneme 6: atomik kesik (`deneme_atom.py`, Pivot kare 1641-1739)
+### Deneme 6: atomik kesik (`deneme_atom.py`, Pivot kare 1651-1740)
 
-Kullanici: "siyah arkaplan her sey beyaz, etrafa atomci slash; sonuna birkac ip (impact frame); impact frame'de kirmizi gibi
-alakasiz renk kullanma". Duzeltme: "mkr slash atarken YERINDE kalsin; gerilip atildigi sahne 3d, sadece slashlar 2d".
+Kullanici duzeltmeleri: "gerilip atildigi sahne 3d, sadece slashlar 2d", "ileri atilsin: Naoya'nin bile ilerisine",
+"son atilma daha hizli, buildup'li", "atildiktan sonra hicbir sekilde vucudu hareket etmesin".
 
-- Atilma kilic bolumunun 3B cekiminde kesmesiz surer (`L.LUNGE`). Siyah sahne yalniz kesikler icin.
-- MKR'nin ayaklari sabit; savuruslar 4-5 kareden 2 kareye iner. Ucan gecisler silindi.
+- Atilma (3B, 1622-1650): 16 kare sikisma (sonda ek cokus + 3 kare donma), 5 karede cam ve Naoya gecilir, kamera pesinden savrulur.
+- MKR inince DONAR (`A.STILL`): siyah sahnede de sonucta da tek poz. Kesikler kendiliginden cikar.
+- IMPACT FRAME KURALI: kamera hic oynamaz (zoom, titresim yok), her biri 1 kare, alakasiz renk yok. Shake ancak BITTIKTEN sonra.
 - Iki renk siniri: `Mono` cizici butun renkleri murekkep / ters murekkebe cevirir. Gri ve saydamlik yok.
 - Beyaz ustune beyaz: figurler ters renkte konturla ayrilir, kesikler figurlerin ARKASINA cizilir.
 - Kesik: iki ucu sivri igne; dogunca kalin, dort karede incelir, 1 px ip olarak kalir. Yonler altin aciyla dagilir.
 
-### Deneme 7: sonuc (`deneme_sonuc.py`, Pivot kare 1740-1899)
+### Deneme 7: sonuc (`deneme_sonuc.py`, Pivot kare 1741-1900)
 
 Kullanici: "ignin cami kirilsin ve yaralansin, naoyanin bacagi ve ust vucudu ayrilsin kanlar icinde, patlasin sonra".
 
@@ -464,4 +465,4 @@ Kullanici: "ignin cami kirilsin ve yaralansin, naoyanin bacagi ve ust vucudu ayr
 - Gecikme sakasi: cam once catlar, sonra dagilir; Naoya dogrulur, ellerine bakar, rahatlar, SONRA ayrilir.
 - Cam: dikdortgen 8 dogruyla bolunur, her parca ayri duser (yercekimi, sekme, donus). Yarisi I.G'nin arkasinda cizilir.
 - Parcali cizim: `Part` vekili person()'in cizgilerini donusturur; ust ve alt ayni kodla cizilir.
-- Kan: opak damla, hareket yonunde incelir; yere degince farkli derinlikte leke olur. Impact frame yine siyah-beyaz.
+- Kan: opak damla, hareket yonunde incelir; yere degince farkli derinlikte leke olur.

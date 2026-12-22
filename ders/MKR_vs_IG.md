@@ -515,3 +515,20 @@ Kullanici "sen sec" dedi. Secim: I.G ayakta kalir ama MKR'yi oldurmek istemez. H
 - `KEM`: uzuvlar sirayla (parmak ucundan basa) 11 birimlik izgara karelerine doner; kareler yavas kopar, sonra hizlanir. Saydamlik / hayalet yok.
 - `Son.pose`: oturan figurde diz yukari bakar.
 - Bu bolumde impact karesi yok; tek kamera sarsintisi MKR yere dusunce.
+
+### Deneme 11: iz (`deneme_iz.py`, Pivot kare 2789-3004)
+
+Kullanici: "Kisa sahne ekle" (MKR'nin donecegini belli eden kapanis). Virus dokunmayla bulasti: I.G, MKR'yi yakalamaya calistigi elinden kapar.
+
+| Pivot kare | Olay |
+|---|---|
+| 2789–2819 | I.G basini egip arkasini doner; donunce elindeki siyah kare gorunur |
+| 2820–2866 | Topallayarak gider (yaralisi 2. bacak: kisa adim, govde coker); 2840'ta yakin plana kesme |
+| 2868–2896 | Kare bir kez yanip soner; I.G elini kaldirip bakar, iki kare daha cikar |
+| 2897–2911 | Elini iki kez silkeler, gitmez |
+| 2912–2937 | Kareler kolundan yukari tirmanir; I.G geri kacar, obur eliyle kolunu tutar; yuzune varinca kesilir |
+| 2938–3004 | Karanlik: beyaz kare imlec gibi yanip soner, yazar: "MKR: I'M IN." |
+
+- "I'M IN" iki anlamli: "JOIN ME" teklifine "varim" ve "icerideyim".
+- Donus `yaw` ile gercek 3B donustur; yuzdeki izler `cos(yaw)` ile kayar, yakin/uzak kolun cizim sirasi degisir.
+- `virus()`: kareler kemige bagli (kemik, u, yan); elden omza dogru sirayla dogar.

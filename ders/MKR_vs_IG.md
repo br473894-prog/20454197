@@ -420,3 +420,16 @@ Kullanici: "naoya gelsin, tekme atarak igyi havaya firlatsin, ig yere dusmeden d
 - Saydam mavi hayaletler, cerceveler, gri toz yuvarlaklari, geometrik yazilar kaldirildi; yerine kisa kalem cizgileri.
 - Bekleyen karakter gardda donup kalmaz: MKR kollarini indirir, irkilir, ucan I.G'yi basiyla izler, egilip cama bakar.
 - Kumas ve sac harekete geç uyar (etek, kol, tutamlar gecikir).
+
+### Deneme 5: kilic (`deneme_kilic.py`, Pivot kare 1336–1455)
+
+Kullanici: "mkr kafasini kasisin, ortasinda onune kilic dussun, alsin ve cama surup kivilcim cikarsin, sonra slash icin
+gerilsin, on yogunluklu capraz 3d kamera acisi".
+
+- Cekim 1 (sabit, yakin): kasir; kilic saplaninca eli kafasinda donar, kilica bakar, yukari bakar, sonra alir.
+- Cekim 2 (sabit, yandan 2B; kullanici: "sadece gerilme 3d olsun"): kilic ucu camin yuzeyinde soldan saga kayar.
+  Kivilcimlar gercek parcacik (hiz, yercekimi, omur), uc hizlandikca cogalir. Camda cizik kalir, taze kismi turuncu.
+- Cekim 3 (3B, ~104 derece gorus acisi): "fov fazla olsun, naoyayi da gostersin". Uc sey yan yana dizilince sigmiyor;
+  kesme aninda MKR camin capraz onune (kameraya yakin) alindi: onde buyuk MKR, arkada cam, solda Naoya.
+- Gerilme: kilic kameraya YAKIN omza alinir. Uzak omuzda vucut kilici kapatiyordu.
+- Siyah kolu siyah kafanin onunden gecirme: el basin arkasinda, dirsek disarida olunca okunur.

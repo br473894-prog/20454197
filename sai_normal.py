@@ -1,12 +1,12 @@
-"""Saitama 2: NORMAL PUNCH. Kolunu ceker, bekler, tek yumruk. Finisher (gosterisli): rakip ufuktaki daga kadar ucar, dagi deler."""
+"""NORMAL PUNCH FINISHER. Kolunu ceker, bekler, tek yumruk. Finisher (gosterisli): rakip ufuktaki daga kadar ucar, dagi deler."""
 from sade import *  # noqa: F401,F403
 
 G, P, U3, D3, SON, END = 14, 32, 37, 51, 74, 112
 KX = -150
 
 
-def scene():
-    K, V = dur(BLACK, KX), gard(66)
+def scene(rakip=bitkin):
+    K, V = dur(BLACK, KX), rakip(66)
     k, v = K.k, V.k
     K.hold(5, "x", "h", "lean", "chest", "neck", "rh", "lh", "tw")
     K.step("lf", 6, 13, KX + 74, lift=9)
@@ -105,4 +105,4 @@ def frames():
 
     def wind(t):
         return (-15 * math.exp(-(t - P) / 26), -1, 0) if P <= t < SON + 6 else (0, 0, 0)
-    return cek(K, V, END, "NORMAL PUNCH", lambda t: (30, -128, 1.2), [(P, 4)], wind, (P, 2), [(P, lambda t: K.pose(P)["hr"], 90, 0, 18)], ek, once, kes)
+    return cek(K, V, END, "NORMAL PUNCH FINISHER", lambda t: (30, -128, 1.2), [(P, 4)], wind, (P, 2), [(P, lambda t: K.pose(P)["hr"], 90, 0, 18)], ek, once, kes)

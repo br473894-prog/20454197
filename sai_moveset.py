@@ -13,7 +13,8 @@ from pivot_format import Animation
 from sai_motor import BACKS, FPS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-MOVES = ["sai_m1", "sai_normal", "sai_seri", "sai_shove", "sai_upper",
+MOVES = ["sai_m1_n", "sai_normal_n", "sai_seri_n", "sai_shove_n", "sai_upper_n",      # normal hareketler
+         "sai_m1", "sai_normal", "sai_seri", "sai_shove", "sai_upper",                # finisherlar
          "sai_serious", "sai_death", "sai_table", "sai_omni", "sai_punch"]
 
 

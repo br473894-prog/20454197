@@ -440,6 +440,59 @@ def gard(x, **kw):
                                 rh=(28, -14, 0), lh=(42, -6, 0), ra=(-6, -86, 0), la=(18, -82, 0)), **kw))
 
 
+def bitkin(x):
+    """Finisher sahnelerinin rakibi: kollari dusuk, govdesi one cokmus."""
+    return gard(x, h=88, lean=12, chest=13, neck=10, rh=(18, -48, 0), lh=(28, -42, 0))
+
+
+def kirp(F, t):
+    """Figurun t'den sonraki butun anahtarlarini siler (normal surum finisher sahnesinden buradan ayrilir)."""
+    for n in list(F.ch):
+        c = F.ch[n]
+        if c[-1][0] > t:
+            v = F.v(n, t)
+            F.ch[n] = [q for q in c if q[0] < t] + [(t, v, "m")]
+    F.pins = [(a, min(b, t), *q) for a, b, *q in F.pins if a <= t]
+
+
+def yay(V, t0, t1, x1, h1, tepe):
+    """Balistik ucus: t0'daki yerden (x1, h1)'e, en cok 'tepe' yuksekligine cikarak."""
+    x0, h0 = V.v("x", t0), V.v("h", t0)
+    A, B = math.sqrt(max(0, tepe - h0)), math.sqrt(max(0, tepe - h1))
+    for q in range(1, int(t1 - t0) + 1):
+        u = q / (t1 - t0)
+        V.k(t0 + q, "l", x=x0 + (x1 - x0) * u, h=tepe - ((A + B) * u - A) ** 2)
+
+
+def otur(V, t, n, x1=None, duser=False):
+    """Rakip (sola bakan) t aninda bulundugu yerden oturur hale gelir: yatiyorsa dogrulur, ayaktaysa kiciustu duser."""
+    V.hold(t, "air", "pitch", "x", "h")                      # yoksa ayaklar onceden yerden kalkar
+    R = V.pose(t)
+    x0, h0, p0 = V.v("x", t), V.v("h", t), V.v("pitch", t)
+    x1 = x0 if x1 is None else x1
+    son = {"r": x1 - 60, "l": x1 - 90}
+    ayak = {s: (R["f" + s][0], -R["f" + s][1]) for s in "rl"}
+    for q in range(0, n + 8):
+        u = min(1, q / n)
+        e = u * u if duser else u * u * (3 - 2 * u)
+        a = q - n
+        x, p = x0 + (x1 - x0) * (1 - (1 - u) ** 2), p0 + (-24 - p0) * e
+        h = h0 + (13 - h0) * (u ** 2.4 if duser else e) + (9 * math.sin(math.pi * a / 5) if duser and 0 < a < 5 else 0)
+        c, s_ = math.cos(math.radians(p)), math.sin(math.radians(p))
+        kw = {}
+        for s in "rl":
+            fx = ayak[s][0] + (son[s] - ayak[s][0]) * e
+            fy = ayak[s][1] * (1 - e) + (34 * math.sin(math.pi * u) if duser else 0) + (7 * math.sin(math.pi * a / 5) if duser and 0 < a < 5 else 0)
+            f, g = x - fx, fy - h
+            kw[s + "a"] = (f * c - g * s_, g * c + f * s_, 0)
+        V.k(t + q + (.01 if q == 0 else 0), "l", x=x, h=h, pitch=p, air=1, **kw)
+    V.hold(t, "lean", "chest", "neck", "rh", "lh")
+    V.k(t + n, lean=10, chest=14, neck=22, rh=(-20, -60, 0), lh=(34, -34, 0))
+    V.touch(t + n, t + 999, "rh", lambda q: (V.v("x", q) + 36, 1, 0))
+    V.k(t + n + 7, neck=22)
+    V.k(t + n + 13, neck=0, chest=12)                          # basini kaldirip bakar
+
+
 def dus(V, t, x, slide=60, h=12):
     """Sirtustu yere duser: carpar, bir kez seker, biraz kayar."""
     v = V.k

@@ -1,4 +1,4 @@
-"""Saitama 5: UPPERCUT. Finisher (gosterisli): rakip bulutlara cikar, geri duserken ikinci aparkatla gokyuzune gonderilir."""
+"""UPPERCUT FINISHER. Finisher (gosterisli): rakip bulutlara cikar, geri duserken ikinci aparkatla gokyuzune gonderilir."""
 from sade import *  # noqa: F401,F403
 
 U, GOK, TEP, U2, YK, END = 24, 31, 47, 67, 72, 106
@@ -6,8 +6,8 @@ KX = -130
 XV = KX + 118
 
 
-def scene():
-    K, V = dur(BLACK, KX), gard(56)
+def scene(rakip=bitkin):
+    K, V = dur(BLACK, KX), rakip(56)
     k, v = K.k, V.k
     K.hold(4, "x", "h", "lean", "chest", "neck", "rh", "lh", "tw")
     K.step("lf", 4, 10, KX + 112, lift=8)
@@ -109,5 +109,5 @@ def frames():
             dr.scuff(XV + 20, 9, 5, 1, size=1.8)
             dr.scuff(XV - 40, 10, 5, -1, size=1.8)
     wind = lambda t: (0, -9, 0) if U - 1 <= t < U + 6 or U2 - 1 <= t < U2 + 6 else (0, 0, 0)
-    return cek(K, V, END, "UPPERCUT", lambda t: (30, -138 if t < U2 else -168, 1.2), [(U, 3), (U2, 3)], wind, (U2, 3),
+    return cek(K, V, END, "UPPERCUT FINISHER", lambda t: (30, -138 if t < U2 else -168, 1.2), [(U, 3), (U2, 3)], wind, (U2, 3),
                [(U, lambda t: K.pose(U)["hr"], 66, -math.pi / 2, 12), (U2, lambda t: K.pose(U2)["hr"], 90, -math.pi / 2, 18)], ek, kes=kes)

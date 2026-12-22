@@ -1,12 +1,12 @@
-"""Saitama 3: CONSECUTIVE PUNCHES. Oldugu yerde seri yumruk, sonda tek dolu vurus. Finisher (gosterisli): kamera ikisinin cevresinde doner, son yumruk karsidan gelir."""
+"""CONSECUTIVE PUNCHES FINISHER. Oldugu yerde seri yumruk, sonda tek dolu vurus. Finisher (gosterisli): kamera ikisinin cevresinde doner, son yumruk karsidan gelir."""
 from sade import *  # noqa: F401,F403
 
 S0, U3, S1, ON_, F, END = 14, 26, 62, 66, 76, 112
 KX = -130
 
 
-def scene():
-    K, V = dur(BLACK, KX), gard(64)
+def scene(S1=S1, F=F, rakip=bitkin):
+    K, V = dur(BLACK, KX), rakip(64)
     k, v = K.k, V.k
     K.hold(4, "x", "h", "lean", "chest", "neck", "rh", "lh", "tw")
     k(9, x=KX + 6, h=92, lean=-3, chest=-3, neck=5, rh=(8, -28, 0), lh=(14, -24, 0))
@@ -60,6 +60,28 @@ def havada():
     return V
 
 
+def kollar2(dr, K, V, t, i):
+    """2B yumruk yagmuru: dort kol, her biri 4 karelik dongude."""
+    R, Q = K.pose(t), V.pose(t)
+    for j in range(4):                                 # her kol 4 karelik kendi dongusunde
+        c = (i + j) // 4
+        ph = (i + j) % 4
+        r = random.Random(c * 7 + j * 31)
+        e = (.55, 1.0, .8, .4)[ph]
+        aim = lerp(Q["belly"], Q["head"], r.uniform(-.1, 1.05))
+        aim = (aim[0] - (24 if aim[1] < Q["chest"][1] - 8 else 12), aim[1], 0)
+        s = R["chest"]
+        p = lerp(s, aim, e)
+        dr.seg(s, p, 14, BLACK)
+        d = norm(sub(p, s))
+        nn = (-d[1], d[0], 0)
+        if ph in (0, 1):
+            for g in (-13, 13):                        # kolun yaninda ince hiz cizgisi
+                dr.needle(dr.cam.scr(add(lerp(s, p, .35), nn, g)), dr.cam.scr(add(lerp(s, p, .95), nn, g * .8)), 3, CIZ, 4, .8, .6)
+        if ph == 1:
+            dr.vurus(p, 1, 26, c + j)
+
+
 def frames():
     K, V = scene()
     V3 = havada()
@@ -98,25 +120,8 @@ def frames():
 
     def ek(dr, t, i, tl):
         if S0 <= t < S1 + 1:
-            R, Q = K.pose(t), V.pose(t)
-            for j in range(4):                                 # her kol 4 karelik kendi dongusunde
-                c = (i + j) // 4
-                ph = (i + j) % 4
-                r = random.Random(c * 7 + j * 31)
-                e = (.55, 1.0, .8, .4)[ph]
-                aim = lerp(Q["belly"], Q["head"], r.uniform(-.1, 1.05))
-                aim = (aim[0] - (24 if aim[1] < Q["chest"][1] - 8 else 12), aim[1], 0)
-                s = R["chest"]
-                p = lerp(s, aim, e)
-                dr.seg(s, p, 14, BLACK)
-                d = norm(sub(p, s))
-                nn = (-d[1], d[0], 0)
-                if ph in (0, 1):
-                    for g in (-13, 13):                        # kolun yaninda ince hiz cizgisi
-                        dr.needle(dr.cam.scr(add(lerp(s, p, .35), nn, g)), dr.cam.scr(add(lerp(s, p, .95), nn, g * .8)), 3, CIZ, 4, .8, .6)
-                if ph == 1:
-                    dr.vurus(p, 1, 26, c + j)
+            kollar2(dr, K, V, t, i)
         if F + 2.5 < t < F + 9:
             dr.iz(V.v("x", t) - 60, -V.v("h", t) - 30, min(220, V.v("x", t) - 150), 5, 4, 1, 6)
     wind = lambda t: (-13, -5, 0) if S0 <= t < S1 else ((-13 * math.exp(-(t - F) / 12), -1, 0) if F <= t < F + 24 else (0, 0, 0))
-    return cek(K, V, END, "CONSECUTIVE PUNCHES", lambda t: (30, -128, 1.2), [(F, 4)], wind, (F, 3), [(F, lambda t: K.pose(F)["hr"], 80, 0, 15)], ek, kes=kes)
+    return cek(K, V, END, "CONSECUTIVE PUNCHES FINISHER", lambda t: (30, -128, 1.2), [(F, 4)], wind, (F, 3), [(F, lambda t: K.pose(F)["hr"], 80, 0, 15)], ek, kes=kes)

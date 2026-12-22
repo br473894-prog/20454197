@@ -1,19 +1,26 @@
 # Saitama Moveset (notlar)
 
-`python3 sai_moveset.py <figur kaynagi .piv>` → `cikti/Saitama_Moveset.piv` (1632 kare, 24 fps, 854×480).
+`python3 sai_moveset.py <figur kaynagi .piv>` → `cikti/Saitama_Moveset.piv` (2123 kare, 24 fps, 854×480).
 
 | Kare (1'den) | Modul | Hareket |
 |---|---|---|
-| 1–113 | sai_m1 | M1 (3 yumruk + itme tekmesi), basit finisher |
-| 114–230 | sai_normal | NORMAL PUNCH, dagi delen finisher |
-| 231–347 | sai_seri | CONSECUTIVE PUNCHES |
-| 348–442 | sai_shove | SHOVE (dirsek), kalas gibi devrilme |
-| 443–555 | sai_upper | UPPERCUT + havada ikinci aparkat |
-| 556–642 | sai_serious | SERIOUS MODE (yumruk avuca, ruzgar) |
-| 643–832 | sai_death | DEATH COUNTER |
-| 833–1071 | sai_table | TABLE FLIP |
-| 1072–1313 | sai_omni | OMNI DIRECTIONAL PUNCH |
-| 1314–1632 | sai_punch | SERIOUS PUNCH (anime: Boros) |
+| 1–112 | sai_m1_n | M1; rakip sirtustu duser, dogrulup oturur |
+| 113–204 | sai_normal_n | NORMAL PUNCH; rakip geri takla atip tek dizde durur |
+| 205–320 | sai_seri_n | CONSECUTIVE PUNCHES; rakip tokezleyip kicustu duser |
+| 321–401 | sai_shove_n | SHOVE (dirsek); rakip kayar, yeniden gard alir |
+| 402–491 | sai_upper_n | UPPERCUT; rakip havalanip sirtustu duser, basini kaldirir |
+| 492–604 | sai_m1 | M1 FINISHER; havada yetisip yere capalar |
+| 605–721 | sai_normal | NORMAL PUNCH FINISHER; dagi deler |
+| 722–838 | sai_seri | CONSECUTIVE PUNCHES FINISHER; donen 3B kamera, son yumruk |
+| 839–933 | sai_shove | SHOVE FINISHER; kalas gibi devrilir |
+| 934–1046 | sai_upper | UPPERCUT FINISHER; duserken ikinci aparkat |
+| 1047–1133 | sai_serious | SERIOUS MODE |
+| 1134–1323 | sai_death | DEATH COUNTER |
+| 1324–1562 | sai_table | TABLE FLIP |
+| 1563–1804 | sai_omni | OMNI DIRECTIONAL PUNCH |
+| 1805–2123 | sai_punch | SERIOUS PUNCH (anime: Boros) |
+
+Sira: normal hareketler → finisherlar → ultlar (kullanici: normal ve finisher ayri olmali). `sai_*_n` modulleri finisher sahnesinin ilk yarisini alir, `kirp(F, t)` ile keser ve kendi sonunu yazar. Normalde rakip `gard` ile baslar ve hayatta kalir; finisherda `bitkin` baslar.
 
 ## Cizim dili (`sade.py`, motor `sai_motor.py`)
 - Siyah cop adam + beyaz pelerin, gri rakip, beyaz zemin, tek yer cizgisi. Ultlarda siyah zemin; figurun yalniz en dis kenarinda ince beyaz cizgi, uzuvlarin arasinda cizgi yok.
@@ -28,6 +35,7 @@
 
 ## Ogrenilenler
 - Pelerin, govde cok egilince kafaya dolanir: egilme boyunca geriye dogru sabit ruzgar ver (−30, −6).
+- `otur`: yatan rakibi dogrultur ya da ayaktakini kicustu dusurur; ayaklarin dunya konumunu kare kare tasir.
 - `hold` listesine "air" ve "pitch" yazilmazsa rakip vurustan once yukselir.
 - Yatay serit dolgunun kenari merdiven gibi durur; ustune egri boyunca tek kalin cizgi cek.
 - Esit aralikli dis/pul halkasi cicege benzer: aciyi ve boyu rastgele, ucu sivri yap.

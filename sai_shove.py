@@ -1,12 +1,12 @@
-"""Saitama 4: SHOVE. Dirsegiyle vurur; rakip ayakta geri kayar. Finisher (basit): dimdik kalir, sonra kalas gibi arkaya devrilir."""
+"""SHOVE FINISHER. Dirsegiyle vurur; rakip ayakta geri kayar. Finisher (basit): dimdik kalir, sonra kalas gibi arkaya devrilir."""
 from sade import *  # noqa: F401,F403
 
 P, DUR, DEV, END = 20, 40, 58, 92
 KX = -130
 
 
-def scene():
-    K, V = dur(BLACK, KX), gard(56)
+def scene(rakip=bitkin):
+    K, V = dur(BLACK, KX), rakip(56)
     k, v = K.k, V.k
     K.hold(5, "x", "h", "lean", "chest", "neck", "rh", "lh", "tw")
     K.step("lf", 6, 12, KX + 76, lift=8)
@@ -66,4 +66,4 @@ def frames():
             dr.scuff(x - 40, i, 3, -1, size=1.2)
             dr.iz(V.v("x", t) - 46, -150, 130, 4, i // 2, 1, 5)
     wind = lambda t: (-34, 0, 0) if P - 2 <= t < P + 6 else (0, 0, 0)
-    return cek(K, V, END, "SHOVE", lambda t: (84 + 150 * smooth(P + 3, DUR + 6, t), -128, 1.2), [(P, 2)], wind, None, [(P, lambda t: K.pose(P)["er"], 56, 0, 8), (DEV + 11, lambda t: (490, 6, 0), 1, -math.pi / 2, 7)], once=once)
+    return cek(K, V, END, "SHOVE FINISHER", lambda t: (84 + 150 * smooth(P + 3, DUR + 6, t), -128, 1.2), [(P, 2)], wind, None, [(P, lambda t: K.pose(P)["er"], 56, 0, 8), (DEV + 11, lambda t: (490, 6, 0), 1, -math.pi / 2, 7)], once=once)

@@ -1,12 +1,12 @@
-"""Saitama 1: M1. Uc duz yumruk, itme tekmesi; finisher (basit): havada yetisip tek vurusla yere capalar."""
+"""M1 FINISHER. Uc duz yumruk, itme tekmesi; finisher (basit): havada yetisip tek vurusla yere capalar."""
 from sade import *  # noqa: F401,F403
 
 A, B, C_, D, S_, END = 12, 21, 31, 47, 65, 104
 KX = -120
 
 
-def scene():
-    K, V = dur(BLACK, KX), gard(60)
+def scene(rakip=bitkin):
+    K, V = dur(BLACK, KX), rakip(60)
     k, v = K.k, V.k
     # ---- 1: sol
     K.hold(5, "x", "h", "lean", "chest", "neck", "rh", "lh")
@@ -120,4 +120,4 @@ def frames():
                 x, y = V.v("x", S_) + vx * a, -vy * a + 1.7 * a * a
                 if y < 6:
                     dr.seg((x, y, 0), (x + z, y + r.uniform(-5, 5), 0), z, BLACK)
-    return cek(K, V, END, "M1", lambda t: (96, -128, 1.2), [(A, 1), (B, 1), (C_, 1), (D, 3), (S_, 3)], hits=H_, ek=ek, wind=lambda t: (-48, 2, 0) if S_ - 2 <= t < S_ + 6 else ((-17, 4, 0) if S_ <= t < S_ + 18 else (0, 0, 0)), bw=(S_, 1), slow=[(D + 9, S_ - 3, 1.5)])
+    return cek(K, V, END, "M1 FINISHER", lambda t: (96, -128, 1.2), [(A, 1), (B, 1), (C_, 1), (D, 3), (S_, 3)], hits=H_, ek=ek, wind=lambda t: (-48, 2, 0) if S_ - 2 <= t < S_ + 6 else ((-17, 4, 0) if S_ <= t < S_ + 18 else (0, 0, 0)), bw=(S_, 1), slow=[(D + 9, S_ - 3, 1.5)])

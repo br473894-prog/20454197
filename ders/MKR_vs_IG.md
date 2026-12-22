@@ -362,7 +362,7 @@ Eski 8 bolumluk kod git gecmisinde duruyor.
 - Olculdu: basan ayak kaymasi 0, yetismeyen bacak 0, ilk 1031 kare bayt bayt ayni.
 - Puan verilmedi: kareler tek tek kontrol edildi, normal hizda izlenemiyor. Akicilik karari kullanicinin.
 
-### Deneme 2, devam: 3B kamerali seri yumruk (kare 1092–1202, `deneme_seri.py`)
+### Deneme 2, devam: 3B kamerali seri yumruk (kare 1092–1206, `deneme_seri.py`)
 
 Kullanici: "ileriye yumruklar ustten dusmesin", "seri yumrugu coklu 3d kamera angle'lari ile yap, hayal gucunu kullan".
 
@@ -373,6 +373,8 @@ Kullanici: "ileriye yumruklar ustten dusmesin", "seri yumrugu coklu 3d kamera an
 - Cekimler: yandan arkaya donus / omuz ustu (sayilabilir 5 yumruk) / I.G'nin gozunden / arkadan vinc gibi
   dolanan / tepeden donen / yandan son yumruk ve kolun geri cekilmesi.
 - Kamera I.G'nin tam arkasindan gecerken yukselir; yoksa I.G, MKR'yi kapatiyor.
-- Zeminde soluk izgara: donen kamerada derinlik icin sart. Yandan gorunuse donunce solar.
+- **3B sahnelerde zemin/izgara yok.** Kullanici: "3d kamera sahneleri yer olarak belli olmasin". Izgara kaldirildi.
+- **Buyuk vurus gerilmesi** (kullanici eskisine "cok kotu" dedi: kol buzulmus, agirlik onde). Dogrusu: govde geriye
+  yay gibi, agirlik bukuk arka bacakta, on bacak uzanmis, arka kol geride neredeyse duz, on kol rakibi nisan alir.
 - Olculdu: 56 yumrugun hepsi govdeye degiyor, MKR'nin ayagi kaymiyor.
 - 3B karelerde karakterler tek cop adam degil, ayri cizgiler (karede en cok ~280). Pivot'ta elle duzenlemek zor.

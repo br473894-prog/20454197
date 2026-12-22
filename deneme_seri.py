@@ -21,7 +21,7 @@ import deneme as D
 from pivot_format import Frame
 
 T0 = D.T_END
-N = 110
+N = 114
 CUTS = (0, 18, 36, 54, 76, 88)
 HITS = [20, 24, 28, 31, 34, 37, 40, 42, 44, 46, 48] + list(range(49, 93)) + [95]
 RED = (0xE0, 0x00, 0x00)
@@ -101,8 +101,9 @@ def scene():
     # son yumruk ve geri cekilis
     k(95, x=139, y=192, lean=21, chest=11, neck=-17)
     k(97, x=140, y=192, lean=20, chest=10, neck=-15)
-    k(104, x=162, y=195, lean=-5, chest=-6, neck=6)
-    k(109, x=164, y=196, lean=-8, chest=-7, neck=9)
+    k(103, x=171, y=186, lean=-9, chest=-9, neck=9)
+    k(106, x=180, y=188, lean=-15, chest=-13, neck=19)
+    k(113, x=183, y=189, lean=-18, chest=-14, neck=22)
     # I.G basini kaldirir, dogrulmaya calisir, kollar gevsek
     o(5, x=50, y=190, lean=24, chest=18, neck=-18)
     o(14, x=48, y=183, lean=9, chest=8, neck=-6, u1=104, b1=46, u2=84, b2=62)
@@ -112,7 +113,7 @@ def scene():
     o(95, x=45, y=185, lean=-6, chest=-4, neck=-5)
     o(97, x=41, y=184, lean=-17, chest=-9, neck=-12)
     o(103, x=40, y=188, lean=-4, chest=4, neck=10, u1=100, b1=20, u2=88, b2=26)
-    o(109, x=41, y=191, lean=6, chest=10, neck=16, u1=94, b1=16, u2=84, b2=22)
+    o(113, x=41, y=191, lean=6, chest=10, neck=16, u1=94, b1=16, u2=84, b2=22)
     return O, K
 
 
@@ -207,11 +208,21 @@ def arms(O, K, R, s):
         v, j = ext(n, s)
         if j is not None:
             p = lerp(p, target(O, j, s), v)
-        if n == "1":                                          # son darbe hazirligi: yumruk kaburga hizasinda geri
-            low, z = add(add(c, fw, 8), (0, 40, 10)), add(add(c, fw, -26), (0, 24, 9))
-            p = lerp(p, low, smooth(97, 102, s))                # once asagidan gecer, omzun icinden degil
-            p = lerp(p, z, smooth(100, 106, s))
+        if n == "2":                                          # gerilme: on kol rakibi nisan alir
+            p = lerp(p, add(add(c, fw, 71), (0, 4, 0)), smooth(98, 106, s))
         R["e" + n], R["h" + n] = ik3(c, p, 38, 40, (-fw[0] * 0.45, 1.0, sg * 0.35))
+    if s > 97:
+        # gerilme: arka kol omuzdan geriye acilir, neredeyse duz; aciyla doner (dirsek savrulmaz)
+        f, c, e, h = R["fw"][0], R["s1"], R["e1"], R["h1"]
+        u0 = math.degrees(math.atan2(e[1] - c[1], (e[0] - c[0]) * f)) % 360
+        w0 = math.degrees(math.atan2(h[1] - e[1], (h[0] - e[0]) * f))
+        k = smooth(97, 106, s)
+        u = u0 + (184 + 4 * smooth(106, 113, s) - u0) * k
+        b = (u0 - w0) % 360 * (1 - k) + 26 * k
+        z = (1 - k)
+        R["e1"] = add(c, (38 * f * math.cos(math.radians(u)), 38 * math.sin(math.radians(u)), (e[2] - c[2]) * z))
+        R["h1"] = add(R["e1"], (40 * f * math.cos(math.radians(u - b)), 40 * math.sin(math.radians(u - b)),
+                                (h[2] - e[2]) * z))
     return R
 
 
@@ -382,18 +393,6 @@ def draw_body(dr, R, col, persp, arms_first=(), eyes=0.0):
     return g
 
 
-def grid(dr, a):
-    """Soluk zemin izgarasi: donen kamerada derinlik verir."""
-    if a <= 0.02:
-        return
-    y = D.G + 7
-    tr = int(255 - 255 * a)
-    for i in range(-5, 8):
-        dr.seg((i * 60, y, -300), (i * 60, y, 300), 1.6, (0xC8, 0xC8, 0xC8), tr, parts=2, lim=3)
-    for i in range(-5, 6):
-        dr.seg((-300, y, i * 60), (420, y, i * 60), 1.6, (0xC8, 0xC8, 0xC8), tr, parts=2, lim=3)
-
-
 def star(dr, p, size, seed, tr=0):
     v = dr.cam.view(p)
     if v[2] < 40:
@@ -420,7 +419,6 @@ def frame(O, K, s):
     dr = Draw(cam)
     RO = body(O, s, "O")
     RK = arms(O, K, body(K, s, "K"), s)
-    grid(dr, persp * 0.8)
     if shot == "C" and s in HITS:
         speed(dr, s, 90)
     g = draw_body(dr, RK, D.BLACK, persp, eyes=persp if s >= 14 else 0)

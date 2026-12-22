@@ -444,3 +444,14 @@ gerilsin, on yogunluklu capraz 3d kamera acisi".
   - Kilic camin yan kenarina vurur, iki kez seker, kenar boyunca asagi surter (yolda bir an takilir, kurtulup hizlanir).
   - `Spring`: govde kanallari anahtarlari sonumlu yayla izler (kalca sert, bas yumusak) -> overshoot + settle bedava gelir.
   - Tepki: cam vurusta devrilir gibi olup sallanir, kivilcim yerden seker, Naoya irkilir.
+
+### Deneme 6: atomik kesik (`deneme_atom.py`, Pivot kare 1622-1723)
+
+Kullanici: "ileri atilsin, siyah arkaplan her sey beyaz, etrafa atomci slash efektleri; sonuna birkac ip (impact frame),
+sonra devam etme; impact frame'de kirmizi gibi alakasiz renk kullanma".
+
+- Iki renk siniri: `Mono` cizici butun renkleri murekkep / ters murekkebe cevirir. Gri ve saydamlik yok.
+- Beyaz ustune beyaz: figurler 5 px ters renkte konturla ayrilir, kesikler figurlerin ARKASINA cizilir.
+- Ritim: ilk kesik + uzun durus -> 6, 5, 4, 4 karelik gecisler -> yalniz kesikler (1'den 5'e cogalir) -> sessizlik -> IP.
+- Kesik: iki ucu sivri igne; dogunca kalin, dort karede incelir, 1 px ip olarak kalir. Yonler altin aciyla dagilir.
+- IP sirasi (ikiser kare): ters donmus genis / camda I.G yakin / MKR silueti / tek yatay kesik incelir. Sonuc gosterilmez.

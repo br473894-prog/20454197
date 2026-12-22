@@ -142,9 +142,9 @@ def tilt(u):
     return r
 
 
-def pane(P, u):
+def pane(P, u, r=None):
     """Camin o andaki durusu (alt kosesi ustunde devrilir)."""
-    a = math.radians(tilt(u))
+    a = math.radians(tilt(u) if r is None else r)
     sg, W, H = 1 if a >= 0 else -1, P.w / 2 * math.cos(math.radians(13)), P.h / 2
     px = P.c[0] + sg * W
     X = (px - sg * W * math.cos(a) + H * math.sin(a), 268 - sg * W * math.sin(a) - H * math.cos(a), 13.0, math.degrees(a))
@@ -154,7 +154,7 @@ def pane(P, u):
 
 def edge(P, u, v, d=3.0):
     """Yan kenarda v (0 ust, 1 alt) noktasi; d: camdan disari."""
-    q = pane(P, u).at(0, (P.w / 2, -P.h / 2 + 14 + (P.h - 44) * v))
+    q = (P if u is None else pane(P, u)).at(0, (P.w / 2, -P.h / 2 + 14 + (P.h - 44) * v))
     return (q[0] + d, q[1], 0.0)
 
 
@@ -340,6 +340,17 @@ def camera(M, u):
 CAM, CAM_N, CAM_F = (-74.0, 182.0, -218.0), (0.035, -0.17, 1.0), 144.0
 
 
+def gouge(dr, P, u):
+    """Kenardaki centik (cam o an nasil duruyorsa)."""
+    n = max(1, int((min(u, RUB1) - RUB0)))
+    pts = [(RUB0 + i, edge(P, None, rub(RUB0 + i), 1.2 - 2.2 * ((i * 7) % 3 == 0))) for i in range(n + 1)]
+    for (a, p), (_, q) in zip(pts, pts[1:]):
+        dr.seg(p, q, 4.4, (0x2E, 0x70, 0x92))
+    for (a, p), (_, q) in zip(pts, pts[1:]):
+        if u - a < 12:
+            dr.seg(p, q, 2.6, (0xFF, 0x8A, 0x1C) if u - a < 6 else (0xFF, 0xC8, 0x80))
+
+
 def frame(S, P, M, sparks, start, u):
     cam, persp = camera(M, u)
     dr = Q.Draw(cam)
@@ -348,13 +359,7 @@ def frame(S, P, M, sparks, start, u):
     pane(P, u).draw(dr, float(Y.END))
     Y.person(dr, N, Y.END + u, None, hair=True)
     if u >= RUB0:                                              # kenarda centik; uc tarafi hala sicak
-        n = max(1, int((min(u, RUB1) - RUB0)))
-        pts = [(RUB0 + i, edge(P, u, rub(RUB0 + i), 1.2 - 2.2 * ((i * 7) % 3 == 0))) for i in range(n + 1)]
-        for (a, p), (_, q) in zip(pts, pts[1:]):
-            dr.seg(p, q, 4.4, (0x2E, 0x70, 0x92))
-        for (a, p), (_, q) in zip(pts, pts[1:]):
-            if u - a < 12:
-                dr.seg(p, q, 2.6, (0xFF, 0x8A, 0x1C) if u - a < 6 else (0xFF, 0xC8, 0x80))
+        gouge(dr, P, u)
     if u < CUT:
         if u > DROP - 4:
             sword(dr, h, dv, (-dv[1], dv[0], 0.0))

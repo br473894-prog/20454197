@@ -106,10 +106,11 @@ def scene():
     k(103, x=171, y=186, lean=-9, chest=-9, neck=9)
     k(106, x=180, y=188, lean=-15, chest=-13, neck=19)
     k(113, x=183, y=189, lean=-18, chest=-14, neck=22)
-    # I.G basini kaldirir, dogrulmaya calisir, kollar gevsek
-    o(5, x=50, y=190, lean=24, chest=18, neck=-18)
-    o(14, x=48, y=183, lean=9, chest=8, neck=-6, u1=104, b1=46, u2=84, b2=62)
-    o(20, x=47, y=182, lean=4, chest=4, neck=-2, u1=110, b1=34, u2=88, b2=48)
+    # I.G gardini tutmaya calisir, ilk yumruklarda kollari duser
+    o(5, x=50, y=183, lean=8, chest=7, neck=-6, **D.GUARD)
+    o(14, x=48, y=183, lean=7, chest=6, neck=-5, u1=88, b1=104, u2=66, b2=96)
+    o(20, x=47, y=182, lean=4, chest=4, neck=-2, u1=102, b1=66, u2=80, b2=72)
+    o(27, x=47, y=182, lean=3, chest=3, neck=-2, u1=112, b1=34, u2=90, b2=46)
     o(60, x=46, y=184, lean=-5, chest=-3, neck=-4, u1=116, b1=30, u2=94, b2=40)
     o(93, x=46, y=186, lean=-5, chest=-3, neck=-4, u1=112, b1=26, u2=96, b2=34)
     o(95, x=45, y=185, lean=-6, chest=-4, neck=-5)

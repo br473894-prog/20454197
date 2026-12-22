@@ -3,7 +3,7 @@ MKR vs I.G – deneme: ILK KARSILASMA (kare 1032'den itibaren) ve 3B kamerali SE
 
     python3 deneme.py "MKR_vs_IG_MAIN.piv"   -> cikti/MKR_vs_IG_deneme.piv
 
-Jab -> geri kacis -> sag direk -> altina egilme -> yuklenme -> mideye aparkat -> katlanip geri dusme.
+Jab -> geri kacis -> sag direk -> altina egilme -> I.G geri kacar, MKR kalkip ustune gider.
 I.G (#646400) solda, MKR (siyah) sagda. Beyaz zemin, 18 fps, ayaklar y=265'e basar.
 
 Yontem (onceki 8 bolumluk surumden farki):
@@ -12,11 +12,9 @@ Yontem (onceki 8 bolumluk surumden farki):
 - Bacaklar ayaktan cozulur; basan ayak kaymaz.
 - Vurus anahtari ('hit'): hareket hizlanarak girer ve temasta kesilir. Digerleri durmadan gecer.
 - Smear: kolun ara zamanlardaki gercek yeri yari saydam cizilir (yayi izler).
-- Hit-stop tam donma degil: zaman cok yavas akar.
 """
 import math
 import os
-import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -135,7 +133,7 @@ class Fig:
 # ------------------------------------------------------------------ sahne
 GUARD = dict(u1=78, b1=128, u2=52, b2=112)         # yumruklar cene onunde, dirsekler asagida
 
-T_JAB, T_HOOK, T_HIT, T_END = 12, 23, 30, 56
+T_JAB, T_HOOK, T_END = 12, 23, 42
 SMEAR = {}                                          # zaman -> [(figur, kol)]
 
 
@@ -176,69 +174,21 @@ def scene():
     K.k(20, x=289, y=184, lean=8, chest=8, neck=-4, **GUARD)
     K.k(22.5, x=295, y=198, lean=30, chest=16, neck=-6)
     K.k(24, x=297, y=204, lean=39, chest=18, neck=-14, u1=92, b1=128, u2=66, b2=118)
-    # yuklenme: alcakta agirlik one gecer, arka yumruk kalcaya iner
-    K.step("f2", 24, 26.5, 242, lift=4)
-    K.k(27, x=283, y=206, lean=30, chest=8, neck=-14, u1=140, b1=58, u2=66, b2=122)
-    K.k(28, x=279, y=206, lean=29, chest=8, neck=-14, u1=144, b1=54)
-
-    # ---- APARKAT: bacaktan kalkar, yumruk alttan mideye
-    O.k(T_HIT, x=151, y=181, lean=8, chest=8, neck=-6, u1=76, b1=122, u2=72, b2=122)
-    O.k(T_HIT, f1=(126, G), f2=(180, G))
-    K.k(T_HIT, x=259, y=199, lean=22, chest=5, neck=-14, u2=78, b2=126)
-    K.reach(T_HIT, "1", (O.spine(T_HIT)[1][0] + 10, O.spine(T_HIT)[1][1] + 1), "hit")
-    K.k(T_HIT, f1=(324, G))
-    K.step("f1", T_HIT, T_HIT + 3.5, 290, lift=5)
-    # temas surer: MKR dogrulurken yumruk I.G'yi kaldirir; I.G yumrugun ustune katlanir
-    O.k(T_HIT + 1, x=140, y=171, lean=20, chest=17, neck=2)
-    O.k(T_HIT + 2, x=127, y=161, lean=30, chest=23, neck=6)
-    O.k(T_HIT + 3, x=115, y=155, lean=35, chest=28, neck=15, u1=80, b1=48, u2=74, b2=34)
-    K.k(T_HIT + 1, x=253, y=190, lean=19, chest=3, neck=-14)
-    K.k(T_HIT + 2, x=248, y=182, lean=15, chest=1, neck=-12)
-    for i in (1, 2):
-        b = O.spine(T_HIT + i)[1]
-        K.reach(T_HIT + i, "1", (b[0] + 8, b[1] + 8))
-    # yumruk ayrilir, yukari dogru yolunu tamamlar, asili kalir, garda doner
-    K.k(T_HIT + 3, u1=66, b1=88)                          # dirsek asagida, yumruk yukari: govdeye yakin
-    K.k(T_HIT + 4, x=244, y=177, lean=6, chest=-3, neck=-4, u1=60, b1=126, u2=88, b2=118)
-    K.k(T_HIT + 7, x=244, y=178, lean=4, chest=-3, neck=0, u1=46, b1=118)
-    K.k(T_HIT + 14, x=248, y=181, lean=9, chest=6, neck=-2, **GUARD)
+    # ---- MKR egildigi yerden kalkarken one adimlar, gardi kapali
+    K.step("f2", 24, 27, 242, lift=4)
+    K.k(27, x=286, y=200, lean=30, chest=14, neck=-14, u1=86, b1=128, u2=60, b2=115)
+    K.step("f1", 28, 32, 290, lift=6)
+    K.k(32, x=268, y=187, lean=17, chest=9, neck=-6, **GUARD)
     K.k(T_END, x=248, y=182, lean=11, chest=7, neck=0, **GUARD)
-
-    # ---- I.G havada: balistik yay, ayaklar sarkar, yere basar, coker, geri sendeler
-    for i, dy in ((4, 152), (5, 152.5), (6, 156), (7, 162.5), (8, 172)):
-        O.k(T_HIT + i, x=115 - 9 * (i - 3), y=dy)
-    for i, (p1, p2) in {1: ((122, 261), (175, 261)), 2: ((112, 251), (165, 252)), 3: ((101, 245), (153, 246)),
-                        5: ((81, 243), (131, 243)), 7: ((57, 254), (107, 253))}.items():
-        O.k(T_HIT + i, f1=p1, f2=p2)
-    O.k(T_HIT + 8, f1=(47, G), f2=(97, G - 3))
-    O.k(T_HIT + 8.6, f2=(95, G))
-    O.k(T_HIT + 6, lean=36, chest=30, neck=18, u1=92, b1=56, u2=86, b2=50)
-    O.k(T_HIT + 9, x=65, y=186)
-    O.k(T_HIT + 11, x=61, y=201, lean=43, chest=28, neck=6)                         # cokme
-    O.step("f1", T_HIT + 11, T_HIT + 15, 24, lift=7)
-    O.k(T_HIT + 16, x=54, y=194, lean=35, chest=25, neck=0)
-    O.step("f2", T_HIT + 15, T_HIT + 19, 78, lift=5)
-    O.k(T_HIT + 21, x=51, y=193, lean=31, chest=23, neck=-14)
-    O.k(T_END, x=51, y=192, lean=30, chest=22, neck=-20)
-    # bir kol mideyi tutar (dirsek geride), oteki el one egilen govdeyi dizden destekler
-    for t, u in ((T_HIT + 11, 160), (T_HIT + 16, 168), (T_HIT + 21, 168), (T_END, 168)):
-        O.k(t, u1=u, b1=104)
-    for t in (T_HIT + 12, T_HIT + 15, T_HIT + 17, T_HIT + 19, T_HIT + 21, T_END):
-        J = O.joints(t)
-        O.reach(t, "2", (J[10][0] + 3, J[10][1] - 6))
-    SMEAR.update({12: [(O, "2", 0.5)], 22: [(O, "1", 0.8)], 23: [(O, "1", 0.9)], 24: [(O, "1", 0.8)],
-                  T_HIT: [(K, "1", 0.8)]})
+    # ---- I.G bosa vurunca dengesini toplamak icin iki adim geri kacar (aparkat yok)
+    for a, b, foot, x in ((27, 30.5, "f1", 80), (30, 33.5, "f2", 128), (33, 37, "f1", 24), (36.5, 40.5, "f2", 78)):
+        O.step(foot, a, b, x, lift=7)
+    O.k(32, x=119, y=182, lean=5, chest=6, neck=-4, **GUARD)
+    O.k(37, x=72, y=184, lean=5, chest=6, neck=-4)
+    O.k(40.5, x=54, y=187, lean=9, chest=8, neck=-6)
+    O.k(T_END, x=50, y=185, lean=9, chest=8, neck=-6, **GUARD)
+    SMEAR.update({12: [(O, "2", 0.5)], 22: [(O, "1", 0.8)], 23: [(O, "1", 0.9)], 24: [(O, "1", 0.8)]})
     return O, K
-
-
-def times():
-    """Kare -> zaman. Vurusta zaman 4 kare boyunca surunur (olu donma yok)."""
-    out = []
-    for t in range(T_END + 1):
-        out.append(float(t))
-        if t == T_HIT:
-            out += [T_HIT + 0.05, T_HIT + 0.1, T_HIT + 0.18]
-    return out
 
 
 # ------------------------------------------------------------------ cizim
@@ -260,8 +210,7 @@ def line(iid, p, q, width, color, tr):
 def frames_new():
     O, K = scene()
     out = []
-    hit = 0
-    for t in times():
+    for t in range(T_END + 1):
         insts = []
         if t in SMEAR:
             for (F, arm, span) in SMEAR[t]:
@@ -273,19 +222,7 @@ def frames_new():
                     insts.append(line(91000 + 10 * m, J[2], J[e], 13, col, tr))
                     insts.append(line(91001 + 10 * m, J[e], J[h], 13, col, tr))
         insts += [inst(O.joints(t), IG_ID, IG_COL), inst(K.joints(t), MKR_ID, BLACK)]
-        if T_HIT <= t < T_HIT + 0.15:
-            b = O.spine(T_HIT)[1]
-            for m, (an, r0, r1) in enumerate(((172, 20, 50), (192, 18, 62), (212, 20, 50))):
-                g = 0 if t == T_HIT else 10
-                c, q = math.cos(math.radians(an)), math.sin(math.radians(an))
-                insts.append(line(92000 + m, (b[0] + (r0 + g) * c, b[1] + (r0 + g) * q),
-                                  (b[0] + (r1 + g) * c, b[1] + (r1 + g) * q), 3.5, BLACK, 0 if g == 0 else 110))
-        cam = None
-        if T_HIT <= t < T_HIT + 3:                          # darbede kisa, sonen kamera itmesi
-            a = 5.0 * 0.62 ** hit * (-1) ** hit
-            cam = struct.pack("<ffdf", a, -0.6 * a, 0.0, 1.0 - 0.03 * 0.7 ** hit)
-            hit += 1
-        out.append(Frame(insts, tween=1, background=0, camera=cam))
+        out.append(Frame(insts, tween=1, background=0, camera=None))
     return out
 
 
@@ -294,8 +231,7 @@ if __name__ == "__main__":
     anim = Animation.load_piv(src)
     n0 = len(anim.frames)
     import deneme_seri
-    # ilk karsilasma kullanicinin istegiyle cikarildi; geri almak icin: --bas-dahil
-    new = (frames_new() if "--bas-dahil" in sys.argv else []) + deneme_seri.frames_new()
+    new = frames_new() + deneme_seri.frames_new()
     anim.frames.extend(new)
     out = os.path.join(ROOT, "cikti", "MKR_vs_IG_deneme.piv")
     anim.save_piv(out)

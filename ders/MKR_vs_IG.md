@@ -379,7 +379,9 @@ Kullanici: "ileriye yumruklar ustten dusmesin", "seri yumrugu coklu 3d kamera an
 - Olculdu: 56 yumrugun hepsi govdeye degiyor, MKR'nin ayagi kaymiyor.
 - 3B karelerde karakterler tek cop adam degil, ayri cizgiler (karede en cok ~280). Pivot'ta elle duzenlemek zor.
 
-**Guncel durum:** kullanicinin istegiyle bastaki ilk karsilasma cikarildi; seri yumruk artik 1032–1146.
-Yukaridaki kare numaralari eski surume ait (60 cikar). Geri almak icin: `python3 deneme.py DOSYA --bas-dahil`.
+**Guncel durum:** ilk karsilasma geri geldi (1032–1074) ama icindeki aparkat ve katlanip ucma cikarildi:
+I.G'nin duz sagi bosa gider, iki adim geri kacar, MKR egildigi yerden kalkip dalar. Seri yumruk 1075–1189.
+Yukaridaki kare numaralari eski surume ait. Aparkatli surum git gecmisinde.
+Kullanicinin kendi karelerindeki aparkata (1026–1030) dokunulmadi.
 - **Dis cizgi:** hep beyaz ve cok ince (ekranda 1 px), kamera yaklasinca kalinlasmaz. Kalin ya da renkli
   dis cizgi kullaniciya kotu gorundu.

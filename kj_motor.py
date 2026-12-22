@@ -71,6 +71,17 @@ class Fig:
         """limb rh/lh/rf/lf; fn(t) -> dunya noktasi. t0'da tam deger, t1'e kadar kalir, sonra ease karede birakir."""
         self.pins.append((t0, t1, limb, fn, ease))
 
+    def above(self, t0, t1):
+        """Yuvarlanma / yatma: hicbir parca yerin altina girmesin diye kalcayi kare kare yukselt."""
+        ts = range(int(t0), int(t1) + 1)
+        fix = []
+        for t in ts:
+            R = self.pose(t)
+            low = max(R[j][1] + (19 if j == "head" else 7) for j in ("head", "hip", "chest", "er", "el", "hr", "hl", "kr", "kl", "fr", "fl"))
+            fix.append((t, self.v("h", t) + max(0.0, low - 7)))
+        for t, h in fix:
+            self.k(t, "l", h=h)
+
     def pose(self, t, w=0.03):
         """w: omuz/kalca genisligi (2B'de ~0, 3B cekimde 1)."""
         v = lambda n: self.v(n, t)

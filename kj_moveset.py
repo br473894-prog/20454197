@@ -11,7 +11,7 @@ from kj_motor import FPS
 from pivot_format import Animation
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-MOVES = ["kj_m1", "kj_ravage"]
+MOVES = ["kj_m1", "kj_ravage", "kj_sweep", "kj_ruin"]
 
 if __name__ == "__main__":
     anim = Animation.load_piv(sys.argv[1])

@@ -26,3 +26,7 @@ Ravage 0-86, Heavy Kick 87-145, Deadly Impact 146-266, Spin Rush 267-365, Ultima
 ## Bitenler
 1. M1 "WEAK SEASONS" (`kj_m1.py`)
 2. RAVAGE (`kj_ravage.py`): 3 farkli 3B barrage acisi, 3B donus, bakis cekimi, tekme.
+3. SWIFT SWEEP (`kj_sweep.py`): 3B supurme (sol ayak eksen, sag bacak 160 derece yay), ayni donusle kalkip kafaya tekme, rakip takla atip diz ustu kalir.
+4. COLLATERAL RUIN (`kj_ruin.py`): iki rakip iki yandan; kirmizi-siyah halkalar daralip kalinlasir, patlar; yer catlar.
+
+`Fig.above(t0, t1)`: yuvarlanirken / yatarken govde yerin altina girmesin diye kalcayi yukseltir.

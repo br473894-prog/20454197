@@ -1,5 +1,5 @@
 """
-MKR + I.G ortak moveset (24 fps, 854x480): 4 temel hareket, sonra 3 finisher.
+MKR + I.G ortak moveset (24 fps, 854x480): 4 temel hareket, 3 finisher, ortak ult.
 
     python3 mi_moveset.py "KJ_Moveset.piv"  -> cikti/MKR_IG_Moveset.piv
 (girdi yalniz Pivot figur tipleri icin kullanilir)
@@ -14,7 +14,8 @@ from sai_motor import BACKS, FPS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MOVES = ["mi_m1", "mi_vole", "mi_supur", "mi_tirpan",                                 # temel hareketler
-         "mi_sandvic", "mi_capraz", "mi_gok"]                                         # finisherlar
+         "mi_sandvic", "mi_capraz", "mi_gok",                                         # finisherlar
+         "mi_ult"]                                                                    # ortak ult (404)
 
 
 def build(m):

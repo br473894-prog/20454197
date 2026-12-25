@@ -4,7 +4,8 @@ import sys
 
 def s1():
     """Beyaz kazandigini sanir; siyah kalkar."""
-    S = Sahne(-300, 326, 1, -1)
+    S = Sahne(-300, 326, 1, -1, seed=30)
+    S.hiz = 23
     K, B = S.K, S.W
     # son kare: siyah yerde, basi solda, sirtustu; beyaz el sallar
     K.k(0, x=-371, h=9, pitch=-90, lean=2, chest=3, neck=2, rh=(6, -73, 0), lh=(10, -72, 0), ra=(4, -99, 0), la=(12, -98, 0), air=1)
@@ -64,7 +65,7 @@ def s1():
 
 def s2():
     """Ilk raunt: siyah ofkeli."""
-    S = Sahne(-335, 350)
+    S = Sahne(-335, 350, seed=31)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     t = kos(K, 6, 120)
@@ -72,7 +73,7 @@ def s2():
     S.vur(B, K, t + 18, "karin", "karin")
     S.vur(B, K, t + 32, "kroki", "", bos=1)
     c1 = t + 24
-    t = S.seri(K, B, t + 32, [("karin2",), ("jab",), ("kros",), ("diz", "karin"), ("yuksek", "blok"), ("kros", "blok"), ("karin",), ("aparkat", (120, 215, 22), dict(agir=1, w=10))], 14)
+    t = S.seri(K, B, t + 32, [("dirsek",), ("jab",), ("kafa",), ("alcak",), ("yuksek", "blok"), ("omuz",), ("tersel",), ("aparkat", (120, 215, 22), dict(agir=1, w=10))], 14)
     c2 = t - 12
     S.bw[t] = 2
     e = S.kalk(B, t + 40, "takla")
@@ -81,8 +82,8 @@ def s2():
     t = kos(K, max(e, g) - 6, B.v("x", e) - 170)
     S.vur(B, K, t + 6, "itme", "blok")
     S.vur(K, B, t + 20, "supur", "egil", bos=1) if 0 else None
-    t = S.seri(B, K, t + 8, [("jab", "blok"), ("kros",), ("kroki", "egil", dict(bos=1))], 13)
-    t = S.seri(K, B, t, [("karin",), ("kroki",), ("donen", (210, 130, 18), dict(agir=1, w=10))], 14)
+    t = S.seri(B, K, t + 8, [("alcak",), ("dirsek",), ("kroki", "egil", dict(bos=1))], 13)
+    t = S.seri(K, B, t, [("diz", "karin"), ("cift", (210, 130, 18), dict(agir=1, w=10))], 14)
     S.bw[t] = 2
     e = S.kalk(B, t + 36)
     rahat(K, t + 16, 10)
@@ -101,7 +102,7 @@ def dolu(S, t0, t1, col):
 
 def s3():
     """Beyazin gozleri acilir: mavi dash ile ustunluk."""
-    S = Sahne(-160, 190)
+    S = Sahne(-160, 190, seed=32)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     B.k(8, neck=26, chest=14)
@@ -119,13 +120,13 @@ def s3():
     S.isinlan(B, a + 12, K.v("x", a + 22) + 130, d=-1)
     e = S.kalk(K, a + 32, "kip")
     c2 = a + 26
-    t = S.seri(B, K, e - 4, [("karin",), ("kros",), ("diz", "karin"), ("jab",), ("kroki",), ("itme", (190, 105, 14))], 12)
+    t = S.seri(B, K, e - 4, [("tersel",), ("kros",), ("balta",), ("jab",), ("dirsek",), ("itme", (190, 105, 14))], 12)
     c3 = t + 6
     e = S.kalk(K, t + 34, "takla")
     t = kos(K, e, B.v("x", e) + 150 if K.v("x", e) > B.v("x", e) else B.v("x", e) - 150)
     S.vur(K, B, t + 6, "kroki", "egil", bos=1)
     t = S.isinlan(B, t + 18, K.v("x", t + 6) + (132 if B.v("x", t) < K.v("x", t) else -132), d=-1 if B.v("x", t) < K.v("x", t) else 1)
-    t = S.seri(B, K, t - 4, [("kros",), ("karin2",), ("yuksek",), ("cekic",), ("aparkat", (110, 240, 24), dict(agir=1, w=10))], 13)
+    t = S.seri(B, K, t - 4, [("cift", "karin", dict(it=20)), ("karin2",), ("alcak",), ("cekic",), ("donen", (170, 190, 22), dict(agir=1, w=8))], 13)
     S.bw[t] = 2
     K.k(t + 40, neck=30)
     kes(K, t + 60)
@@ -138,7 +139,7 @@ def s3():
 
 def s4():
     """Mavi toplar: siyah kacar, yakalar, geri atar."""
-    S = Sahne(-430, 420)
+    S = Sahne(-430, 420, seed=33)
     K, B = S.K, S.W
     gard(B, 0, 1)
     K.k(0, x=-430, h=9, pitch=-90, lean=2, chest=3, neck=8, rh=(6, -73, 0), lh=(-10, -72, 0), ra=(4, -99, 0), la=(20, -90, 0), air=1)
@@ -164,46 +165,41 @@ def s4():
     z = zipla(K, v2 - 14, 22, x + 190, 240, 1)
     v3 = at(v2 + 26, (-260, -40), r=30)
     S.isinlan(K, v3 - 4, -80, c=BLACK)
-    # ucuncude yakalar: iki eliyle durdurur (ilk filmdeki gibi) ve geri atar
+    # dev top: siyah donerek geri tekmeler
     t = v3 + 26
-    P = [0]
     kes(B, t - 16)
     B.k(t - 6, lh=(10, 66, 0), rh=(24, 64, 0), lean=-6, neck=-10)
-    B.k(t + 12, lh=(12, 68, 0), rh=(26, 66, 0))
-    B.k(t + 18, "hit", lh=(74, 14, 0), rh=(74, 0, 0))
-    B.k(t + 18, lean=16, chest=10)
+    B.k(t + 16, lh=(12, 68, 0), rh=(26, 66, 0))
+    B.k(t + 22, "hit", lh=(74, 14, 0), rh=(74, 0, 0))
+    B.k(t + 22, lean=16, chest=10)
+    R = 66
+    p0 = add(B.pose(t + 14)["head"], (0, -110, 0))
+    V = t + 36
     kes(K, t)
     gard(K, t, 6)
-    K.k(t + 20, rh=(56, -20, 0), lh=(60, 10, 0), lean=16, h=84)
-    R = 66
-    p0 = add(B.pose(t + 12)["head"], (0, -110, 0))
-    kx = K.v("x", t + 20)
-    elk = lambda q: add(K.pose(q)["chest"], (72 + R, 4, 0))
-    K.k(t + 28, x=kx, h=82)
-    K.k(t + 40, x=kx - 90, h=80, lean=20)
-    ayk = [(q, kx - 90 * smooth(t + 28, t + 40, q)) for q in range(t + 28, t + 42, 2)]
-    K.hold(t + 28, "rf", "lf")
-    for q, xx in ayk:
-        K.k(q, "l", rf=(xx - 34, 0, 0), lf=(xx + 26, 0, 0))
-    K.k(t + 54, x=kx - 92, h=82, lean=18)
-    K.k(t + 62, lean=-8, chest=-6, rh=(20, -10, 0), lh=(24, 14, 0))
-    K.k(t + 68, "hit", rh=(74, -8, 0), lh=(75, 12, 0))
-    K.k(t + 68, lean=18, chest=10, x=kx - 70)
+    x, s = K.v("x", t), 1
+    kes(K, V - 12)
+    for q_, y_ in ((V - 8, 0), (V - 7.6, 180), (V - 3.4, 180), (V - 3, 0)):
+        K.k(q_, "l", yaw=y_)
+    K.k(V - 3, x=x + 10, h=95, lean=-10, rf=(x + 50, -92, 0), rh=(20, -44, 0), lh=(24, -40, 0))
+    K.k(V, "hit", rf=(x + 96, -140, 0))
+    K.k(V, lean=-32, chest=-8, neck=26, h=98, rh=(-24, -48, 0), lh=(34, -40, 0))
+    K.k(V + 8, lean=2, h=93, rf=(x + 40, 0, 0), lf=(x - 14, 0, 0), chest=8, neck=0, rh=(20, -30, 0))
+    P1 = (x + 96 + R, -150, 0)
+    u_ = V + 10
 
     def yer(q):
-        if q <= t + 18:
+        if q <= t + 22:
             return p0
-        if q <= t + 28:
-            return lerp(p0, elk(t + 28), (q - t - 18) / 10)
-        if q <= t + 68:
-            return elk(q)
-        u = (q - t - 68) / 12
-        return lerp(elk(t + 68), (B.v("x", t), -110, 0), u)
-    top_(S, t - 4, t + 82, yer, lambda q: R * min(1, (q - t + 6) / 16) if q < t + 48 else R * (1 - .5 * smooth(t + 48, t + 60, q)))
-    S.efk.append(("ustunde", t + 46, B, T_SORU, 18))
-    kes(B, t + 30)
-    B.k(t + 38, lean=2, chest=4, neck=0, h=95, rh=(-6, -72, 0), lh=(12, -70, 0))
-    S.efk.append(("ustunde", t + 70, B, T_UNL, 10))
+        if q <= V:
+            return lerp(p0, P1, (q - t - 22) / (V - t - 22))
+        return lerp(P1, (B.v("x", t), -110, 0), (q - V) / 10)
+    top_(S, t - 4, u_ + 2, yer, lambda q: R * min(1, (q - t + 6) / 16))
+    S.hits.append((V, P1, 80, 12, 1))
+    S.stops[V] = 2
+    S.efk.append(("ustunde", V + 1, B, T_UNL, 8))
+    kes(B, V - 2)
+    t = u_ - 80
     q = t + 80
     S.hits.append((q, (B.v("x", q) - 10, -120, 0), 90, 16, 1))
     S.bw[q] = 3
@@ -218,7 +214,7 @@ def s4():
 
 def s5():
     """'?' ve '!' silah olur."""
-    S = Sahne(-250, 260)
+    S = Sahne(-250, 260, seed=34)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     f0, yy = 24, {}
@@ -330,12 +326,12 @@ def s5():
 
 def s6():
     """Gokyuzu: beyaz havaya kaldirir, dash ile vurur, yere cakar."""
-    S = Sahne(-210, 200)
+    S = Sahne(-210, 200, seed=35)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     S.efk.append(("goz", 0, B, 900))
-    t = S.seri(K, B, 4, [("kros", "blok"), ("karin", "blok"), ("kroki", "egil", dict(bos=1))], 13)
-    t = S.seri(B, K, t, [("karin",), ("aparkat", "yok", dict(agir=1, w=8))], 14)
+    t = S.seri(K, B, 4, [("tersel", "blok"), ("alcak",), ("kroki", "egil", dict(bos=1))], 13)
+    t = S.seri(B, K, t, [("dirsek",), ("aparkat", "yok", dict(agir=1, w=8))], 14)
     S.bw[t] = 2
     # siyah dik ucar
     kes(K, t)
@@ -428,7 +424,7 @@ def s6():
 
 def s7():
     """3B: yumruk yumruga yagmur."""
-    S = Sahne(-95, 95)
+    S = Sahne(-95, 95, seed=36)
     K, B = S.K, S.W
     for f in (K, B):
         s = yon(f, 0)
@@ -460,9 +456,9 @@ def s7():
     for f in (K, B):
         kes(f, 190)
         s = yon(f, 190)
-        f.k(194, rh=(-26, -26, 0), lh=(34, -20, 0), lean=-4, chest=-2, neck=4)
-        f.k(t, "hit", rh=(77, 5, 0))
-        f.k(t, lean=15, chest=10, neck=-8, x=-s * 82, lh=(4, -46, 0))
+        f.k(194, rh=(-26, -36, 0), lh=(-20, -40, 0), lean=-18, chest=-18, neck=-20)
+        f.k(t, "hit", neck=20)
+        f.k(t, lean=26, chest=20, x=-s * 74, rh=(-40, -30, 0), lh=(-34, -36, 0))
     S.hits.append((t, (0, -160, 0), 90, 16, 1))
     S.stops[t] = 6
     S.bw[t] = 4
@@ -477,7 +473,7 @@ def s7():
 
 def s8():
     """INFINITY PUNCH: siyah bu kez durdurur ve kendi sonsuzlugunu acar."""
-    S = Sahne(-400, 400)
+    S = Sahne(-400, 400, seed=37)
     K, B = S.K, S.W
     gard(K, 0, 1), rahat(B, 0, 1)
     S.efk.append(("goz", 14, B, 2000))
@@ -574,7 +570,7 @@ def s8():
 
 def s9():
     """Yorgun, agir yumruklar."""
-    S = Sahne(-300, 300)
+    S = Sahne(-300, 300, seed=38)
     K, B = S.K, S.W
     for f in (K, B):
         s, x = yon(f, 0), f.v("x", 0)
@@ -592,7 +588,9 @@ def s9():
     t = S.seri(K, B, t, [y("kros", it=34)], 16)
     t = S.seri(B, K, t, [y("kroki", it=34)], 26)
     t = S.seri(K, B, t, [y("karin", it=26)], 26)
-    t = S.seri(B, K, t, [y("karin2", it=20), y("kros", it=40)], 26)
+    t = S.seri(B, K, t, [y("alcak", it=20), y("dirsek", it=40)], 26)
+    t = S.seri(K, B, t, [y("tersel", it=30), y("cift", "karin", it=30)], 26)
+    t = S.seri(B, K, t, [y("kafa", it=26)], 26)
     c2 = t + 14
     # siyah bosa savurur, dengesini kaybeder
     S.vur(K, B, t + 28, "kroki", "adim", w=12, bos=1)
@@ -607,7 +605,7 @@ def s9():
     gard(B, t + 14, 8, **yor)
     gard(K, t + 32, 12, **yor)
     t += 44
-    t = S.seri(B, K, t, [y("diz", "karin", it=20), y("cekic", it=0)], 22)
+    t = S.seri(B, K, t, [y("kafa", it=16), y("omuz", it=30)], 22)
     t = S.seri(K, B, t, [y("aparkat", "yuz", it=50, agir=1)], 30)
     c3 = t + 14
     # ikisi de dizlerine dayanir
@@ -627,7 +625,7 @@ def s9():
 
 def s10():
     """SERIOUS PUNCH: son yumruk."""
-    S = Sahne(-440, 440)
+    S = Sahne(-440, 440, seed=39)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     for f in (K, B):
@@ -681,7 +679,8 @@ def s10():
         f.k(v + 24, x=-s * 70)
     pB, pK = add(B.pose(v)["head"], (-22, 0, 0)), add(K.pose(v)["head"], (22, 4, 0))
     K.touch(v, v + 24, "rh", lambda q: pB, 3)
-    B.touch(v, v + 24, "rh", lambda q: pK, 3)
+    B.k(v, rh=(-30, 20, 0), lh=(-34, -30, 0), lean=-10, chest=-14, neck=-24)
+    B.k(v + 24, rh=(-26, 10, 0), lh=(-30, -36, 0), lean=-12, chest=-14, neck=-26)
     S.hits.append((v, (0, -168, 0), 80, 12, 1))
     S.bw[v] = 3
     S.stops[v] = 3
@@ -716,7 +715,8 @@ def s10():
 
 def s11():
     """El uzatir... ve ikisi birden: SERIOUS PUNCH."""
-    S = Sahne(-90, 200)
+    S = Sahne(-90, 200, seed=40)
+    S.hiz = 23
     K, B = S.K, S.W
     B.k(0, x=130, h=9, pitch=-90, lean=2, chest=3, neck=8, rh=(6, 73, 0), lh=(-10, -72, 0), ra=(4, -99, 0), la=(20, -90, 0), air=1)
     t = yuru(K, 14, -52, 14, 40, lean=8, chest=9)
@@ -769,15 +769,15 @@ def s11():
         f.k(z, lean=15, chest=9, neck=-8, x=-s * 97 + 30, h=88)
     S.hits.append((z, (30, -158, 0), 130, 0, 1))
     S.bw[z] = 3
-    dolu(S, z, z + 60, BLACK)
-    S.efk.append(lambda dr, t_, n: dr.fig_(T_COM, (365, 399), 3.005, BEYAZ) if z + 14 <= t_ < z + 60 else None)
+    dolu(S, z, z + 150, BLACK)
+    S.efk.append(lambda dr, t_, n: dr.fig_(T_COM, (365, 399), 3.005, BEYAZ) if z + 14 <= t_ < z + 150 else None)
     S.cek = [(0, dict(max=1.55)), (u - 6, dict(max=1.55)), (w + 6, dict(max=1.45))]
-    return S.kareler(z + 60), S.hata
+    return S.kareler(z + 150), S.hata
 
 
 def klon():
     """Beyaz kopyalarini cikarir; siyah uc kopyayi tek tek yok eder."""
-    S = Sahne(-20, 400)
+    S = Sahne(-20, 400, seed=41)
     K, B = S.K, S.W
     gard(K, 0, 1), rahat(B, 0, 1)
     kes(B, 6)
@@ -787,7 +787,7 @@ def klon():
     C = []
     for i, (x, s) in enumerate(((190, -1), (-230, 1), (-390, 1))):
         T = 24 + 8 * i
-        c = Er(BEYAZ, None, x=x, yaw=0 if s > 0 else 180, h=91, lean=8, chest=9, neck=-3, tw=0, pitch=0, air=0, rh=(27, -18, 0), lh=(42, -8, 0),
+        c = Kisi(BEYAZ, None, x=x, yaw=0 if s > 0 else 180, h=91, lean=8, chest=9, neck=-3, tw=0, pitch=0, air=0, rh=(27, -18, 0), lh=(42, -8, 0),
                rf=(x - s * 25, 0, 0), lf=(x + s * 25, 0, 0), ra=(-20, -90, 0), la=(20, -90, 0))
         C.append(c)
         S.ek.append(c)
@@ -804,16 +804,16 @@ def klon():
     a, b, c = C
     t = S.vur(a, K, 76, "kros", "blok", w=9)
     S.vur(b, K, t + 16, "itme", "yuz", w=9, it=30)
-    t = S.seri(K, b, t + 24, [("kros",), ("karin2",), ("yuksek", (170, 130, 16), dict(agir=1))], 13)
+    t = S.seri(K, b, t + 24, [("kafa",), ("dirsek",), ("yuksek", (170, 130, 16), dict(agir=1))], 13)
     bitir(b, t + 26)
     kos(c, t - 10, K.v("x", t) - 150)
     t = S.vur(c, K, t + 18, "kroki", "egil", w=8, bos=1)
-    t = S.seri(K, c, t, [("karin",), ("diz", "karin"), ("aparkat", (60, 300, 26), dict(agir=1))], 13)
+    t = S.seri(K, c, t, [("omuz",), ("alcak",), ("aparkat", (60, 300, 26), dict(agir=1))], 13)
     bitir(c, t + 24)
     kos(a, t - 8, K.v("x", t) + 160)
     S.vur(a, K, t + 18, "kros", "geri", w=8, bos=1)
     S.vur(a, K, t + 32, "cekic", "blok", w=8)
-    t = S.seri(K, a, t + 34, [("jab",), ("kros",), ("donen", (230, 130, 18), dict(agir=1, w=10))], 13)
+    t = S.seri(K, a, t + 34, [("jab",), ("tersel",), ("balta", "tepe"), ("cift", (230, 130, 18), dict(agir=1, w=10))], 13)
     S.bw[t] = 2
     bitir(a, t + 30)
     S.efk.append(("ustunde", t + 22, B, T_UNL, 20))
@@ -829,7 +829,7 @@ def klon():
 
 def kara():
     """Kraterden kalkar; siyah dash ile beyazin yaptigini ona yapar, bacagindan tutup yere vurur."""
-    S = Sahne(130, -290, -1, 1)
+    S = Sahne(130, -290, -1, 1, seed=42)
     K, B = S.K, S.W
     X = 130
     don(K, 1, -1)
@@ -853,9 +853,9 @@ def kara():
     S.efk.append(("ustunde", e + 24, B, T_UNL, 20))
     B.k(e + 26, lean=-4, chest=-2)
     t = S.isinlan(K, e + 50, -290 - 126, d=1)
-    t = S.seri(K, B, t - 4, [("kros",), ("karin",), ("yuksek",)], 12)
+    t = S.seri(K, B, t - 4, [("omuz",), ("dirsek",), ("alcak",)], 12)
     t = S.isinlan(K, t + 12, B.v("x", t + 12) + 130, d=-1)
-    t = S.seri(K, B, t - 4, [("kroki",), ("diz", "karin"), ("jab",), ("kros",)], 12)
+    t = S.seri(K, B, t - 4, [("kafa",), ("tersel",), ("balta",), ("cekic",)], 12)
     t = S.isinlan(K, t + 14, B.v("x", t + 14) - 130, d=1)
     c1 = t - 2
     t = S.vur(K, B, t + 10, "supur", (60, 60, 9), w=8)
@@ -947,12 +947,12 @@ def kara():
 
 def hizli():
     """Hizli takas: her vurus bloklanir, aralar kisalir."""
-    S = Sahne(-300, 300)
+    S = Sahne(-300, 300, seed=43)
     K, B = S.K, S.W
     gard(K, 0, 1), gard(B, 0, 1)
     t1, t2 = kos(K, 6, -80), kos(B, 6, 80)
     t = max(t1, t2)
-    L = "K:kros B:kros K:karin B:jab K:jab B:karin2 K:kroki! B:kroki! K:yuksek B:kros K:jab B:jab K:kros B:donen K:karin2 B:kros K:jab B:kroki! K:kros B:jab K:jab B:kros K:karin B:karin K:kros B:kros".split()
+    L = "K:kros B:kros K:karin B:jab K:jab B:karin2 K:kroki! B:kroki! K:yuksek B:kros K:jab B:jab K:kros B:donen K:dirsek B:tersel K:alcak B:kroki! K:balta B:jab K:tersel B:dirsek K:karin B:alcak K:cift B:kros".split()
     m = 0
     for i, q in enumerate(L):
         kim, tur = q.split(":")
@@ -989,7 +989,8 @@ def hizli():
 
 def mola():
     """Mola: oturup mavi topla oynarlar; biri fazla sert atar."""
-    S = Sahne(-190, 190)
+    S = Sahne(-190, 190, seed=44)
+    S.hiz = 23
     K, B = S.K, S.W
     otr = dict(h=13, pitch=-20, lean=16, chest=18, neck=16, rh=(-22, -52, 0), lh=(34, -34, 0))
     for f in (K, B):
@@ -1073,7 +1074,7 @@ def mola():
 
 def kovala():
     """Beyaz kacar, geriye top atar; siyah atlar, kayar, dash atar, ucan tekme."""
-    S = Sahne(-210, 210)
+    S = Sahne(-210, 210, seed=45)
     K, B = S.K, S.W
     v = 62 / 5
     don(B, 1, 1)
@@ -1145,6 +1146,7 @@ def kovala():
     S.arka_.append(yer)
     orta = lambda q: (K.v("x", q) + B.v("x", q)) / 2
     xs = [sum(orta(max(0, min(T, q + j))) for j in range(-12, 13, 3)) / 9 for q in range(0, T + 2)]
-    yol = lambda q: (xs[min(int(q), T)] + (250 * smooth(T, T + 20, q)), -(630 - H / 2) / 1.05, 1.05)
+    ara_ = lambda q: xs[min(int(q), T)] + (q - int(q)) * (xs[min(int(q) + 1, T)] - xs[min(int(q), T)])
+    yol = lambda q: (ara_(q) + (250 * smooth(T, T + 20, q)), -(630 - H / 2) / 1.05, 1.05)
     S.cek = [(0, dict(zy=630, yol=yol))]
     return S.kareler(e + 22), S.hata

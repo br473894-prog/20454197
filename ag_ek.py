@@ -14,7 +14,6 @@ def kapis():
     """A.G belinden dalar, ustune cikar, vurur. MKR ayagiyla ustunden atar."""
     S = Ag({"AG": (250, -1), "MKR": (-120, 1)}, 31, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     a.k(0, **bw.GARD[1][2]), m.k(0, **bw.GARD[0][1])
     p_(m, 6, 9, lh=(46, -16, 0)), m.k(20, lh=(52, -30, 0)), m.k(26, lh=(40, -4, 0)), m.k(34, **bw.GARD[0][1])      # gel isareti
     e = kos(a, 24, 20, 4, 72)
@@ -69,7 +68,6 @@ def pencereler():
     """MKR hata pencerelerini firlatir; A.G mizrakla keser, birini gogsune yer, aralarindan dalar."""
     S = Ag({"AG": (-300, 1), "MKR": (300, -1)}, 32, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     silahli(a, 0), dur_(m, 0, 1)
     p_(m, 8, 14, rh=(20, 66, 0), lh=(40, 58, 0), lean=-6, chest=-4, neck=-4), m.k(60, rh=(20, 66, 0), lh=(40, 58, 0))
     S.soz(6, m, "You are in MY system.", 56, x=430, y=250)
@@ -370,17 +368,16 @@ def havada():
 
 
 def isiksiz():
-    """MKR isigi kapatir: karanlikta yalniz gozleri gorunur."""
+    """MKR isigi kapatir: karanlikta yalniz ismi gorunur."""
     S = Ag({"AG": (40, -1), "MKR": (-230, 1)}, 36, 22)
     a, m = S.hep
     K, AC = 66, [9999]
     KOR = lambda t: K <= t < AC[0]
     S.koyu = lambda t: S_ if KOR(t) else None
     a.tint = lambda t: (0xF0, 0xF0, 0xF0) if KOR(t) else None
-    m.etiket = lambda t: not KOR(t)
     GOZ = []                                                    # gozlerin acik oldugu araliklar
     m.goz = lambda t: 1 if not KOR(t) else 1.8 * max([smooth(p, p + 3, t) * (1 - smooth(q - 2, q, t)) for p, q in GOZ] or [0])
-    S.kesik(0, 9999, a)
+    m.etiket = lambda t: m.goz(t) > .4                          # karanlikta yalniz isim yazisi gorunur (goz cizgisi yok: kullanici istemedi)
     a.k(0, **bw.GARD[1][0]), dur_(m, 0, 1)
     S.soz(4, m, "Can you fight what you can't see?", 58)
     p_(m, 48, 8, rh=(20, 70, 0)), m.k(60, rh=(20, 70, 0)), m.k(K, "hit", rh=(40, 30, 0)), dur_(m, K + 2, 6)

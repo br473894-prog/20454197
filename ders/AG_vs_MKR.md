@@ -1,4 +1,4 @@
-# MKR vs A.G (cikti/AG_vs_MKR.piv, 10:12, 854x480, 18 fps)
+# MKR vs A.G (cikti/AG_vs_MKR.piv, 10:51, 854x480, 18 fps)
 
 Kullanicinin 29 karesi (87 goruntu) basta aynen durur; ham dosyasi repoya KONMAZ (`AG_KAYNAK` ile yol verilir).
 Istek: "garip movement ve asiri garip hizli hareket olmasin", "ai durmasin", "en az 10 dk", sonra: **"tum gercek savas, komik sahneler degil"**.
@@ -14,3 +14,7 @@ Istek: "garip movement ve asiri garip hizli hareket olmasin", "ai durmasin", "en
 Kullanicidan: A.G = "I.G's bloodline" ve I.G'nin guclu hali; MKR I.G'yi oldurdu; TK abla, ayni zamanda mizrak; MKR olmez, silahsiz daha guclu.
 Onceki filmden: "JOIN ME" eli, avuctaki kare, "I'M IN.", 50 MINUTES, 404.
 **Benim eklediklerim (kullanici onaylamadi):** A.G, I.G'nin yedegi (backup); I.G kendini silerek virusu durdurmaya calisti; I.G, MKR'nin icinde kaldi ve sonda onu tutuyor; karantina kutusu; TK'nin sonda insan olmasi.
+
+## Kullanici geri bildirimi
+- **Kafadaki goz parlamasi (kirmizi / sari cizgi) istenmedi:** yuzde yalniz isim etiketi olsun. Yanaktaki kesik de yalniz ilk iki sahnede.
+- Son acik uclu olsun: `kacis` sahnesi. MKR kutudan kacar ("Next time, I won't come alone."), A.G mizrakla kalir, sag taraf bos.

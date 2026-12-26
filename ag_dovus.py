@@ -6,7 +6,6 @@ def yumruk():
     """Ilk gercek yumruklasma. Ikisi de yer, ikisi de vurur; MKR agir basar."""
     S = Ag({"MKR": (-170, 1), "AG": (170, -1)}, 9, 22)
     m, a = S.hep
-    S.kesik(0, 9999, a)
     dur_(m, 0, 1), a.k(0, **bw.GARD[1][0])
     S.soz(4, m, "So. She left something behind.", 58)
     p_(m, 44, 10, **bw.GARD[0][1])
@@ -36,7 +35,6 @@ def ofke():
     """Anidan sonra: A.G ofkeyle dalar; MKR bacagini yakalar, savurur; bogaz bogaza."""
     S = Ag({"AG": (190, -1), "MKR": (-120, 1)}, 10, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     a.k(0, neck=22, lh=(14, -66, 0)), dur_(m, 0, 1)
     p_(a, 14, 10, rh=(-14, -54, 0), lh=(20, -50, 0)), a.k(30, neck=22)
     S.soz(10, a, "She trusted you.", 46)
@@ -93,7 +91,6 @@ def cek():
     """Silahlar ortaya cikar."""
     S = Ag({"AG": (-190, 1), "MKR": (190, -1)}, 11, 23)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     a.k(0, neck=16), dur_(m, 0, 1)
     t = S.soz(6, a, "She gave me her sister.", 52)
     H = 40
@@ -123,7 +120,6 @@ def duello():
     """Tirpan - mizrak: birbirini tartma, siperler, ilk kan."""
     S = Ag({"AG": (-240, 1), "MKR": (240, -1)}, 12, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     silahli(a, 0), silahli(m, 0, sa=128)
     yuru(a, 6, -116, 10, 62, sa=56), yuru(m, 6, 116, 10, 62, sa=124)
     silahli(a, 26, 6), silahli(m, 26, 6)
@@ -174,7 +170,7 @@ def kol():
     """A.G tirpanli kolu keser. Kol yeniden buyur."""
     S = Ag({"AG": (-230, 1), "MKR": (230, -1)}, 13, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a), S.kesik(0, 9999, m, (-2, -10), (8, 4), KIR, 2.6, "belly")
+    S.kesik(0, 9999, m, (-2, -10), (8, 4), KIR, 2.6, "belly")
     silahli(a, 0), silahli(m, 0)
     e = kos(m, 8, 10, 5, 60)
     kos(a, 14, -190, 5, 60)
@@ -245,7 +241,6 @@ def birak():
     """MKR tirpani birakir: artik ciddi. Ciplak elle A.G'yi ezer."""
     S = Ag({"MKR": (-190, 1), "AG": (180, -1)}, 14, 22.5)
     m, a = S.hep
-    S.kesik(0, 9999, a)
     m.k(0, var=1, sa=70, sx=26, sy=-34), silahli(a, 0)
     S.soz(4, m, "Enough playing.", 42)
     S.sus(m, 30), S.hits.append((*S.hits.pop()[:3], 9, 1)), m.k(30.5, "l", iki=0)
@@ -294,7 +289,6 @@ def kirik():
     """A.G mizraga uzanir. MKR ondan once basar ve kirar."""
     S = Ag({"MKR": (-260, 1), "AG": (60, 1)}, 15, 23)
     m, a = S.hep
-    S.kesik(0, 9999, a)
     m.goz = lambda t: 1
     dur_(m, 0, 1)
     MX = 230                                                    # yerdeki mizrak
@@ -356,7 +350,6 @@ def teklif():
     """MKR elini uzatir. A.G tutar... ve birakmaz."""
     S = Ag({"AG": (-70, 1), "MKR": (260, -1)}, 16, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     m.goz = lambda t: 1 - smooth(20, 40, t) + (smooth(FG, FG + 12, t))
     diz_(a, 0, 1, lean=26, chest=20, neck=22, rh=(20, -66, 0))
     e = yuru(m, 4, 92, 12, 62)

@@ -6,7 +6,7 @@ def duello2():
     """Kilitlenme; donerek giden tirpan geri gelirken A.G'yi sirtindan keser."""
     S = Ag({"AG": (-210, 1), "MKR": (210, -1)}, 21, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a), S.kesik(0, 9999, m, (-2, -10), (8, 4), KIR, 2.6, "belly")
+    S.kesik(0, 9999, m, (-2, -10), (8, 4), KIR, 2.6, "belly")
     silahli(a, 0), silahli(m, 0)
     kos(a, 8, -96, 5, 60), kos(m, 8, 96, 5, 60)
     t = siper(S, a, m, 30, "ust", 14)
@@ -88,7 +88,6 @@ def kopya():
     S = Ag({"MKR": (150, -1), "AG": (-170, 1), "MKR2": (150, -1), "MKR3": (150, -1), "MKR4": (150, -1)}, 22, 22)
     m, a, b, c, d = S.hep
     L = (b, c, d)
-    S.kesik(0, 9999, a)
     a.k(0, **bw.GARD[1][0])
     for f in S.hep:
         if f is not a:
@@ -147,7 +146,6 @@ def mavi():
     m, a = S.hep
     KR = [9999]
     S.koyu = lambda t: KOYU_ if t >= KR[0] else MAVI
-    S.kesik(0, 9999, a)
     m.goz = lambda t: 1
     a.k(0, **bw.GARD[1][2]), dur_(m, 0, 1)
     YUZ = lambda t: f"{min(100, int(100 * max(0, t - 20) / (KR[0] - 20)))}% complete"
@@ -257,7 +255,6 @@ def uyan():
     m, a = S.hep
     AC = [9999]
     S.koyu = lambda t: B_ if t >= AC[0] else KOYU_
-    S.kesik(0, 9999, a)
     m.goz = lambda t: 1
     a.gozr = (0xE0, 0xE0, 0x20)
     a.k(0, h=9, pitch=-90, air=1, lean=2, chest=3, neck=6, ra=(4, -99, 0), la=(20, -88, 0), rh=(6, 73, 0), lh=(-10, -72, 0))
@@ -579,3 +576,131 @@ def bitis():
     S.soz(K + 34, None, "MKR:\nWell, well...", 64, x=700, y=400)
     S.cek = [(0, dict(x=10, s=1.9)), (t + 2, dict(x=-60, s=1.35)), (K, dict(x=0, s=2.0))]
     return S.son(K + 116)
+
+
+def kacis():
+    """MKR karantinadan kacar. Son kare acik uc: A.G mizrakla ayakta, sag taraf bos."""
+    S = Ag({"AG": (-70, 1), "TK": (150, -1), "MKR": (330, -1)}, 38, 21)
+    a, k, m = S.hep
+    BX, YES, TKC = 20, (0xB4, 0xB4, 0x10), (0x80, 0x80, 0)
+    # A.G kutuyu yere birakip kalkar
+    diz_(a, 0, 1, x=-40, lean=20, chest=16, neck=16, lh=(52, -58, 0), rh=(-2, -70, 0)), a.k(12, lh=(52, -58, 0)), a.k(20, lh=(28, -58, 0))
+    dogrul(a, 22, 18)
+    t = S.soz(28, a, "It's over.", 42)
+    t = S.soz(t, k, "Is it?", 34)
+    k.k(t - 30, neck=1), k.k(t - 18, neck=18)
+    V1 = cift_(t + 2)                                           # kutu iki kez icten vurulur
+    V2, AC = V1 + 26, V1 + 52
+    a.k(t - 12, neck=1), a.k(V1 + 5, neck=18)
+    zip_ = lambda q, v, h: h * math.sin(math.pi * (q - v) / 8) if v <= q < v + 8 else 0
+    W2, H2 = 24, 46
+
+    def kutu(dr, t, n):
+        y = -zip_(t, V1, 9) - zip_(t, V2, 18)
+        g = math.radians(-9 * math.sin(math.pi * min(1, max(0, (t - V2) / 8))))
+        P = lambda u, v: (BX + u * math.cos(g) - v * math.sin(g), 4 + y + u * math.sin(g) + v * math.cos(g), 0)
+        for p, q in (((-W2, 0), (-W2, -H2)), ((-W2, -H2), (W2, -H2)), ((-W2, 0), (W2, 0))):
+            dr.seg(P(*p), P(*q), 4.5, BLACK)
+        u = smooth(AC, AC + 7, t)                               # sag kenar kapak gibi disari duser
+        w = math.radians(90 * u ** 1.5)
+        dr.seg(P(W2, 0), P(W2 + H2 * math.sin(w), -H2 * math.cos(w)), 4.5, BLACK)
+        if t < AC + 6:
+            kare(dr, P(-6, -15), 19, BLACK)
+        if t < AL:
+            kare(dr, P(-12, -36), 9, YES)
+    AL = 9999
+    S.arka_.append(kutu)
+    carp(S, V1, (BX, -30), 40, 4, stop=0), carp(S, V2, (BX, -30), 60, 7, stop=0), carp(S, AC + 6, (BX + 60, 0), 40, 5, stop=0)
+    S.pencere(V2 + 4, AC + 90, 540, 24, 290, 92, "QUARANTINE", [("MKR.EXE", 16, 56), (lambda q: "LOCKED" if q < AC + 4 else "EMPTY", 200, 56)])
+    # ikisi geri cekilir
+    for f, s in ((a, 1), (k, -1)):
+        x = f.v("x", V2)
+        kes(f, V2 + 2), f.k(V2 + 12, x=x - s * 44, lean=-4, neck=12, rh=(-10, -56, 0), lh=(34, -40, 0)), ayak(f, V2 + 2, V2 + 13, x - s * 44, s)
+    # kareler yerden kayip ileride MKR olur
+    MX = 400
+    koy(m, 1, MX, -1)
+    dur_(m, 2, 1)
+    R = m.pose(AC)
+    r = random.Random(4)
+    H = sorted({q for A, B, w, _ in UZUV for q in hucre(R[A], R[B], w * .85, 11)}, key=lambda p: -p[1] + r.uniform(0, 40))
+    N = len(H)
+    KY = [(AC + 5 + 34 * i / N, p) for i, p in enumerate(H)]
+    M0 = AC + 5 + 34 + 34
+
+    def ak(dr, t, n):
+        if AC + 5 <= t < M0:
+            for q0, p in KY:
+                u = (t - q0) / 34
+                if u <= 0:
+                    continue
+                if u < .62:                                     # yerden seke seke
+                    v = u / .62
+                    x = BX + 30 + (p[0] - BX - 30) * v
+                    y = -7 - 26 * abs(math.sin(math.pi * v * 2.5)) * (1 - v)
+                else:                                           # ayaktan basa dogru yukselir
+                    v = smooth(.62, 1, u)
+                    x, y = p[0], -7 + (p[1] + 7) * v
+                kare(dr, (x, y, 0), 10.5, BLACK)
+    S.efk.append(ak)
+    S.gizli.append((m, 0, M0 - 1))
+    # TK kenara cekilir, A.G one gecer
+    kes(k, AC + 10), k.k(AC + 20, neck=2), don(k, AC + 24, 1), gard(k, AC + 24, 9)
+    a.k(AC + 12, neck=0)
+    t = S.soz(M0 + 2, m, "Every box has a bug.", 52)
+    # once TK dalar; MKR karsilar
+    VT = cift_(M0 + 30)
+    kos(k, VT - 18, MX - 150, 5, 62)
+    S.vur(k, m, VT, "kros", "egil", w=9, bos=1)
+    L = dovus(S, VT + 1, [(m, k, "aparkat", (-100, 120, 20), 16, dict(agir=1, bw=1))])
+    kes(k, L), S.firlat(k, L + .5, -1, 130, 120, 20, 0)
+    dur_(m, L + 14, 8)
+    e = kos(a, L + 14, MX - 128, 5, 62)
+    V = cift_(e + 4)
+    S.vur(a, m, V, "kros", "geri", w=9, bos=1)
+    t = dovus(S, V + 2, [(a, m, "yuksek", "egil", 19, dict(bos=1)), (m, a, "itme", "karin", 18, dict(it=60, agir=1))])
+    kes(a, t + 14), diz_(a, t + 14, 10, lean=16), dur_(m, t + 13, 9)
+    u = S.soz(t + 18, m, "Next time, I won't come alone.", 62)
+    dogrul(a, u - 26, 16, **bw.GARD[1][0])
+    # kacar
+    don(m, u - 4, 1), p_(m, u - 2, 8, h=78, lean=24, neck=-10)
+    D = u + 10
+    S.cubuk(m, D, 1500, 14), S.gizli.append((m, D, 9999))
+    kos(a, D + 4, a.v("x", D) + 190, 5, 62)
+    z = D + 4 + 24
+    S.kalk(k, D + 12, "otur")
+    dur_(a, z, 9, lean=6, rh=(-6, -60, 0), lh=(34, -48, 0))
+    S.soz(z + 2, a, "MKR!..", 34)
+    # kutuda kalan kare: I.G
+    G = z + 44
+    don(a, G - 4, -1), dur_(a, G - 4, 8)
+    KS = G + 4                                                  # yakin cekim
+    xk = BX + 78
+    kes(a, KS), a.k(KS - .1, "l", x=a.v("x", KS)), koy(a, KS, xk, -1), diz_(a, KS + 1, 10, lean=22, chest=18, neck=18, lh=(38, -62, 0))
+    AL = KS + 34
+    el = lambda q: add(a.pose(q)["hl"], (-2, -15, 0))
+    S.efk.append(lambda dr, q, n: kare(dr, (lambda v: add(lerp((BX - 12, -32, 0), el(q), v), (0, -34 * math.sin(math.pi * v), 0)))(smooth(AL, AL + 12, q)), 10, YES) if AL <= q < SN else None)
+    SN = AL + 72
+    a.k(AL + 12, lh=(38, -62, 0)), a.k(AL + 24, lh=(44, -24, 0), neck=8, lean=10), a.k(SN - 6, lh=(44, -24, 0)), a.k(SN, lh=(38, -20, 0))
+    S.soz(AL + 14, None, "I.G:\nCatch him.", 48, x=250, y=250)
+    # TK mizraga doner
+    T = SN + 4
+    kes(k, KS), koy(k, KS, 400, -1), k.k(KS, "l", air=0, pitch=0), dur_(k, KS + .1, 1, x=400)
+    a.k(T - .1, "l", x=a.v("x", T - 1)), dogrul(a, T, 16), don(a, T + 18, 1)
+    xa = a.v("x", T + 20)
+    yuru(k, T - 2, xa + 150, 11, 62)
+    e = max(T + 24, T - 2 + 11 * round((400 - xa - 150) / 62))
+    t = S.soz(e - 14, k, "Then take me.", 44)
+    p_(a, t - 16, 10, rh=(46, -34, 0))
+    Q = t - 2
+    P = k.pose(Q)
+    HD = sorted({q for A, B, w, _ in UZUV for q in hucre(P[A], P[B], w * .85, 11)}, key=lambda p: p[1])
+    S.gizli.append((k, Q, 9999))
+    ho = a.pose(Q + 30)["hr"]
+    YL = [((*q, 0), (ho[0] + r.uniform(-5, 5), ho[1] - 138 + 222 * i / len(HD), 0), r.uniform(0, 10)) for i, q in enumerate(HD)]
+    S.efk.append(lambda dr, q, n: [kare(dr, (lambda v: add(lerp(p, g, v), (0, -30 * math.sin(math.pi * v), 0)))(smooth(Q + d, Q + d + 22, q)), 11 - 3 * smooth(Q, Q + 32, q), TKC) for p, g, d in YL] and None if Q <= q < Q + 33 else None)
+    a.k(Q + 32.9, "l", var=0), a.k(Q + 33, "l", var=1), a.k(Q + 33, sa=90, sx=46, sy=-34, iki=0), a.k(Q + 40, sa=90, sx=46, sy=-34)
+    a.k(Q + 50, sa=118, sx=16, sy=-10, lean=-4), silahli(a, Q + 52, 10)
+    S.soz(Q + 56, a, "Run, MKR.", 44)
+    F = Q + 108
+    S.cek = [(0, dict(x=30, s=1.9)), (V2 - 4, dict(x=60, s=1.75)), (AC + 14, dict(x=190, s=1.4)), (D - 14, dict(x=330, s=1.3)), (KS, dict(x=xk - 30, s=2.175)), (T, dict(x=xa + 90, s=1.7)), (Q + 34, dict(x=xa + 150, s=1.6))]
+    return S.son(F)

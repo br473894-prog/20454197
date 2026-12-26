@@ -134,11 +134,6 @@ class Ag(Grup2):
         L = (r - w / 2, 11.5 * z + 1)
         if f.etiket(t) if callable(f.etiket) else f.etiket:
             dr.yaz(s, hd[0] + L[0] * ca - L[1] * sa, hd[1] + L[0] * sa + L[1] * ca, z, BLACK if c and sum(c) > 600 else BEYAZ, rot=a)
-        if f.goz and f.goz(t) > 0:                                        # goz parlamasi: kirmizi, icte beyaz; etiketin ustunde
-            g = f.goz(t)
-            p = (hd[0] + 9 * k * d * ca + 11 * k * sa, hd[1] + 9 * k * d * sa - 11 * k * ca)
-            dr.flat((p[0] - 3 * k * d, p[1]), (p[0] + 6 * k * d, p[1] - 1.5 * k), 6 * k * g, getattr(f, 'gozr', KIR))
-            dr.flat((p[0], p[1]), (p[0] + 3 * k * d, p[1] - .8 * k), 2.4 * k * g, BEYAZ)
 
     def ozel_kol(self, dr, f, t):
         """Kopmus kolla: ayni govde, eksik parca cizilmez. kolsuz: (t0, t1, 'r'/'l')"""

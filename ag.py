@@ -94,7 +94,6 @@ def anlat():
     """MKR, A.G'nin cevresinde agir agir yurur ve anlatmaya baslar."""
     S = Ag({"AG": (40, -1), "MKR": (-190, 1)}, 3, 22)
     a, m = S.hep
-    S.kesik(0, 9999, a)
     a.k(0, **bw.GARD[1][1]), dur_(m, 0, 1)
     t = S.soz(6, a, "I.G taught me everything.", 52)
     p_(a, 10, 8, lh=(16, -16, 0)), a.k(36, lh=(16, -16, 0)), a.k(44, lh=(44, -10, 0))
@@ -114,7 +113,7 @@ def anlat():
 
 
 TUM = ["gecis", "ilk", "yumruk", "kapis", "anlat", "el", "ofke", "bulasma", "yedek", "cek", "duello", "duello2", "pencereler", "kol", "birak", "kirik", "veda", "teklif",
-       "kopya", "isiksiz", "mavi", "ic", "uyan", "esit", "kovala", "bulastir", "havada", "cizgiler", "takas", "son_yumruk", "karantina", "bitis"]
+       "kopya", "isiksiz", "mavi", "ic", "uyan", "esit", "kovala", "bulastir", "havada", "cizgiler", "takas", "son_yumruk", "karantina", "bitis", "kacis"]
 
 
 if __name__ == "__main__":

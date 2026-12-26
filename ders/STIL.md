@@ -409,4 +409,4 @@ Kurallar:
   - Karakterlere hayalet / ardil goruntu eklenmez (eski kural gecerli).
   - Teknik: `Instance.transparency` 0 opak, 255 gorunmez. `Cz2.fig_(..., tr=)` ve `pk(..., tr=)` hazir. Yumusak: son 4-6 karede 0 -> 255 `smooth` ile.
 - Kalabalik sahneler arasina bol bol yalniz ikili sahne koy (KJ-JK, MKR-I.G, siyah-beyaz).
-- Guc siralamasi tahmin edilmez: kullanicinin formdaki cevabi esas alinir.
+- Guc siralamasi tahmin edilmez: `ders/GUCLER.md` (kullanicinin form cevabi) esas alinir.

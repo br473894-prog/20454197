@@ -9,7 +9,8 @@ import random
 
 import kj_motor
 
-W, H = 1080, 720
+_AG = __import__("os").environ.get("AG")                       # AG vs MKR filmi: 854x480 (cizim 1.5 kat), 18 fps
+W, H = (1281, 720) if _AG else (1080, 720)
 kj_motor.W, kj_motor.H = W, H
 kj_motor.EFFECT = 16                                           # kullanicinin 14 figurunden sonra eklenen tek cizgi
 import sai_motor  # noqa: E402
@@ -21,10 +22,10 @@ T_TOP, T_DASH, T_GOZ, T_SER, T_UNL, T_COM, T_HALKA, T_SORU, T_INF = 2, 6, 7, 8, 
 G_, S_, B_ = 1, 2, 3                                           # zeminler: gri, siyah, beyaz
 FIG = {}                                                       # tip -> varsayilan acilar (derlemede dolar)
 CH = ("x", "h", "lean", "chest", "neck", "rh", "lh", "rf", "lf", "ra", "la", "pitch", "air")
-W0 = 712                                                       # zeminin ekrandaki y'si
+W0 = 716 if _AG else 712                                                       # zeminin ekrandaki y'si
 
 
-FPS_ = 15                                                      # hikaye zamani: Sahne.hiz birim/sn (dovus 28, sakin sahne 22)
+FPS_ = 18 if _AG else 15                                                      # hikaye zamani: Sahne.hiz birim/sn (dovus 28, sakin sahne 22)
 
 
 class Kisi(Er):
@@ -654,7 +655,7 @@ class Sahne:
             dr = Cz(Cam((x, y), s, roll=rl[0] if rl else 0, kick=(k[0], min(0, k[1]) if o.get("zy", W0) == W0 else k[1])))
             zk = self.koyu(t) if self.koyu else None
             if zk:
-                zemin_, dr.mk = zk, BEYAZ if zk == S_ else BLACK
+                zemin_, dr.mk = zk, BEYAZ if zk == S_ or _AG and zk > 4 else BLACK
             else:
                 zemin_ = zemin
             if o.get("zy", W0) != W0 and not o.get("cizgisiz"):

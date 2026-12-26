@@ -31,10 +31,11 @@ import tempfile
 from multiprocessing import Pool
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pivot_format import Animation, Figure, Segment  # noqa: E402
+from yazi_figur import coz  # noqa: E402
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -255,16 +256,24 @@ class Renderer:
                 continue
             if s.kind == 5:
                 if s.obj and s.obj[0] < len(fig.texts):
-                    txt, size = text_info(fig.texts[s.obj[0]])
-                    lines = [t for t in txt.replace("\r", "").split("\n")] or [""]
-                    L = math.dist(A, B)
-                    longest = max(1, max(len(t) for t in lines))
-                    f = self.font(max(6, L / (0.6 * longest)))
-                    m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
-                    lh = f.size * 1.15
-                    for li, t in enumerate(lines):
-                        y = m[1] + (li - (len(lines) - 1) / 2) * lh
-                        d.text((m[0], y), t, fill=col + ((a0,) if layered else ()), font=f, anchor="mm")
+                    # yazinin sol alt kosesi parcanin basinda (kullanicinin AG_VS_MKR dosyasindaki yuz etiketleri boyle oturuyor)
+                    K, nl = coz(fig.texts[s.obj[0]])
+                    kk = math.dist(A, B) / max(s.length, 1e-6)
+                    ca, sa = (B[0] - A[0]) / max(1e-6, s.length), (B[1] - A[1]) / max(1e-6, s.length)
+                    h0 = 23 * nl
+                    P = [[(A[0] + x * ca - (y - h0) * sa, A[1] + x * sa + (y - h0) * ca) for x, y in q] for q in K]
+                    if P:
+                        X, Y = [p[0] for q in P for p in q], [p[1] for q in P for p in q]
+                        x0, y0 = max(-50, int(min(X)) - 1), max(-50, int(min(Y)) - 1)
+                        w_, h_ = min(self.W * 3, int(max(X)) + 2) - x0, min(self.H * 3, int(max(Y)) + 2) - y0
+                        if w_ > 0 and h_ > 0:
+                            m = Image.new("1", (w_ * 3, h_ * 3), 0)
+                            for q in P:                        # tek-cift: harfin ici bos kalir
+                                if len(q) > 2:
+                                    n_ = Image.new("1", (w_ * 3, h_ * 3), 0)
+                                    ImageDraw.Draw(n_).polygon([((x - x0) * 3, (y - y0) * 3) for x, y in q], fill=1)
+                                    m = ImageChops.logical_xor(m, n_)
+                            (layer if layered else img).paste(col + ((a0,) if layered else ()), (x0, y0), m.convert("L").resize((w_, h_), Image.BOX))
                 continue
             if s.kind in (1, 3, 4):
                 m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)

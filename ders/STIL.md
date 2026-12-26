@@ -402,3 +402,11 @@ Kurallar:
   - Bekleyen karakter kıpırdamadan durur. Soluk alıp verme, omuz inip kalkması gibi boşta kıpırtılar eklenmez.
   - Birkaç karede bir ileri-geri giden küçük hareketler titreme gibi okunur. Zorlanma bile tek yönlü, yavaş bir itişle gösterilir.
   - Hareket her anahtarda durup kalkmamalı. `Actor(smooth=True)` ve `walk(smooth=True)` kullanılır.
+
+## Anlar (12:10) sonrasi geri bildirim: "cok guzel olmus"
+- **Efektler BAZEN saydamlasarak sonsun.** Kullanici: "vfx/efektler icin BAZEN iyi durdugunda transparency kullanmaya calis, mesela smooth sekilde transparency ile fade outlasin".
+  - Yalniz yakistigi yerde: duman, aura, savurma izi, toz, parilti kuyrugu. Her efekte degil; vurus yildizi ve siyah-beyaz kareler keskin kalir.
+  - Karakterlere hayalet / ardil goruntu eklenmez (eski kural gecerli).
+  - Teknik: `Instance.transparency` 0 opak, 255 gorunmez. `Cz2.fig_(..., tr=)` ve `pk(..., tr=)` hazir. Yumusak: son 4-6 karede 0 -> 255 `smooth` ile.
+- Kalabalik sahneler arasina bol bol yalniz ikili sahne koy (KJ-JK, MKR-I.G, siyah-beyaz).
+- Guc siralamasi tahmin edilmez: kullanicinin formdaki cevabi esas alinir.

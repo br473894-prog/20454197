@@ -255,7 +255,7 @@ class Grup(Sahne):
                     v, h = (q - G + 7) / 7, d.pose(q)["hr"]
                     a = math.radians(900 * v)
                     return dr.silah(d.silah, (x1 + (h[0] - x1) * v, -4 + (h[1] + 4) * v - 90 * math.sin(math.pi * v), 0), (math.cos(a), -math.sin(a), 0), 1 if s < 0 else -1)
-                if q > t + 3.4 and q < (G - 7 if G else t + 200):
+                if q > t + 3.4 and q < (G - 7 if G else t + getattr(self, 'yat', 200)):
                     u = min(1, (q - t - 3.4) / n)
                     a = math.radians(540 * u * s if u < 1 else (0 if s < 0 else 180))
                     dr.silah(d.silah, (p0[0] + (x1 - p0[0]) * u, (p0[1]) * (1 - u) - 160 * math.sin(math.pi * u) - 4, 0), (math.cos(a), -math.sin(a), 0), 1 if s < 0 else -1)

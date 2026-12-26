@@ -26,6 +26,6 @@ Uretim: `python3 an2.py [cikti] [sahne ...]`; `DENET=1` hata raporu.
 ## Saydam sonme (`Grup2`)
 - `soner`: figur dizisi, suresinin `bas` oranindan sonra saydamlasir. `isik`: buyurken soner. `aura`, `duman`, `iz_toz`, dash da oyle.
 - Cok parcali cizimler (savurma yayi) saydamlastirilmaz: ust uste binen uclar boncuk gibi gorunur. Tek figurler icin kullan.
-- KJ aurasi: kirmizi disi, mor ici.
+- KJ govde aurasi yalniz kirmizi; `yumruk`: elindeki kucuk alev, cok hafif mor.
 - Lambda icinde sonradan degisen degisken (`e`, `t`) baglanmali (`e=e`), yoksa efekt yanlis zamanda cikar.
 - `flas_kos`: isik hizinda kosu; bacaklar yere basmadan makas gibi acilir (basan ayakla kayiyordu).

@@ -7,7 +7,8 @@ from an_sahne6 import *  # noqa: F401,F403
 from an_sahne6 import T_SORU, T_UNL, TUR, SARI, KAHVE
 
 KIM["TK"], AD["TK"] = ((0xBE, 0xBE, 0x3C), None, 1), "TK"               # dosyada 808000; I.G ile karismasin diye acildi
-KJK, KJM = (0xD8, 0x24, 0x30), (0x58, 0x14, 0xA0)               # KJ: kirmizi disi, mor ici
+KJK, KJI = (0xD8, 0x24, 0x24), (0x86, 0x10, 0x14)               # KJ govde aurasi: yalniz kirmizi tonlari
+KJM, KJY = (0xAC, 0x12, 0x34), (0xD0, 0x1C, 0x3C)               # yumrugunda: kirmizi, COK hafif mor
 MK, IS = (0xE0, 0x18, 0x18), (0xD0, 0xD0, 0x28)
 GRIT = (0x8C, 0x8C, 0x94)
 
@@ -45,9 +46,12 @@ class Grup2(Grup):
 
     def aura(self, f, t0, t1, z=.5, col=None, cift=1):
         """Hizla buyur, sonda kuculmez: saydamlasir."""
-        ic, dis = (KJM, KJK) if f.ad == "KJ" else ((tuple(int(c * .5) for c in (col or f.col))), col or f.col)
+        ic, dis = (KJI, KJK) if f.ad == "KJ" else ((tuple(int(c * .5) for c in (col or f.col))), col or f.col)
         if sum(dis) > 700:
             ic = (0xD8, 0xD8, 0xE4)
+
+        if f.ad == "KJ":
+            self.yumruk(f, t0, t1)
 
         def fn(dr, t, n):
             if t0 <= t < t1:
@@ -57,6 +61,23 @@ class Grup2(Grup):
                 dr.pk(AURA[i], p, zz, ic, tr=min(254, 40 + tr * .85))
                 dr.pk(AURAK[i], p, zz * 1.12, dis, tr=min(254, tr))
         self.arka_.append(fn)
+
+    def yumruk(self, f, t0, t1, el=("hr", "hl"), z=.075):
+        """KJ'nin yumruk aurasi: kucuk alev; acilir, sonda saydamlasir."""
+        def fn(dr, t, n):
+            if t0 <= t < t1 and not dr.mono and not any(g is f and a <= t < b for g, a, b in self.gizli):
+                k = smooth(t0, t0 + 3, t) * (1 - smooth(t1 - 6, t1, t))
+                R, i = f.pose(t), int(t / 2) % 4
+                for h in el:
+                    p = add(R[h], (0, 9, 0))
+                    dr.pk(AURA[i], p, z * (.6 + .4 * k), KJM, tr=min(254, 255 - 175 * k))
+                    dr.pk(AURAK[i], p, z * 1.1 * (.6 + .4 * k), KJY, tr=min(254, 255 - 235 * k))
+        self.efk.append(fn)
+
+    def vur(self, a, d, t, tur, tepki="", w=6, it=None, agir=0, bos=0):
+        if a.ad == "KJ" and bw.VUR[tur][1] in ("rh", "lh"):
+            self.yumruk(a, t - w, t + 9, ("hr",) if bw.VUR[tur][1] == "rh" else ("hl",))
+        return super().vur(a, d, t, tur, tepki, w, it, agir, bos)
 
     def efekt(self, dr, e, t, n):
         if not callable(e) and e[0] == "dash":
@@ -138,7 +159,7 @@ def telefon_kir():
     kes(k, T), rahat(k, T + 2, 6, neck=16), k.k(T + 26, neck=20)
     don(k, T + 34, -1), k.k(T + 40, neck=-4, lean=-2, rh=(-24, -50, 0), lh=(26, -52, 0))
     A = T + 36
-    S.aura(k, A, A + 58, .75), S.dongu(A + 10, A + 46, ELEK, lambda t: (20, 0, 0), .6, KJM, 3)
+    S.aura(k, A, A + 58, .75), S.dongu(A + 10, A + 46, ELEK, lambda t: (20, 0, 0), .6, KJK, 3)
     carp(S, cift_(A + 6), (20, 0), 1, 9, stop=0)
     for q in range(6):
         j.k(A + 6 + q * 3, h=(84, 89)[q % 2], lean=-6, neck=(-10, -4)[q % 2], rh=(30, 0, 0), lh=(36, -6, 0))
@@ -692,6 +713,7 @@ def seri20():
     V = cift_(e + 48)
     for f, s in ((k, 1), (j, -1)):
         kes(f, V - 16), f.k(V - 6, rh=(-46, -10, 0), lean=-14, h=78), f.k(V - 6, x=-s * 180), ayak(f, V - 15, V - 7, -s * 180, s, 40), f.k(V, "hit", rh=(76, 0, 0)), f.k(V, lean=24, h=84)
+    S.yumruk(k, V - 18, V + 14, ("hr",), .12)
     TK_.append(V), TJ.append(V)
     SON[0] = V
     carp(S, V, (0, -130), 230, 28, bw=6, stop=3)
@@ -908,6 +930,7 @@ def mkrkj():
             kes(f, t - 4)
             f.k(t - 3.5, air=1 if h > 100 else 0, ra=(-24, -80, 0), la=(26, -60, 0))
             f.k(t - 2, rh=(-24, -26, 0), lean=-4), f.k(t, "hit", rh=(77, 5, 0)), f.k(t, lean=15, neck=-8, x=x + d * 97)
+        S.yumruk(k, t - 4, t + 8, ("hr",), .11)
         carp(S, t, (x, -h - 66), 110 + 20 * n, 12 + 3 * n, stop=2, bw=(1, 0, 2, 5)[n])
         S.isik(t, (x, -h - 66, 0), 1.1 + .3 * n, KJK if n % 2 else MK, 12), S.isik(t + 1, (x, -h - 66, 0), .7 + .2 * n, KJM, 12)
         t += 17
@@ -926,6 +949,7 @@ def mkrkj():
     m.touch(V, V + 30, "rh", lambda q: hk, 2), k.touch(V, V + 30, "rh", lambda q: hm, 2)
     carp(S, V, (c, -180), 260, 30, bw=8, stop=4), S.isik(V, (c, -180, 0), 2.8, KJK, 18), S.isik(V + 1, (c, -180, 0), 1.8, KJM, 18)
     S.duman(V + 2, c - 300, 1.2), S.duman(V + 2, c + 300, 1.2)
+    S.yumruk(k, V - 8, V + 34, ("hr",), .12)
     m.k(V + 4, neck=-26), k.k(V + 4, neck=-26), m.k(V + 28, neck=-26), k.k(V + 28, neck=-26)
     # kipirdamazlar... telefon calar
     Z = V + 32
@@ -1046,6 +1070,7 @@ def sinek():
         a = cift_(a)
         k.k(a - 5, rh=(-34, -10, 0), lean=-6), k.k(a, "hit", rh=(66, 46, 0) if d > 0 else (-60, 50, 0)), k.k(a, lean=14 * d), k.k(a + 9, rh=(20, -50, 0), lean=4)
         p = add(k.pose(a)["hr"], (0, 0, 0))
+        S.yumruk(k, a - 6, a + 10, ("hr",), .1)
         carp(S, a, p, 50 + 20 * n, 8 + 4 * n, d, bw=(0, 2, 3)[n])
         S.soner(a, [291, 289, 291, 289], (p[0] + d * 260, p[1], 0), 1.5 + .4 * n, KJK, 3, 0), S.isik(a, p, .6 + .3 * n, KJM, 10)
         carp(S, cift_(a + 14), (x + d * 120, 0), 1, 12, stop=0), S.duman(a + 14, x + d * 120, .8)

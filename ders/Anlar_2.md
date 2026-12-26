@@ -12,15 +12,15 @@ Uretim: `python3 an2.py [cikti] [sahne ...]`; `DENET=1` hata raporu.
 | sinek | 648-794 |
 | tk | 795-924 |
 | rejen | 925-1059 |
-| yaris | 1060-1194 |
-| duvar_ | 1195-1382 |
-| igjk | 1383-1527 |
-| seri20 | 1528-1688 |
-| flas | 1689-1846 |
-| ikiye1 | 1847-2063 |
-| mkrjk | 2064-2205 |
-| virus | 2206-2376 |
-| mkrkj | 2377-2675 |
+| yaris | 1060-1192 |
+| duvar_ | 1193-1380 |
+| igjk | 1381-1525 |
+| seri20 | 1526-1686 |
+| flas | 1687-1844 |
+| ikiye1 | 1845-2061 |
+| mkrjk | 2062-2203 |
+| virus | 2204-2374 |
+| mkrkj | 2375-2675 |
 | mezar | 2676-2889 |
 
 ## Saydam sonme (`Grup2`)
@@ -28,3 +28,4 @@ Uretim: `python3 an2.py [cikti] [sahne ...]`; `DENET=1` hata raporu.
 - Cok parcali cizimler (savurma yayi) saydamlastirilmaz: ust uste binen uclar boncuk gibi gorunur. Tek figurler icin kullan.
 - KJ aurasi: kirmizi disi, mor ici.
 - Lambda icinde sonradan degisen degisken (`e`, `t`) baglanmali (`e=e`), yoksa efekt yanlis zamanda cikar.
+- `flas_kos`: isik hizinda kosu; bacaklar yere basmadan makas gibi acilir (basan ayakla kayiyordu).

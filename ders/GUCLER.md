@@ -21,6 +21,7 @@ Sira (zayiftan gucluye): **White < Black < I.G < JK < MKR < KJ**. Yeto: I.G ile 
 - **KJ:** yumruklarinda **kirmizi-mor karisimi aura**. Ulti: KJ's 20/21 Series, 20-20-20 Dropkick, Five Seasons, Unlimited Flex Works.
   Telefonunun kirilmasina cok sinirlenir.
 - **TK:** I.G'nin ablasi VE mizragi: mizraktan insana donusebilir. Ikisi birlikte guclu.
+  Animasyonda rengi BEBE3C (dosyasindaki 808000, I.G'nin 646400'u ile karisiyordu).
 
 ## Teke tek
 Black > White. MKR, I.G, JK, KJ hepsi Black ve White'i yener. MKR > I.G. MKR > JK. JK > I.G. KJ > I.G. KJ > JK.

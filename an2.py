@@ -6,7 +6,7 @@ import an
 from an_sahne6 import *  # noqa: F401,F403
 from an_sahne6 import T_SORU, T_UNL, TUR, SARI, KAHVE
 
-KIM["TK"], AD["TK"] = ((0x80, 0x80, 0), None, 1), "TK"
+KIM["TK"], AD["TK"] = ((0xBE, 0xBE, 0x3C), None, 1), "TK"               # dosyada 808000; I.G ile karismasin diye acildi
 KJK, KJM = (0xD8, 0x24, 0x30), (0x58, 0x14, 0xA0)               # KJ: kirmizi disi, mor ici
 MK, IS = (0xE0, 0x18, 0x18), (0xD0, 0xD0, 0x28)
 GRIT = (0x8C, 0x8C, 0x94)
@@ -88,6 +88,28 @@ class Grup2(Grup):
         carp(self, cift_(t + 7), (p[0] + 20, 0), 40, 14)
         self.duman(t + 7, p[0], .4)
         return fn
+
+
+def flas_kos(S, f, t, x1, v=50, iz=1):
+    """Isik hizinda kosu: ayak yere basmaz (kaymaz), bacaklar kare kare makas gibi acilir; arkasinda sonen iz."""
+    kes(f, t)
+    x0, s = f.v("x", t), yon(f, t)
+    e = t + abs(x1 - x0) / v
+    A, B = ((-52, -72, 0), (50, -66, 0)), ((44, -58, 0), (-46, -80, 0))
+    f.k(t, "l", air=1, ra=A[0], la=A[1])
+    q, n = t, 0
+    while q < e:
+        q, n = q + 2, n + 1
+        r_, l_ = (A, B)[n % 2]
+        g = 1 if n % 2 else -1
+        f.k(q, "l", ra=r_, la=l_, rh=(-40 * g, -30, 0), lh=(40 * g, -30, 0), h=94 + 3 * g)
+    f.k(t + 1.5, lean=30, chest=10, neck=-18)
+    f.k(t, "l", x=x0), f.k(e, "l", x=x1)
+    if iz:
+        d = 1 if x1 > x0 else -1
+        for u in range(int(t) + 3, int(e), 5):
+            S.efk.insert(0, ("dash", u, f.v("x", u) - d * 170, -100, (0xF0, 0xF0, 0xFF)))
+    return e
 
 
 def telefon_kir():
@@ -485,8 +507,9 @@ def ikiye1():
         S.gizli[a] = (t_, S.gizli[a][1], t)
         koy(t_, t - 1, x, d, h=h, zem=0), S.isik(t - 1, (x, -h - 40, 0), .8, IS, 10)
         i.k(t - .5, "l", var=1), i.k(t, "l", var=0)
+    S.isim(3, m, 26), S.isim(3, i, 26), S.isim(3, t_, 26)
     kos(i, 6, 20, 4, 80), kos(m, 8, 150, 4, 70), kos(t_, 6, -110, 4, 80)
-    t = S.seri(i, m, 24, [("kros", "blok"), ("jab", "blok"), ("karin",)], 11)
+    t = S.seri(i, m, 24, [("kros", "blok"), ("jab", "yuz", dict(it=6)), ("karin",)], 11)
     mizrak(t + 5, 1)
     t = S.sav(i, m, cift_(t + 20), "yan", 8, it=40)
     t = S.sav(i, m, cift_(t + 16), "ust", 8, it=30)
@@ -568,7 +591,7 @@ def yaris():
     ust(S, G + 14, j, T_SORU, 10) if 0 else None
     for n in range(4):                                           # hizli turlar
         kes(b, t)
-        e = kos(b, t, 640, 2.4, 120)
+        e = flas_kos(S, b, t, 640)
         S.iz_toz(t, b.v("x", t) + 20, 1, .22)
         TB.append(t + (FX - b.v("x", t)) / (640 - b.v("x", t)) * (e - t))
         t = e + 2
@@ -588,7 +611,7 @@ def yaris():
     TJ.append(Z + 26)
     # beyaz son tura girer, JK'yi gorur, takilir
     kes(b, t), b.k(t, "l", x=-640)
-    e = kos(b, Z + 18, 60, 2.6, 100)
+    e = flas_kos(S, b, Z + 18, 60, 42)
     ust(S, e - 8, b, T_UNL, 10)
     kes(b, e), b.k(e + 1, air=0), b.k(e + 2, air=1, ra=(-40, -70, 0), la=(-10, -90, 0), rh=(50, 40, 0), lh=(56, 20, 0)), b.k(e, pitch=0)
     H_ = cift_(e + 12)
@@ -848,8 +871,13 @@ def mkrkj():
     t = S.sav(m, k, t, "yan", 7, "egil", bos=1)
     t = S.vur(k, m, cift_(t + 11), "karin", "karin", w=6, it=20)
     t = S.sav(m, k, cift_(t + 18), "ust", 8, "adim", bos=1)
-    t = S.vur(k, m, cift_(t + 13), "kroki", "yuz", w=6, it=50)
-    t = S.vur(k, m, t + 12, "donen", (170, 130, 14), w=7, agir=1)
+    t = S.vur(k, m, cift_(t + 13), "kroki", "yuz", w=6, it=16)
+    t = S.vur(k, m, t + 16, "donen", (170, 130, 14), w=8, agir=1)
+    k.k(t, x=k.v("x", t) + 18 * yon(k, t)), k.k(t + 2, x=k.v("x", t))      # ayak yuze tam deger
+    S.hata = [q for q in S.hata if q[0] != t]
+    f_, p_ = k.pose(t)["fr"], next(h[1] for h in S.hits if h[0] == t)
+    if math.dist(f_, S.hedef(k, m, t, "yuz")) > 9:
+        S.hata.append((t, "rf", round(math.dist(f_, S.hedef(k, m, t, "yuz")))))
     S.bw[t] = 2
     # tirpani birakir
     e = S.kalk(m, t + 26, "kip")

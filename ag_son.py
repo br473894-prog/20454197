@@ -19,7 +19,7 @@ def duello2():
         kes(f, K - 8)
         f.k(K, x=xo - s * 62, h=80, lean=22, chest=10, neck=-10, sa=74 if s > 0 else 106, sx=40, sy=-4, iki=1), ayak(f, K - 8, K, xo - s * 62, s, 40)
     carp(S, cift_(K), (xo, -150), 50, 6)
-    S.soz(K + 6, m, "He begged at the end.", 46)
+    S.soz(K + 6, m, "She begged at the end.", 46)
     for n, d in enumerate((10, -14, 8)):                         # guc bir ona bir buna gecer; ayaklar yerinde
         for f, s in ((a, 1), (m, -1)):
             f.k(K + 14 + n * 14, x=xo - s * 62 + d, lean=22 + s * d * .5)
@@ -57,7 +57,7 @@ def duello2():
     kes(a, Y), a.k(Y + 4, lean=36, chest=18, neck=-14, h=78, x=xa + 26), a.k(Y + 14, x=xa + 40, h=50, lean=30, chest=16, neck=12, sa=90, sx=30, sy=-10, iki=0)
     a.k(Y, rf=(xa - 30, 0, 0), lf=(xa + 30, 0, 0)), a.k(Y + 6, lf=(xa + 54, -8, 0)), a.k(Y + 11, lf=(xa + 72, 0, 0)), a.k(Y + 14, rf=(xa - 16, 0, 0))
     m.k(DON - .1, "l", var=0), m.k(DON, "l", var=1), m.k(DON, sa=150, rh=(60, -10, 0), sx=60, sy=-10), m.k(DON + 6, sx=20, sy=-20, sa=120, lean=-4), m.k(DON - 8, lean=8)
-    S.soz(DON + 4, m, "He did not teach you enough.", 54)
+    S.soz(DON + 4, m, "She did not teach you enough.", 54)
     # yukaridan bitirmek ister; A.G dizinin ustunde mizragiyla tutar
     e = yuru(m, DON + 26, a.v("x", DON) + 176, 9, 60, sa=120)
     V = cift_(max(e, DON + 52) + 12)
@@ -66,7 +66,7 @@ def duello2():
     c = add(a.pose(V)["chest"], (30, -46, 0))
     S.hits.append((V, c, 80, 9, -1)), S.stops.__setitem__(V, 2)
     kes(m, V + 5), m.k(V + 12, lean=22, h=80, sx=40, sy=-8), m.k(V + 34, lean=24, h=78)
-    S.soz(V + 10, a, "He taught me one thing.", 48)
+    S.soz(V + 10, a, "She taught me one thing.", 48)
     # iter ve kalkarken mizragin sapiyla cenesine
     Z = cift_(V + 62)
     a.k(V + 48, h=42, sy=30), a.k(V + 56, h=78, sy=60, lean=0), kes(m, V + 50), m.k(V + 58, lean=-12, h=92, sa=80, sx=6, sy=10)
@@ -452,7 +452,7 @@ def son_yumruk():
     S.aura(a, q + 2, V + 10, .36, (0xC0, 0xC0, 0x18))
     ayak(a, q - 4, q + 8, x0, -1, 32)
     xv = xm + 104
-    S.soz(q + 2, a, "Hips. Then arm." if 0 else "This one is his.", 28, x=60, y=170)
+    S.soz(q + 2, a, "Hips. Then arm." if 0 else "This one is hers.", 28, x=60, y=170)
     a.k(V, "hit", rh=(77, 5, 0)), a.k(V, lean=22, chest=10, neck=-10, h=86, x=xv), a.k(q + 25, x=x0)
     a.k(q + 26, lf=(x0 - 32, 0, 0), rf=(x0 + 32, 0, 0)), a.k(V - 4, lf=((x0 + xv) / 2 - 40, -12, 0)), a.k(V - 1, lf=(xv - 44, 0, 0)), a.k(V, rf=(x0 + 32, 0, 0) if x0 - xv < 60 else (xv + 60, 0, 0))
     P = add(m.pose(V)["head"], (22, 2, 0))
@@ -561,9 +561,9 @@ def bitis():
     KY = [((MX + r.uniform(-5, 5), Y0 + 84 - 222 * n / len(HD), 0), (*q, 0), r.uniform(0, 12)) for n, q in enumerate(HD)]
     S.efk.append(lambda dr, t, n: [kare(dr, (lambda u: add(lerp(p, q, u), (0, -40 * math.sin(math.pi * u), 0)))(smooth(KD + g, KD + g + 26, t)), 8 + 3 * smooth(KD, KD + 36, t), c) for p, q, g in KY] and None if KD <= t < KD + 40 else None)
     k.k(KD + 40, neck=14), k.k(KD + 54, neck=0)
-    t = S.soz(KD + 58, k, "Where is he?", 42)
+    t = S.soz(KD + 58, k, "Where is she?", 42)
     a.k(t - 30, neck=6), a.k(t - 20, neck=1), a.k(t - 6, neck=18), a.k(t - 6, lh=(17, -68, 0))
-    t = S.soz(t + 2, a, "He stayed. To hold the door.", 60)
+    t = S.soz(t + 2, a, "She stayed. To hold the door.", 60)
     a.k(t - 10, neck=18), a.k(t + 10, neck=2)
     k.k(t - 24, neck=0), k.k(t - 10, neck=22), k.k(t + 16, neck=22), k.k(t + 28, neck=0)
     t = S.soz(t + 12, k, "Then we guard it.", 50)

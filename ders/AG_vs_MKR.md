@@ -3,6 +3,7 @@
 Kullanicinin 29 karesi (87 goruntu) basta aynen durur; ham dosyasi repoya KONMAZ (`AG_KAYNAK` ile yol verilir).
 Istek: "garip movement ve asiri garip hizli hareket olmasin", "ai durmasin", "en az 10 dk", sonra: **"tum gercek savas, komik sahneler degil"**.
 
+- **I.G ve A.G kiz:** repliklerde she/her (MKR icin he).
 - Uret: `python3 ag.py [cikti] [sahne ...]` (DENET=1 hata listesi). Motor `ag_motor.py`; sahneler `ag.py`, `ag_ani.py`, `ag_dovus.py`, `ag_ek.py`, `ag_son.py`.
 - Cizim 1281x720'de, kayitta 2/3. Cekimde s=2.175 kullanicinin figur boyudur (1.45).
 - Yazilar `yazi_figur.py`: Pivot'un gercek Arial yazi nesnesi (tur 5), Pivot'ta duzenlenebilir. **Yazinin sol ALT kosesi parcanin basindadir.** Olculer kullanicinin yazisiyla 0.4 px icinde ayni.

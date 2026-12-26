@@ -145,7 +145,7 @@ def veda():
     # hasta kol A.G'ye uzanir
     i.k(t, lh=(66, 4, 0)), p_(i, t + 4, 16, rh=(74, 0, 0), lean=20), i.k(t + 24, lh=(40, -20, 0))
     a.k(t + 12, lean=-6), a.k(t + 22, x=-122, lean=-10), ayak(a, t + 12, t + 22, -122, 1)
-    S.soz(t + 8, None, "MKR:\nGive me the boy.", 48, x=780, y=200)
+    S.soz(t + 8, None, "MKR:\nGive me the girl.", 48, x=780, y=200)
     # obur eliyle indirir
     q = t + 40
     i.k(q, rh=(74, 0, 0), lh=(40, -20, 0)), i.k(q + 14, rh=(30, -64, 0), lh=(28, -58, 0), lean=22, neck=6)

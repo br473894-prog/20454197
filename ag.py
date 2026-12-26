@@ -49,7 +49,7 @@ def ilk():
     m, a = S.hep
     S.kesik(0, 9999, a)
     a.k(0, **bw.GARD[1][0]), dur_(m, 0, 1)
-    S.soz(6, m, "Show me what he taught you.", 52)
+    S.soz(6, m, "Show me what she taught you.", 52)
     p_(m, 14, 9, lh=(52, -20, 0)), m.k(28, lh=(52, -20, 0)), m.k(31, lh=(46, -4, 0)), m.k(34, lh=(52, -20, 0)), m.k(46, lh=(18, -66, 0))
     # A.G yaklasir: iki temkinli adim, sonra kosu
     kos(a, 58, -20, 5, 60)
@@ -98,7 +98,7 @@ def anlat():
     a.k(0, **bw.GARD[1][1]), dur_(m, 0, 1)
     t = S.soz(6, a, "I.G taught me everything.", 52)
     p_(a, 10, 8, lh=(16, -16, 0)), a.k(36, lh=(16, -16, 0)), a.k(44, lh=(44, -10, 0))
-    t = S.soz(t, m, "Everything? Did he tell you\nabout the hand?", 66)
+    t = S.soz(t, m, "Everything? Did she tell you\nabout the hand?", 66)
     jest(m, t - 56, "avuc", 8, 26)
     # yuruyup arkasina gecer
     e = yuru(m, t - 6, 250)
@@ -106,9 +106,9 @@ def anlat():
     a.k(t + 20, neck=8)
     u = S.soz(t + 8, a, "What hand?", 40)
     dur_(m, e, 8)
-    u = S.soz(max(u, e) + 4, m, "The one he offered me.", 50)
+    u = S.soz(max(u, e) + 4, m, "The one she offered me.", 50)
     don(m, u - 18, -1), dur_(m, u - 18, 8), p_(m, u - 8, 9, lh=(62, -20, 0), lean=4)
-    S.soz(u + 4, m, "The one that killed him.", 58)
+    S.soz(u + 4, m, "The one that killed her.", 58)
     S.cek = [(0, dict(x=-70, s=1.9)), (t - 6, dict(x=40, s=1.55)), (u - 2, dict(x=170, s=2.175))]
     return S.son(u + 66)
 

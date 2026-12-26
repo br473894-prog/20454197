@@ -23,6 +23,9 @@ Sira (zayiftan gucluye): **White < Black < I.G < JK < MKR < KJ**. Yeto: I.G ile 
 - **TK:** I.G'nin ablasi VE mizragi: mizraktan insana donusebilir. Ikisi birlikte guclu.
   Animasyonda rengi BEBE3C (dosyasindaki 808000, I.G'nin 646400'u ile karisiyordu).
 
+- **I.G ve A.G KIZ** (TK da abla). Ingilizce repliklerde she/her. MKR erkek (he) kullanildi, kullanici aksini soylemedi.
+- **A.G:** I.G'nin soyu / guclu hali. Rengi 371619.
+
 ## Teke tek
 Black > White. MKR, I.G, JK, KJ hepsi Black ve White'i yener. MKR > I.G. MKR > JK. JK > I.G. KJ > I.G. KJ > JK.
 **MKR - KJ berabere**; MKR gercek gucunu acarsa KJ ona yenilebilir.

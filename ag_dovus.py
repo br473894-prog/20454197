@@ -8,7 +8,7 @@ def yumruk():
     m, a = S.hep
     S.kesik(0, 9999, a)
     dur_(m, 0, 1), a.k(0, **bw.GARD[1][0])
-    S.soz(4, m, "So. He left something behind.", 58)
+    S.soz(4, m, "So. She left something behind.", 58)
     p_(m, 44, 10, **bw.GARD[0][1])
     kos(m, 66, -60, 5, 60), kos(a, 66, 60, 5, 60)
     t = dovus(S, 74, [(a, m, "jab", "blok", 12), (a, m, "kros", "blok", 12), (m, a, "karin", "karin", 15), (m, a, "dirsek", "yuz", 13), (a, m, "yuksek", "egil", 17, dict(bos=1)),
@@ -39,7 +39,7 @@ def ofke():
     S.kesik(0, 9999, a)
     a.k(0, neck=22, lh=(14, -66, 0)), dur_(m, 0, 1)
     p_(a, 14, 10, rh=(-14, -54, 0), lh=(20, -50, 0)), a.k(30, neck=22)
-    S.soz(10, a, "He trusted you.", 46)
+    S.soz(10, a, "She trusted you.", 46)
     a.k(44, neck=-2)
     S.soz(56, m, "And you will too.", 42)
     kos(a, 92, -4, 4, 74)
@@ -75,7 +75,7 @@ def ofke():
     kes(a, G), a.k(G + 4, neck=-18, lean=-4), a.k(G + 8, rh=(30, 0, 0), lh=(34, 6, 0))
     a.k(G + 10, "l", air=0), a.k(G + 11, "l", air=1, ra=(-8, -92, 0), la=(10, -92, 0)), a.k(G + 24, h=112, lean=-2, ra=(-10, -96, 0), la=(8, -97, 0)), m.k(G + 24, h=97, lean=-4, chest=-2)
     a.k(G + 52, h=112)
-    S.soz(G + 14, m, "Do you know how he died?", 46)
+    S.soz(G + 14, m, "Do you know how she died?", 46)
     # A.G iki ayagiyla iter, ayrilir
     V = cift_(G + 62)
     a.k(V - 8, ra=(30, -44, 0), la=(36, -40, 0), lean=10), a.k(V, "hit", ra=(64, -50, 0), la=(66, -44, 0)), a.k(V, lean=-20)
@@ -95,7 +95,7 @@ def cek():
     a, m = S.hep
     S.kesik(0, 9999, a)
     a.k(0, neck=16), dur_(m, 0, 1)
-    t = S.soz(6, a, "He gave me his sister.", 52)
+    t = S.soz(6, a, "She gave me her sister.", 52)
     H = 40
     p_(a, H, 12, rh=(58, 10, 0), neck=-4)
     a.k(H + 30, rh=(58, 10, 0))
@@ -149,7 +149,7 @@ def duello():
     # ayrilirlar; MKR yarasina bakar
     silahli(m, t + 16, 9), m.k(t + 34, neck=22), m.k(t + 58, neck=22), m.k(t + 68, neck=-4)
     silahli(a, t + 14, 8)
-    q = S.soz(t + 30, m, "You cut like him.", 46)
+    q = S.soz(t + 30, m, "You cut like her.", 46)
     # MKR tirpani cevirir: iki tam tur, sonra uc agir savurma
     A = q + 2
     sg = 1 if yon(m, A) > 0 else -1
@@ -227,10 +227,10 @@ def kol():
     S.efk.append(lambda dr, t, n: [kare(dr, (om[0] + vx * (t - C), min(-4, om[1] - vy * (t - C) + .55 * (t - C) ** 2), 0), b, BLACK, min(254, 255 * smooth(C + 24, C + 60, t))) for vx, vy, b in DM] and None if C <= t < C + 60 else None)
     m.k(C + 4, lean=22, chest=16, neck=14, h=84, lh=(10, -30, 0), x=xm + 0), m.k(C + 12, lh=(4, -14, 0), h=80), m.k(C + 40, lh=(4, -14, 0), h=80, lean=22)
     silahli(a, C + 12, 11, x=x1 + s * 96), ayak(a, C + 12, C + 24, x1 + s * 96, -s, 30)
-    S.soz(C + 26, a, "He told me where to cut.", 54)
+    S.soz(C + 26, a, "She told me where to cut.", 54)
     # sessizlik; MKR doner, kol karelerden buyur
     don(m, C + 62, s), m.k(C + 72, h=96, lean=0, chest=0, neck=0, lh=(18, -66, 0)), ayak(m, C + 62, C + 72, xm, s)
-    S.soz(C + 78, m, "Did he tell you it grows back?", 58)
+    S.soz(C + 78, m, "Did she tell you it grows back?", 58)
     m.k(C + 70, "l", rh=(56, 6, 0)), m.k(C + 130, rh=(56, 6, 0)), m.k(C + 122, rh=(56, 6, 0))
     yol = lambda v: (lambda R: lerp(R["chest"], R["er"], v * 2) if v < .5 else lerp(R["er"], R["hr"], v * 2 - 1))(m.pose(C + 118))
     S.topla(C + 86, 36, yol, BLACK, 60, 150, 9)
@@ -269,7 +269,7 @@ def birak():
     kes(m, V - 5), m.k(V - 1, lean=-4, h=94, x=xm), m.k(V + 38, lean=-4)
     carp(S, V, uc_(V), 40, 6, s, stop=2)
     a.k(V + 12, lean=28, h=80), a.k(V + 22, lean=24), a.k(V + 38, lean=28)
-    S.soz(V + 8, m, "This is what killed him?", 44)
+    S.soz(V + 8, m, "This is what killed her?", 44)
     # ceker, yumruklar; mizrak elinden cikar
     W_ = cift_(V + 54)
     a.k(V + 46, x=xm - s * 124, lean=16, h=90), ayak(a, V + 40, V + 47, xm - s * 124, s)
@@ -360,7 +360,7 @@ def teklif():
     m.goz = lambda t: 1 - smooth(20, 40, t) + (smooth(FG, FG + 12, t))
     diz_(a, 0, 1, lean=26, chest=20, neck=22, rh=(20, -66, 0))
     e = yuru(m, 4, 92, 12, 62)
-    t = S.soz(e - 26, m, "You punch like him. You lose like him.", 72)
+    t = S.soz(e - 26, m, "You punch like her. You lose like her.", 72)
     t = S.soz(t, m, "This is your last chance, A.G.\nJoin me.", 74)
     p_(m, t - 48, 12, lh=(62, -46, 0), lean=14, chest=6), m.k(t + 70, lh=(62, -46, 0), lean=14)
     u = S.soz(t, m, "Together... We can be powerful.", 62)
@@ -376,7 +376,7 @@ def teklif():
     # kaldirir... A.G birakmaz
     dogrul(a, q - 26, 18, rh=(50, -20, 0), lean=4), a.k(q + 2, x=-40), a.k(q - 4, neck=-2)
     m.k(q - 26, lean=14), m.k(q - 6, lean=2, chest=2, h=97, lh=(58, -20, 0)), m.k(q + 36, lh=(58, -20, 0))
-    q = S.soz(q + 4, a, "He told me about the hand.", 52)
+    q = S.soz(q + 4, a, "She told me about the hand.", 52)
     m.k(q - 18, neck=0), m.k(q - 8, neck=-10, lean=-6), m.k(q - 2, neck=-10, lean=-6)
     # cekip kafa atar
     V = cift_(q + 8)

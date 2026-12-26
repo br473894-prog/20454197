@@ -272,12 +272,12 @@ def bulastir():
     G = V + 68
     a.k(G, "hit", rh=(8, 6, 0)), a.k(G, neck=-20, lean=-8, h=92), a.k(G + 8, lh=(12, -2, 0), h=84, lean=-10, neck=-22), a.k(G + 22, lean=-2)
     d = diz_(a, G + 24, 12, rh=(8, 6, 0), lh=(12, -2, 0), lean=4, neck=-16)
-    S.soz(G + 14, m, "Just like him.", 44)
+    S.soz(G + 14, m, "Just like her.", 44)
     yuru(m, G + 24, m.v("x", G + 20) + 40, 11, 40)
     K = d + 34
     KAR[0] = K
     a.k(K - 14, rh=(8, 6, 0), lh=(12, -2, 0), neck=-16), a.k(K - 4, neck=16, lean=16, chest=16), a.k(K + 2, neck=-14, lean=0, chest=-4, rh=(-40, -40, 0), lh=(-34, -46, 0))
-    S.soz(K - 16, a, "I'm NOT him.", 40, z=1.7, x=800, y=250)
+    S.soz(K - 16, a, "I'm NOT her.", 40, z=1.7, x=800, y=250)
     S.aura(a, K, K + 90, .36, (0xC0, 0xC0, 0x18))
     o = a.pose(K)["chest"]
     r = random.Random(5)
@@ -401,7 +401,7 @@ def isiksiz():
     GOZ.append((T2 - 9, T2 + 12))
     don(a, T2 - 4, -1)
     S.vur(m, a, T2, "karin", "karin", w=8, it=40)
-    S.soz(T2 + 12, None, "MKR:\nHe was blind too.", 48, x=720, y=200)
+    S.soz(T2 + 12, None, "MKR:\nShe was blind too.", 48, x=720, y=200)
     # A.G durur, ellerini indirir, dinler
     L_ = T2 + 26
     dur_(a, L_, 12), a.k(L_ + 24, neck=18), a.k(L_ + 60, neck=18)
@@ -478,9 +478,9 @@ def takas():
         f.k(t + 12, x=x + s * 1, lean=28, chest=16, neck=2, h=84, rh=(6, -70, 0), lh=(20, -66, 0))
         ayak(f, t, t + 12, x - s * 4, s, 34)
     carp(S, cift_(t + 12), (0, -164), 26, 3, stop=0)
-    u = S.soz(t + 20, m, "He fell. So will you.", 50)
+    u = S.soz(t + 20, m, "She fell. So will you.", 50)
     a.k(u - 6, neck=2), a.k(u + 6, neck=-8, lean=24)
-    u = S.soz(u + 2, a, "He fell so I could stand.", 58)
+    u = S.soz(u + 2, a, "She fell so I could stand.", 58)
     # iterek ayrilirlar
     P = cift_(u + 6)
     for f, s in ((m, 1), (a, -1)):

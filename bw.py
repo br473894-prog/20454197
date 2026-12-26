@@ -581,9 +581,9 @@ class Sahne:
             for e, c in ((11, dr.mono[1]), (0, dr.mono[0])):
                 dr.fgovde(R, c, e)
             return
-        adam(dr, R, f.col, 0 if f is self.K else 1 if f is self.W else 10 + self.ek.index(f) if f in self.ek else 9, f.v("olc", t))
+        adam(dr, R, f.col, 0 if f is self.K else 1 if f is self.W else 10 + self.ek.index(f) if f in self.ek else 9, f.v("olc", t), getattr(f, "tip", 1))
         if "sil" in R:
-            silah(dr, f.silah, *R["sil"][:2])
+            silah(dr, f.silah, *R["sil"][:2]) if f.silah in ("u", "s") else dr.silah(f.silah, *R["sil"])
             c = f.col
             for n in "rl" if f.v("iki", t) > .5 else "r":
                 dr.seg(R["s" + n], R["e" + n], 14, c)
@@ -596,7 +596,7 @@ class Sahne:
         for i, (a, o) in enumerate(L):
             b = L[i + 1][0] if i + 1 < len(L) else end + 1
             X, Y = [], []
-            F = {"K": [self.K], "W": [self.W]}.get(o.get("kim"), [self.K, self.W])
+            F = o["kim"] if isinstance(o.get("kim"), list) else {"K": [self.K], "W": [self.W]}.get(o.get("kim"), [self.K, self.W])
             for t in range(int(a), int(b), 3):
                 for f in F:
                     R = f.pose(t)
@@ -661,7 +661,8 @@ class Sahne:
                 dr.seg((-6000, 9, 0), (6000, 9, 0), 4, dr.mk)
             z_ = zemin_
             for fn in self.arka_:
-                z_ = fn(dr, t, n) or z_
+                q_ = fn(dr, t, n)
+                z_ = q_ if isinstance(q_, int) and q_ else z_
             for f in self.sira(t):
                 self.ciz(dr, f, t)
             for t_, p, z, amp, sg in self.hits:
@@ -792,13 +793,15 @@ class Cz(Cizim):
         sade.shade = o
 
 
-def adam(dr, R, col, no, olc=1.0):
+def adam(dr, R, col, no, olc=1.0, tip=1):
     """Eklemlerden yerlesik cop adam."""
     P = {k: dr.cam.scr(R[k]) for k in ("hip", "belly", "chest", "head", "er", "hr", "el", "hl", "kr", "fr", "kl", "fl")}
     g = lambda a, b: math.atan2(P[b][1] - P[a][1], P[b][0] - P[a][0])
     n = g("chest", "head")
     A = [g("hip", "belly"), g("belly", "chest"), n, n + math.pi, g("chest", "er"), g("chest", "el"), g("er", "hr"), g("el", "hl"), g("hip", "kr"), g("hip", "kl"), g("kr", "fr"), g("kl", "fl")]
-    dr.items.append(Instance(no, 1, A, *P["hip"], dr.cam.f / 6000 * olc, bytes(col) + b"\xff", 0))
+    if tip > 1:                                                # KJ / JK: kullanicinin kendi figuru (ilk 12 parca ayni, + beyaz yuz)
+        A += [n, n]
+    dr.items.append(Instance(no, tip, A, *P["hip"], dr.cam.f / 6000 * olc, bytes(col) + b"\xff" if tip == 1 else b"\0\0\0\0", 0))
 
 
 def silah(dr, tur, p, d):

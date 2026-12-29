@@ -410,3 +410,13 @@ Kurallar:
   - Teknik: `Instance.transparency` 0 opak, 255 gorunmez. `Cz2.fig_(..., tr=)` ve `pk(..., tr=)` hazir. Yumusak: son 4-6 karede 0 -> 255 `smooth` ile.
 - Kalabalik sahneler arasina bol bol yalniz ikili sahne koy (KJ-JK, MKR-I.G, siyah-beyaz).
 - Guc siralamasi tahmin edilmez: `ders/GUCLER.md` (kullanicinin form cevabi) esas alinir.
+
+## Iki tarz: hangisi ne zaman (kullanicinin kurali)
+- **Kullanici "benim tarzimda" derse:** kendi AG_VS_MKR.piv dosyasindaki gibi yap.
+  - Az poz, aralari tween ile (kare basina 1-10); pozlar uzun durur, hareket sade.
+  - Buyuk figur (olcek 1.45), 854x480, 18 fps, duz beyaz zemin, zemin cizgisi yok, sabit kamera.
+  - Yuzde beyaz isim etiketi; konusma "AD:" + satirlar, Arial, asagidan yukari yavas kayar.
+  - Dash: saydam yatay 'cubuh' cizgileri; gecis aninda tek siyah kare, beyaz siluet; sonra kayarak diz ustu inis ve sonen hiz cizgileri.
+  - Aura, pencere, parcacik, sallanti yok (kendisi kullanmadi).
+- **Demezse:** AG vs MKR filminin tarziyla devam (ders/AG_vs_MKR.md): akici dovus, kesmeler, sade efektler, ciddi.
+- Ikisinde de: kafada etiketten baska isaret yok, garip / asiri hizli hareket yok.

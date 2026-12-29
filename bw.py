@@ -25,7 +25,7 @@ CH = ("x", "h", "lean", "chest", "neck", "rh", "lh", "rf", "lf", "ra", "la", "pi
 W0 = 716 if _AG else 712                                                       # zeminin ekrandaki y'si
 
 
-FPS_ = 18 if _AG else 15                                                      # hikaye zamani: Sahne.hiz birim/sn (dovus 28, sakin sahne 22)
+FPS_ = 18 if _AG else int(__import__("os").environ.get("FILM_FPS", 15))                                                      # hikaye zamani: Sahne.hiz birim/sn (dovus 28, sakin sahne 22)
 
 
 class Kisi(Er):

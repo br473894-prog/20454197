@@ -2,7 +2,7 @@
 Arial yazi figurleri, 'cubuh' cizgileriyle dash. Cizim 1281x720'de yapilir, kayitta 2/3'e iner (cekimde s=2.175 -> figur olcegi 1.45)."""
 import os
 
-os.environ["AG"] = "1"
+os.environ.setdefault("AG", "1")                                 # Fire man filmi AG="" verir: 1080x720
 import copy  # noqa: E402
 import math  # noqa: E402
 import random  # noqa: E402
@@ -13,6 +13,7 @@ from an2 import *  # noqa: E402,F401,F403
 from an2 import Grup2, SUI  # noqa: E402
 from yazi_figur import olc, yazi_figur  # noqa: E402
 
+OL = 1.5 if os.environ["AG"] else 1.0
 KAYNAK = os.environ.get("AG_KAYNAK", "/root/.claude/uploads/6a7e1c5d-c56f-5c9d-8a83-ea1fb174886e/7632be6c-AG_VS_MKR.piv")
 BORDO, KIR, SARI_ = (0x37, 0x16, 0x19), (0xC8, 0x14, 0x14), (0xB4, 0xB4, 0x10)
 ESKI, MAVI, KOYU_ = 4, 5, 6                                    # zeminler: 2 siyah, 3 beyaz, 4 ani (krem), 5 mavi ekran, 6 kirmizi ekran
@@ -353,7 +354,7 @@ class Ag(Grup2):
         fr, h = super().son(end)
         for f in fr:
             for o in f.instances:
-                o.x, o.y, o.scale = o.x / 1.5, o.y / 1.5, o.scale / 1.5
+                o.x, o.y, o.scale = o.x / OL, o.y / OL, o.scale / OL
         return fr, h
 
 

@@ -417,6 +417,6 @@ Kurallar:
   - Buyuk figur (olcek 1.45), 854x480, 18 fps, duz beyaz zemin, zemin cizgisi yok, sabit kamera.
   - Yuzde beyaz isim etiketi; konusma "AD:" + satirlar, Arial, asagidan yukari yavas kayar.
   - Dash: saydam yatay 'cubuh' cizgileri; gecis aninda tek siyah kare, beyaz siluet; sonra kayarak diz ustu inis ve sonen hiz cizgileri.
-  - Aura, pencere, parcacik, sallanti yok (kendisi kullanmadi).
+  - Bu dosyada aura, pencere, parcacik, sallanti yok. Dovuste zamanlama icin yukaridaki KJ vs JK olculeri gecerli (kare kare, poz -> 2-3 karede yeni poz -> bekletme); orada aura / impact kullaniyor.
 - **Demezse:** AG vs MKR filminin tarziyla devam (ders/AG_vs_MKR.md): akici dovus, kesmeler, sade efektler, ciddi.
 - Ikisinde de: kafada etiketten baska isaret yok, garip / asiri hizli hareket yok.

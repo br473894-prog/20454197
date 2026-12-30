@@ -18,7 +18,7 @@ Any recent Chrome, Edge, Firefox or Safari will do, on a computer, tablet or pho
 | Pick a wash program | Click, or `1` `2` `3` | Tap |
 | Catalogue, menu, mute | `B`, `Esc`, `M` | Buttons on screen |
 
-The game saves in your browser every night. The menu has a save code for moving a shop to another device.
+The game saves in your browser every night, and keeps a spare copy in case the first goes missing. The menu has a save code for moving a shop to another device.
 
 ## The job
 
@@ -29,6 +29,8 @@ The game saves in your browser every night. The menu has a save code for moving 
 5. Hand it in before they lose patience.
 
 Good work in a row builds a streak, and a streak multiplies tips. Money goes on better machines, a sofa, a jukebox, a fish tank, a bigger shop, and people to help you run it. Regulars leave keepsakes with small powers if you look after them. Stray socks fill a drawer of 24 designs. Some dryers glow, and it's worth finding out why.
+
+When the fifteen days are over the shop stays open. Each morning deals one of 14 twists from a shuffled deck, such as a night shift, a foam party or three coach parties at once, and there are three big things to save up for: the building, MegaWash itself, and a statue of Aunt Dot.
 
 ## What's in here
 

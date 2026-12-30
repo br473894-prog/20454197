@@ -19,7 +19,7 @@ const Dream = {
   enter(it) { this.on = true; this.it = it; this.build(); this.reset(); this.keep = { fx: Fx.p, c: Fx.coins }; Fx.p = []; Fx.coins = []; Bus.emit('dream', 1); },
   leave() { this.on = false; Fx.p = this.keep.fx; Fx.coins = this.keep.c; R.envReset(); World.camSnap(); const it = this.it; if (it) { it.glow = 0; it.res = null; } Bus.emit('dream', 0); },
   reset() {
-    Object.assign(this, { mode: 'wait', t: 0, dist: 0, v: 0, a: 0, va: 0, cam: 0, h: 0, vh: 0, stun: 0, inv: 0, coins: 0, got: [], obj: [], next: 16, bx: 0, by: 0, king: 5.4, kv: 0, spin: 0, jb: 0, fall: 0, shake: 0, flash: 0, len: 0, k: {}, hits: 0, P: new Pose(), look: Game.look(), rg: RNG(Save.day * 131 + Save.tot.socks), hue: 0 }); this.P.bl = 2;
+    Object.assign(this, { mode: 'wait', fin: 0, t: 0, dist: 0, v: 0, a: 0, va: 0, cam: 0, h: 0, vh: 0, stun: 0, inv: 0, coins: 0, got: [], obj: [], next: 16, bx: 0, by: 0, king: 5.4, kv: 0, spin: 0, jb: 0, fall: 0, shake: 0, flash: 0, len: 0, k: {}, hits: 0, P: new Pose(), look: Game.look(), rg: RNG(Save.day * 131 + Save.tot.socks), hue: 0 }); this.P.bl = 2;
     const miss = rnd.shuffle(SOCKS.filter(s => !Save.socks[s.i] && s.i < 23)); if (!Save.socks[22]) { miss.sort((a, b) => (b.i === 22) - (a.i === 22)); } this.bag = miss.slice(0, 5).map(s => s.i); while (this.bag.length < 12) this.bag.push(rnd.int(0, 22)); this.bag = [...rnd.shuffle(this.bag.slice(0, 8)), ...this.bag.slice(8)];
   },
   go() { this.mode = 'run'; this.t = 0; this.kv = 7; Snd.sfx('whoosh'); },

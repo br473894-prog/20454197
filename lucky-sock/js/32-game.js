@@ -5,7 +5,7 @@ const CLOTH = ['#ef5a3c', '#2f86c9', '#ffc531', '#f7f1e3', '#e98aa9', '#3c9a78',
 const TEMPW = ['#a8d4ea', '#9fd2ee', '#bfe0c8', '#f2c9b0'];
 const newSave = () => ({
   v: 1, name: 'LUCKY SOCK', you: { hair: 'curly', hairc: '#7a4a28', skin: '#f0c39c', top: '#2f86c9', apron: '#ffc531', glasses: 0 }, day: 1, cash: 40, rep: 3, W: 10, items: FIRST_SHOP.map(o => ({ rot: 0, ...o })), stock: {}, up: {}, staff: {}, socks: Array(24).fill(0), hearts: {}, gifts: {},
-  floor: [0, 0], wall: [0, 0], own: { f: [0], w: [0] }, awn: 0, neon: 0, dirt: .85, debt: 0, friends: false, done: false, seen: {}, tot: { served: 0, earned: 0, stars5: 0, socks: 0, lost: 0, perfect: 0, lintlings: 0, pets: 0, days: 0 }, best: {}, hist: [],
+  big: {}, floor: [0, 0], wall: [0, 0], own: { f: [0], w: [0] }, awn: 0, neon: 0, dirt: .85, debt: 0, friends: false, done: false, seen: {}, tot: { served: 0, earned: 0, stars5: 0, socks: 0, lost: 0, perfect: 0, lintlings: 0, pets: 0, days: 0 }, best: {}, hist: [],
 });
 let Save = newSave();
 
@@ -16,7 +16,7 @@ const Game = {
   cap() { return 1 + this.up('bag'); },
   sockLv(k) { const p = SOCKP.find(q => q[1] === k); let n = 0; for (const v of Save.socks) if (v) n++; return p && n >= p[0]; },
   goldT() { return 3.6 + (this.sockLv('gold') ? .5 : 0) + this.up('bell') * 1.5 + (this.perk('toasty') ? 1 : 0); },
-  priceK() { return [1, 1.12, 1.25, 1.4][this.up('soap')] * (this.perk('price') ? 1.05 : 1) * (this.sockLv('luck') ? 1.1 : 1) * (.9 + Save.rep * .035) * (1 + (Save.day - 1) * .022); },
+  priceK() { return [1, 1.12, 1.25, 1.4][this.up('soap')] * (this.perk('price') ? 1.05 : 1) * (this.sockLv('luck') ? 1.1 : 1) * (.9 + Save.rep * .035) * (1 + (Save.day - 1) * .022) * (Save.big.mega ? 1.15 : 1); },
   streakK() { return 1 + min(this.streak, 10) * .1 * (this.up('punch') ? 1.5 : 1); },
   patienceK() { return 1 + Shop.vibeF * .11 + (this.perk('patience') ? .06 : 0) + (this.sockLv('calm') ? .05 : 0); },
 
@@ -88,7 +88,7 @@ const Game = {
   },
   settle(o, p) {
     const { s, why } = this.judge(o), K = p.cast ? CAST[p.cast] : null; o.stars = s; o.state = 'paid'; let pay = o.price * this.priceK() * (K && K.pay || 1) * (o.xl && this.perk('xl') ? 1.2 : 1) * (this.day.pay || 1); if (s <= 1) pay *= .5; if (o.rule === 'royal' && s < 5) pay = 0;
-    let tip = s >= 3 ? o.price * this.priceK() * [0, 0, 0, .08, .22, .42][s] * (.55 + p.pat * .6) * (1 + Shop.vibeF * .07) * (this.day.tip || 1) * (this.viv ? 1.4 : 1) * (this.hour > 17.5 && this.perk('night') ? 1.15 : 1) * (this.sockLv('tips') ? 1.05 : 1) : 0; const good = s >= 4; if (good) { this.streak++; } else if (s < 3) this.miss(); tip *= this.streakK(); pay = round(pay); tip = round(tip);
+    let tip = s >= 3 ? o.price * this.priceK() * [0, 0, 0, .08, .22, .42][s] * (.55 + p.pat * .6) * (1 + Shop.vibeF * .07) * (this.day.tip || 1) * (this.viv ? 1.4 : 1) * (this.hour > 17.5 && this.perk('night') ? 1.15 : 1) * (this.sockLv('tips') ? 1.05 : 1) * (Save.big.statue ? 1.1 : 1) : 0; const good = s >= 4; if (good) { this.streak++; } else if (s < 3) this.miss(); tip *= this.streakK(); pay = round(pay); tip = round(tip);
     if (this.d.streak === undefined || this.streak > this.d.streak) { this.d.streak = this.streak; Bus.emit('stat', 'streak', this.streak); } this.inc('served'); Save.tot.served++; if (s === 5) { this.inc('stars'); Save.tot.stars5++; } if (p.took && this.time - p.took < (this.d.quickN || 0) && !this.d.quick) { this.inc('quick'); } Save.rep = clamp(Save.rep + (s - Save.rep) * .055 * (this.viv ? 1.6 : 1), 1, 5); this.d.sum = (this.d.sum || 0) + s; this.earn(pay, p.x, 1.3, p.z, 'wash'); if (tip) { this.inc('tips', tip); this.earn(tip, p.x, 1.5, p.z, 'tips'); }
     if (K) { const h = Save.hearts[p.cast] || 0; if (s >= 4 && h < 2) { Save.hearts[p.cast] = h + 1; if (h + 1 === 2 && K.gift && !Save.gifts[p.cast]) { Save.gifts[p.cast] = 1; Save.stock[K.gift] = (Save.stock[K.gift] || 0) + 1; this.d.gifts = [...(this.d.gifts || []), K.gift]; Bus.emit('gift', p.cast, K.gift, p); } else Bus.emit('heart', p); } }
     Bus.emit('paid', o, p, pay, tip, s, why); this.drop(o); return s;

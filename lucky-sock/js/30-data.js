@@ -88,6 +88,14 @@ const STAFF = {
   fern: { n: 'Fern', job: 'Folds and presses', hire: 180, wage: 18, day: 8, look: 11, t: 'Trained in silence for twenty years. Mostly on fitted sheets.' },
   rosa: { n: 'Rosa', job: 'Runs the counter', hire: 200, wage: 20, day: 9, look: 'rosa', t: 'Knows every customer, and what they did last summer.' },
   gus: { n: 'Gus', job: 'Repairs, lint, mopping, quarters', hire: 140, wage: 15, day: 6, look: 15, t: 'Hits things with a wrench until they behave.' },
+  max: { n: 'Max Spindle', job: 'Keeps waiting customers happy', hire: 300, wage: 25, day: 16, look: 'max', needs: 'mega', t: 'Former chief executive. Learning people\u2019s names.' },
+};
+
+/* once the story is told there are bigger things to save up for */
+const BIG = {
+  deed: { n: 'Buy the building', p: 5000, t: 'Mr. Starch signs it over. No more rent, ever.', say: [['starch', 'The deed. Signed, stamped, and ironed. I ironed it myself.'], ['starch', 'I shall keep the pavement. And most of Thursday.'], ['dot', 'You OWN it, darling? The whole thing? Even the drip?']] },
+  mega: { n: 'Buy MegaWash', p: 12000, t: 'Its regulars become yours, so every wash pays 15% more. Somebody over there needs a job, too.', say: [['max', 'Sixty machines, and I never once knew anybody\u2019s name.'], ['max', 'So\u2026 are you hiring?'], ['pell', 'Give the boy a chance, dear. Somebody should.']] },
+  statue: { n: 'A statue of Aunt Dot', p: 18000, t: 'In bronze, on the pavement, holding a sock. Tips go up 10%.', say: [['dot', 'A STATUE? Darling. I\u2019m not dead. I\u2019m on a houseboat.'], ['dot', '\u2026Is that my good hat?'], ['lintking', 'pff. (She looks very warm.)']] },
 };
 
 const FLOORS = [
@@ -125,6 +133,7 @@ const LOOKS = [
   { skin: '#6b4129', hair: 'long', hairCol: '#23202a', acc: [['sunhat', '#f1dfb0']], body: 'dress', top: '#ffc531', top2: '#ffffff', pat: 4, eyes: EYE.lash },
 ].map(l => ({ ...D0, ...l }));
 Object.assign(LOOKS, {
+  statue: { ...LOOKS[17], skin: '#74b3a0', hairCol: '#619f8c', acc: [['gilthat', '#7dbca8']], hair: 'bob', top: '#74b3a0', top2: '#74b3a0', pat: 0, legs: '#619f8c', shoe: '#558f7e', eyes: EYE.blink, mouth: MOUTH.smile, blush: 0 },
   dot: { ...LOOKS[17], hairCol: '#d8dce2', acc: [['sunhat', '#f1dfb0'], ['glasses', '#d6452f']], hair: 'bob', mouth: MOUTH.grin },
   starch: { ...D0, skin: '#f0c39c', hair: 'bald', hairCol: '#8d939c', acc: [['tophat', '#2b303c'], ['mustache', '#8d939c'], ['glasses', '#e0b050']], body: 'coat', top: '#4a5060', top2: '#f4f1ea', pat: 6, legs: '#2b303c', shoe: '#14171f', mouth: MOUTH.frown, eyes: EYE.bored },
   max: { ...D0, skin: '#f0c39c', hair: 'swoop', hairCol: '#e0b464', acc: [['shades']], body: 'coat', top: '#5a2d9c', top2: '#6ff2e0', pat: 6, legs: '#3a1d6c', shoe: '#ffffff', mouth: MOUTH.grin },
@@ -134,7 +143,7 @@ Object.assign(LOOKS, {
   spinner: { ...D0, skin: '#e8ebf0', headMesh: 'robotHead', eyes: EYE.led, mouth: MOUTH.grill, body: 'robotBody', top: '#5a2d9c', legs: '#3a1d6c', shoe: '#23283a', armCol: '#8d959b', glove: '#5a2d9c', neck: .62, blush: 0 },
 });
 /* the player's wardrobe */
-const YOU = { hair: ['crop', 'bob', 'long', 'bun', 'afro', 'pony', 'spiky', 'curly', 'pigs', 'swoop', 'mohawk', 'bald'], skins: SKINS, hairc: HAIRCOL, tops: TOPS };
+const YOU = { hair: ['crop', 'bob', 'long', 'bun', 'afro', 'pony', 'spiky', 'curly', 'pigs', 'swoop', 'mohawk', 'bald'], skins: SKINS, hairc: [...HAIRCOL, '#ee8fb4', '#f3ecdc'], tops: TOPS };
 
 /* Regulars with stories. from = first day they may appear; gift = keepsake at two hearts. rule = how their laundry misbehaves. */
 const CAST = {
@@ -179,8 +188,10 @@ const DAYS = [
 ];
 /* endless weeks draw one of these each morning */
 const TWISTS = [
-  { t: 'An ordinary day', d: 'Nothing strange is planned. Suspicious.', w: 2 }, { t: 'Spaghetti festival', d: 'Twice the stains, bigger tips.', mix: { stain: .75 }, tip: 1.4 }, { t: 'Rainy day', d: 'Everyone is damp. Extra customers, extra puddles.', rain: 1, n: 1.15 }, { t: 'Full moon', d: 'Only the strange ones are out tonight.', odd: 1 },
+  { t: 'An ordinary day', d: 'Nothing strange is planned. Suspicious.' }, { t: 'Spaghetti festival', d: 'Twice the stains, bigger tips.', mix: { stain: .75 }, tip: 1.4 }, { t: 'Rainy day', d: 'Everyone is damp. Extra customers, extra puddles.', rain: 1, n: 1.15 }, { t: 'Full moon', d: 'Only the strange ones are out tonight.', odd: 1 },
   { t: 'Duvet day', d: 'XL loads all day long.', mix: { xl: .5 } }, { t: 'Job fair', d: 'Crisp shirts wanted. Many of them.', mix: { press: .65 } }, { t: 'Lint migration', d: 'Lintlings, everywhere, all at once.', ev: [[.15, 'lintlings'], [.35, 'lintlings'], [.55, 'lintlings'], [.75, 'lintlings']] }, { t: 'Coach party', d: 'Three buses. One of you.', ev: [[.15, 'bus'], [.45, 'bus'], [.75, 'bus']], n: .8 },
+  { t: 'Dodgy wiring', d: 'The lights have opinions today. Remember where the fuse box is.', ev: [[.18, 'blackout'], [.46, 'blackout'], [.74, 'blackout']], tip: 1.15 }, { t: 'Foam party', d: 'Somebody doubled the soap order. Mind your step.', ev: [[.14, 'suds'], [.36, 'suds'], [.58, 'suds'], [.8, 'suds']] }, { t: 'Inspection day', d: 'Inspector Crisp is coming. Twice. Look tidy.', ev: [[.2, 'inspector'], [.42, 'jam'], [.68, 'inspector']] },
+  { t: 'Gone viral', d: 'Viv posted about you last night. Everyone wants a look.', ev: [[.06, 'viv'], [.52, 'viv']], n: 1.15 }, { t: 'Express day', d: 'Everybody is in a hurry, and paying for it.', pay: 1.5, rush: 1.18 }, { t: 'Night shift', d: 'Open from dusk until late. The odd ones love it.', dark: 1, odd: 1, tip: 1.2 },
 ];
 
 const DARES = [
@@ -190,6 +201,7 @@ const DARES = [
 
 /* ── things people say ── */
 const CHAT = {
+  max: ['Synergy! I mean\u2026 good morning.', 'Can I get you a water? It\u2019s free. I checked.', 'At MegaWash we called you \u201Cunits\u201D.', 'That is a GREAT sock.', 'Your name is\u2026 wait. Don\u2019t tell me.', 'Nearly done! I actually asked.', 'I had a helicopter. This is better.', 'You have a kind face and a clean shirt.'],
   wait: ['I\u2019ve named my towel.', 'Is it me, or is that washer humming a waltz?', 'I only came in to get warm.', 'I like to watch the spin bit.', 'My jumper went in there a stranger.', 'Is that cat staff?', 'I wore my swimsuit under this.', 'I\u2019m down to my wedding shirt.', 'Forty minutes on the bus for this smell. Worth it.', 'I lost a sock here in 1994.', 'This beats my cellar.', 'I\u2019m told the cat is the manager.', 'If I fits, I spins.', 'The dryer winked at me.', 'I\u2019ve read this magazine. In school.', 'Hot towels are a human right.', 'You smell that? That\u2019s Tuesday.', 'My mother folds like that.', 'I separate by mood.', 'There\u2019s a sock behind there. I won\u2019t say where.'],
   slow: ['Tick tock, tumble dry.', 'I could have knitted a new one.', 'Is it a long queue or a short room?', 'I\u2019m growing out of those trousers.', 'Hello? I\u2019m ageing.', 'Do I need to push something?'], mad: ['MegaWash it is!', 'I\u2019ll wash it in the river!', 'Unbelievable. Un-spin-lievable.', 'My tights had more patience than you!'],
   love: ['It\u2019s still WARM!', 'Smells like being hugged.', 'Look at that crease!', 'I might cry on it.', 'Best day this shirt ever had.', 'Folded by angels!', 'I\u2019m telling my sister.'], ok: ['Lovely, thanks.', 'That\u2019s the one.', 'Cheers!', 'Good as Tuesday.'], bad: ['It fits my hamster now.', 'That was white.', 'Is it\u2026 supposed to be pink?', 'Well. It\u2019s wet and it\u2019s mine.'],

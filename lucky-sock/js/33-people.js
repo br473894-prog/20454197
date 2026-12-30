@@ -19,7 +19,7 @@ Object.assign(Game, {
   arriveSelf() { const p = this.person({ self: 1 }); p.o = { id: _uid++, tag: 0, col: rnd.pick(TAGC), cloth: rnd.shuffle(CLOTH).slice(0, 5), got: {}, p, rule: null, born: this.time, temp: 0, heat: 0 }; const l = this.makeLoad(p.o); l.at = { w: p }; p.carry.push(l); p.co = selfServe(p); return p; },
 
   stepPeople(dt) {
-    const hard = lerp(.66, 1.58, clamp((Save.day - 1) / 13)) / this.patienceK(), closing = this.phase === 'closing' ? .6 : 1, rosa = this.staff.some(s => s.key === 'rosa');
+    const hard = lerp(.66, 1.58, clamp((Save.day - 1) / 13)) * (this.day.rush || 1) / this.patienceK(), closing = this.phase === 'closing' ? .6 : 1, rosa = this.staff.some(s => s.key === 'rosa');
     for (const p of this.people) {
       if (p.st === 'queue' || p.st === 'wait') { const c = p.seat ? 1 / (ITEMS[p.seat.it.k].comfy || 1) * .82 : 1.12; const rate = p.st === 'queue' ? .0125 * (rosa ? .55 : 1) : .0066 * c; if (!this.tut) p.pat -= rate * hard * closing / p.tol * dt; if (p.pat <= 0 && !p.gone) { p.pat = 0; storm(p); } }
       const g = p.p; g.g.carry = p.carry.length && !p.noload || p.bundle ? 1 : 0; const m = p.pat; if (!p.fixed) { g.eyesNow = p.st === 'mad' ? EYE.angry : p.glad ? EYE.happy : m < .28 && (p.st === 'wait' || p.st === 'queue') ? EYE.angry : m < .5 && !p.cast ? EYE.bored : undefined; g.mouthNow = p.st === 'mad' ? MOUTH.shout : p.glad ? MOUTH.grin : m < .28 && p.st !== 'out' ? MOUTH.grit : m < .5 && !p.cast ? MOUTH.flat : undefined; }
@@ -112,6 +112,14 @@ const JOBS = {
     const G = Game; for (;;) {
       const l = w.carry[0]; if (l) { const s = shelfFree(); if (s) { yield* to(w, s); if (w.carry[0] === l) G.shelve(l, s); } else { yield* pause(.6); } continue; }
       if (G.front()) { const n = G.counter(); yield* to(w, n); yield* doing(w, .5); if (G.front()) { G.take(w); } continue; } const [cx, , cz] = Shop.pos(G.counter()); yield* idle(w, cx - .9, cz - .86, 0);
+    }
+  },
+  /* Max does the one thing his sixty machines never could: he talks to people */
+  *max(w) {
+    const G = Game, met = new Map(); for (;;) {
+      const c = G.people.filter(p => p.o && !p.self && !p.hidden && !p.call && !p.gone && (p.st === 'wait' || p.st === 'queue') && p.pat < .78 && (met.get(p) || 0) < 2).sort((a, b) => a.pat - b.pat)[0]; if (!c) { yield* idle(w, Shop.W * .5 - 2.6, -1.3, 0); continue; }
+      let at = null; for (const [dx, dz] of [[.75, .1], [-.75, .1], [.55, .6], [-.55, .6], [0, .8], [.6, -.55], [-.6, -.55]]) if (Shop.free(c.x + dx, c.z + dz, .16)) { at = [c.x + dx, c.z + dz]; break; } if (!at) { met.set(c, 2); continue; } w.go(at[0], at[1], atan2(c.x - at[0], c.z - at[1])); while (w.path) yield;
+      if (c.gone || c.call || dist2(w.x, w.z, c.x, c.z) > 2.2) { yield* pause(.4); met.set(c, (met.get(c) || 0) + 1); continue; } w.face = atan2(c.x - w.x, c.z - w.z); G.speak(w, rnd.pick(CHAT.max), 2.6); w.p.talk = 1.4; yield* pause(1.7); if (!c.gone && !c.call) { c.pat = min(1, c.pat + .2); Bus.emit('love', c); } met.set(c, (met.get(c) || 0) + 1); yield* pause(.8);
     }
   },
   *gus(w) {

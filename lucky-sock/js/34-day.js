@@ -1,10 +1,12 @@
 'use strict';
 /* ───────────────────────── A day at the laundromat: opening, trouble, closing, counting the till ───────────────────────── */
 Object.assign(Game, {
+  /* the twists come off a shuffled deck, so all of them turn up before any comes round again */
+  twistOf(n) { const L = TWISTS.length, i = n - DAYS.length, b = floor(i / L), deck = b => RNG(b * 131 + 17).shuffle([...TWISTS]), d = deck(b); if (b && d[0] === deck(b - 1)[L - 1]) [d[0], d[1]] = [d[1], d[0]]; return d[i % L]; },
   /* today's plan. After the story ends, every morning draws a new twist. */
   plan(n = Save.day) {
-    if (n < DAYS.length) return DAYS[n]; const r = RNG(n * 97 + 5), tw = r.weighted(TWISTS, t => t.w || 1), wk = n - 15, friday = n % 5 === 0, all = Object.keys(CAST), g = r.pick([{ k: 'served', n: 14 + min(wk, 12), t: 'Serve {n} customers' }, { k: 'stars', n: 8 + min(wk, 10), t: 'Finish {n} orders with 5 stars' }, { k: 'earned', n: 480 + wk * 25, t: 'Take ${n} at the till' }]);
-    return { t: tw.t, twist: tw, len: 210, n: round((20 + min(wk * .6, 14)) * (tw.n || 1)), self: 8, mix: { label: 1, stain: .25, heat: .6, press: .22, xl: .14, ...tw.mix }, tip: tw.tip, pay: 1 + min(wk, 40) * .012, goal: { ...g, t: g.t.replace('{n}', g.n) }, cast: tw.odd ? r.shuffle(all).slice(0, 8) : r.shuffle(all).slice(0, 3), odd: tw.odd, rain: tw.rain, ev: tw.ev || r.shuffle([[.4, 'glow'], [.2, 'lintlings'], [.38, 'jam'], [.5, 'bus'], [.62, 'suds'], [.72, 'inspector'], [.8, 'blackout'], [.3, 'viv']]).slice(0, 3).sort((a, b) => a[0] - b[0]), rent: friday ? 900 + wk * 45 : 0, mega: 1, endless: 1 };
+    if (n < DAYS.length) return DAYS[n]; const r = RNG(n * 97 + 5), tw = this.twistOf(n), wk = n - 15, slow = floor(wk / 3), friday = n % 5 === 0, all = Object.keys(CAST), g = r.pick([{ k: 'served', n: 14 + min(slow, 8), t: 'Serve {n} customers' }, { k: 'stars', n: 9 + min(slow, 9), t: 'Finish {n} orders with 5 stars' }, { k: 'earned', n: 900 + min(wk, 80) * 30, t: 'Take ${n} at the till' }, { k: 'tips', n: 260 + min(wk, 80) * 9, t: 'Earn ${n} in tips' }, { k: 'toasty', n: 9 + min(slow, 7), t: 'Catch {n} golden windows' }]);
+    return { t: tw.t, twist: tw, len: 210, n: round((20 + min(wk * .6, 14)) * (tw.n || 1)), self: 8, mix: { label: 1, stain: .25, heat: .6, press: .22, xl: .14, ...tw.mix }, tip: tw.tip, pay: (1 + min(wk, 40) * .012) * (tw.pay || 1), rush: tw.rush, dark: tw.dark, goal: { ...g, t: g.t.replace('{n}', g.n) }, cast: tw.odd ? r.shuffle(all).slice(0, 8) : r.shuffle(all).slice(0, 3), odd: tw.odd, rain: tw.rain, ev: tw.ev || r.shuffle([[.4, 'glow'], [.2, 'lintlings'], [.38, 'jam'], [.5, 'bus'], [.62, 'suds'], [.72, 'inspector'], [.8, 'blackout'], [.3, 'viv']]).slice(0, 3).sort((a, b) => a[0] - b[0]), rent: friday && !Save.big.deed ? 900 + wk * 45 : 0, mega: !Save.big.mega, endless: 1 };
   },
   dares() { const n = Save.day, r = RNG(n * 31 + 7), tier = n < 5 ? 0 : n < 11 ? 1 : 2; return r.shuffle(DARES.filter(d => (d.from || 1) <= n && !(n === 1 && d.k === 'toasty'))).slice(0, 2).map(d => ({ k: d.k, n: d.n[tier], t: d.t.replace('{n}', d.n[tier]), pay: d.pay * (tier + 1), inv: d.inv, done: false })); },
 
@@ -17,7 +19,7 @@ Object.assign(Game, {
   reset() { this.people = []; this.queue = []; this.orders = []; this.loads = []; this.puddles = []; this.foam = []; this.lings = []; this.bots = []; this.foamer = null; this.viv = null; this.power = 1; World.power = 1; this.streak = 0; this.coffee = 0; this.tut = null; this.mega = 0; this.slow = this.slowTo = 1; this.time = 0; for (const it of Shop.items) { it.user = it.res = null; it.tray = null; it.glow = 0; if (it.slots) it.slots.fill(null); if (it.sit) it.sit.fill(null); } },
 
   prep() {
-    this.build(); this.reset(); this.phase = 'prep'; this.day = this.plan(); this.d = { dares: this.dares(), quickN: 0, streak: 0, cash0: Save.cash }; for (const q of this.d.dares) if (q.k === 'quick') this.d.quickN = q.n; if (this.day.gives && !Save.seen['g' + Save.day]) { Save.seen['g' + Save.day] = 1; for (const k of this.day.gives) Save.stock[k] = (Save.stock[k] || 0) + 1; } this.spawnPlayer(); this.spawnCat(); this.spawnStaff(); this.hour = 8.4; World.rain = this.day.rain ? .5 : 0; World.mega = !!this.day.mega || Save.day > 6; Bus.emit('prep');
+    this.build(); this.reset(); this.phase = 'prep'; this.day = this.plan(); this.d = { dares: this.dares(), quickN: 0, streak: 0, cash0: Save.cash }; for (const q of this.d.dares) if (q.k === 'quick') this.d.quickN = q.n; if (this.day.gives && !Save.seen['g' + Save.day]) { Save.seen['g' + Save.day] = 1; for (const k of this.day.gives) Save.stock[k] = (Save.stock[k] || 0) + 1; } this.spawnPlayer(); this.spawnCat(); this.spawnStaff(); this.hour = this.day.dark ? 18.1 : 8.4; World.rain = this.day.rain ? .5 : 0; World.mega = (!!this.day.mega || Save.day > 6) && !Save.big.mega; Bus.emit('prep');
   },
   open() {
     if (this.phase !== 'prep') return; const D = this.day, n1 = Save.day === 1, n = n1 ? D.n : round(D.n * (.79 + .07 * Save.rep) * [1, 1.15, 1.3][this.up('flyer')]); this.phase = 'open'; this.time = 0; this.d.cash0 = Save.cash; const L = D.len, S = [], night = [], early = []; for (const k of D.cast || []) (CAST[k].night ? night : early).push(k);
@@ -46,7 +48,7 @@ Object.assign(Game, {
   step(dt) {
     this.slow = damp(this.slow, this.slowTo, 14, dt); const open = this.phase === 'open' || this.phase === 'closing', wdt = dt * this.slow; this.tick += wdt;
     if (open) {
-      if (!this.tut) this.time += wdt; const u = clamp(this.time / this.day.len); this.hour = this.phase === 'open' ? lerp(8.6, 20.3, u) : min(21, this.hour + wdt * .01);
+      if (!this.tut) this.time += wdt; const u = clamp(this.time / this.day.len); this.hour = this.phase === 'open' ? (this.day.dark ? lerp(18.2, 23.2, u) : lerp(8.6, 20.3, u)) : min(this.day.dark ? 23.6 : 21, this.hour + wdt * .01);
       if (this.phase === 'open') { while (this.sched.length && this.sched[0].t <= this.time) { const e = this.sched.shift(); if (e.k === 'c') this.arrive(e.cast ? { cast: e.cast } : {}); else if (e.k === 's') { if (Shop.items.some(i => i.I.coin && i.I.kind === 'washer')) this.arriveSelf(); } else this.event(e.k); } if (this.day.final) this.mega = floor(15.4 * pow(u, 1.12)); if (this.time >= this.day.len) { this.phase = 'closing'; this.shut = 0; Bus.emit('closing'); } }
       else { this.shut += wdt; if (!this.people.some(p => p.o || p.st === 'visit') || this.shut > 95) this.finish(); }
       this.stepPeople(wdt); this.stepStaff(wdt);
@@ -68,13 +70,20 @@ Object.assign(Game, {
 });
 
 /* ── saving ── */
+/* a second copy of the save, in the browser's own database, for the day the first goes missing */
+const Spare = {
+  open() { return this.db ||= new Promise(ok => { try { const r = indexedDB.open('lucky-sock', 1); r.onupgradeneeded = () => r.result.createObjectStore('shop'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }); },
+  async put(s) { const db = await this.open(); try { if (db) db.transaction('shop', 'readwrite').objectStore('shop').put(s, 'save'); } catch (e) { } },
+  async get() { const db = await this.open(); return db ? new Promise(ok => { try { const q = db.transaction('shop').objectStore('shop').get('save'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } }) : null; },
+};
 const Store = {
   K: 'lucky-sock-v1', mem: null,
   read() { try { const s = localStorage.getItem(this.K); return s ? JSON.parse(s) : this.mem; } catch (e) { return this.mem; } },
   save() { Save.at = Date.now(); const o = JSON.parse(JSON.stringify(Save)); Cloud.push(o); return this.put(o); },
-  put(o) { this.mem = o; try { localStorage.setItem(this.K, JSON.stringify(o)); return true; } catch (e) { return false; } },
+  put(o) { this.mem = o; const s = JSON.stringify(o); Spare.put(s); try { localStorage.setItem(this.K, s); return true; } catch (e) { return false; } },
+  /* nothing saved here? look for the spare before showing the title */
+  async mend() { if (this.read()) return; const s = await Promise.race([Spare.get(), wait(900)]); try { const o = s && JSON.parse(s); if (o && o.v && o.items) this.put(o); } catch (e) { } },
   load(o) { const b = newSave(); Save = { ...b, ...o, you: { ...b.you, ...o.you }, tot: { ...b.tot, ...o.tot }, own: { ...b.own, ...o.own } }; Save.items = (o.items || b.items).filter(i => ITEMS[i.k]); return Save; },
-  clear() { this.mem = null; try { localStorage.removeItem(this.K); } catch (e) { } },
   code() { return btoa(unescape(encodeURIComponent(JSON.stringify(Save)))); },
   uncode(s) { try { const o = JSON.parse(decodeURIComponent(escape(atob(s.trim())))); return o && o.v && o.items ? o : null; } catch (e) { return null; } },
 };

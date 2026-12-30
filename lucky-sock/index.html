@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lucky Sock Laundromat</title>
+<meta name="claude:search" content="A 3D laundromat game that runs in the browser. You inherit a tired coin laundry from Aunt Dot and wash, dry and fold for a street full of odd customers, then buy better washers, hire a crew and take on the chain across the road. It looks like a toy diorama with a neon shop sign. Also known as Lucky Sock, the laundry game, laundry tycoon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d2433">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The Lucky Sock laundromat. Click or tap things to use them, or move with the arrow keys and press E."></canvas>
+<div id="world" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="till" class="plate">
+    <div class="cash"><i class="ico coin"></i><b id="cash">$0</b></div>
+    <div class="rep" id="rep" role="img" aria-label="Rating"><span class="st"><i></i></span><b id="repn">3.0</b></div>
+  </div>
+  <button id="goals" class="tag" aria-label="Today's jobs"></button>
+  <div id="streak" hidden></div>
+  <div id="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#fbf7ec"/><circle cx="60" cy="60" r="57" fill="none" stroke="#cfc4a8" stroke-width="2"/><g id="dial-seg"></g><circle cx="60" cy="60" r="35" fill="#fffdf6" stroke="#e2d8bf" stroke-width="1.5"/><g id="dial-hand"><path d="M60 10 l6 13 h-12z" fill="#1d2433"/></g></svg><div class="d"><span id="dow">Mon</span><b id="dayn">1</b></div></div>
+  <div id="versus" hidden></div>
+  <button id="menu-b" class="round" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <div id="tip" role="status" hidden></div>
+  <div id="tix"></div>
+  <div id="prep" hidden>
+    <button class="btn" id="b-shop"><i class="ico basket"></i><span>Catalogue</span></button>
+    <button class="btn" id="b-sock"><i class="ico sock"></i><span>Sock drawer</span></button>
+    <button class="btn go" id="b-open"><span>Flip the sign</span></button>
+  </div>
+</div>
+
+<div id="shop" hidden></div>
+<div id="place" hidden></div>
+<div id="prog" hidden role="dialog" aria-label="Choose a program"></div>
+<div id="mini" hidden><canvas id="mini-c"></canvas><button id="mini-x" class="round sm" aria-label="Leave it for now">×</button></div>
+<div id="talk" hidden role="dialog" aria-live="polite"></div>
+<div id="veil" hidden></div>
+<div id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div id="title" hidden></div>
+<div id="load"><div class="drum"><i></i></div><p id="load-t">Filling the drum…</p></div>
+
+<script src="js/00-util.js"></script>
+<script src="js/10-shaders.js"></script>
+<script src="js/11-geo.js"></script>
+<script src="js/12-render.js"></script>
+<script src="js/13-textures.js"></script>
+<script src="js/14-atlas.js"></script>
+<script src="js/15-icons.js"></script>
+<script src="js/20-machines.js"></script>
+<script src="js/21-drum.js"></script>
+<script src="js/22-people.js"></script>
+<script src="js/23-draw-people.js"></script>
+<script src="js/24-neon.js"></script>
+<script src="js/25-furniture.js"></script>
+<script src="js/26-street.js"></script>
+<script src="js/27-world.js"></script>
+<script src="js/30-data.js"></script>
+<script src="js/31-shop.js"></script>
+<script src="js/32-game.js"></script>
+<script src="js/33-people.js"></script>
+<script src="js/34-day.js"></script>
+<script src="js/35-mini.js"></script>
+<script src="js/36-arcade.js"></script>
+<script src="js/37-dream.js"></script>
+<script src="js/40-view.js"></script>
+<script src="js/45-audio.js"></script>
+<script src="js/50-ui.js"></script>
+<script src="js/52-build.js"></script>
+<script src="js/55-input.js"></script>
+<script src="js/60-main.js"></script>
+</body>
+</html>

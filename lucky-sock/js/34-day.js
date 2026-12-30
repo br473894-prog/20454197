@@ -71,7 +71,8 @@ Object.assign(Game, {
 const Store = {
   K: 'lucky-sock-v1', mem: null,
   read() { try { const s = localStorage.getItem(this.K); return s ? JSON.parse(s) : this.mem; } catch (e) { return this.mem; } },
-  save() { const o = JSON.parse(JSON.stringify(Save)); this.mem = o; try { localStorage.setItem(this.K, JSON.stringify(o)); return true; } catch (e) { return false; } },
+  save() { Save.at = Date.now(); const o = JSON.parse(JSON.stringify(Save)); Cloud.push(o); return this.put(o); },
+  put(o) { this.mem = o; try { localStorage.setItem(this.K, JSON.stringify(o)); return true; } catch (e) { return false; } },
   load(o) { const b = newSave(); Save = { ...b, ...o, you: { ...b.you, ...o.you }, tot: { ...b.tot, ...o.tot }, own: { ...b.own, ...o.own } }; Save.items = (o.items || b.items).filter(i => ITEMS[i.k]); return Save; },
   clear() { this.mem = null; try { localStorage.removeItem(this.K); } catch (e) { } },
   code() { return btoa(unescape(encodeURIComponent(JSON.stringify(Save)))); },

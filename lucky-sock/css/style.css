@@ -36,7 +36,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 
 /* ── heads-up ── */
 #till { position: absolute; left: calc(14px + var(--sal)); top: calc(14px + var(--sat)); padding: 8px 16px 9px 10px; min-width: 150px; }
-.cash { display: flex; align-items: center; gap: 7px; font: 700 31px/1 var(--ui); letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .cash .ico { width: 34px; height: 34px; } .cash.up b { animation: pop .25s; } .cash.dn b { color: var(--tomato); }
+.cash { display: flex; align-items: center; gap: 7px; font: 700 31px/1 var(--ui); letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .cash .ico { width: 34px; height: 34px; } .cash.gain b { animation: pop .25s; } .cash.dn b { color: var(--tomato); }
 .rep { display: flex; align-items: center; gap: 7px; margin: 3px 0 0 4px; font-weight: 700; font-size: 14px; color: var(--ink2); }
 .st { position: relative; width: 92px; height: 18px; --s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 14.8l-5.3 2.9 1.1-6L1.4 7.5l6-.8z'/%3E%3C/svg%3E"); -webkit-mask: var(--s) 0 0/18.4px 18px repeat-x; mask: var(--s) 0 0/18.4px 18px repeat-x; background: #dccfad; display: inline-block; overflow: hidden; } .st i { position: absolute; inset: 0 auto 0 0; width: 60%; background: #f0a818; transition: width .5s; }
 .tag { position: absolute; left: calc(14px + var(--sal)); top: calc(100px + var(--sat)); max-width: 262px; text-align: left; padding: 9px 14px 10px 26px; background: #fffaf0; border-radius: 4px 12px 12px 4px; box-shadow: 0 0 0 1px #e6dcc2, 0 4px 12px rgba(20, 24, 40, .22); font-size: 15px; line-height: 1.25; }
@@ -127,3 +127,5 @@ body.building #tip { display: none; }
 }
 @media (max-height: 470px) { #dial { width: 68px; height: 68px; } #dial b { font-size: 17px; } .tag { top: calc(84px + var(--sat)); } .tag ul { display: none; } .tk { height: 80px; } .tk .n { height: 29px; line-height: 29px; } .tk::after { top: 28px; } .tk .s { padding-top: 5px; } .tk .s i { width: 21px; height: 21px; } #tip { top: calc(78px + var(--sat)); } #mini { width: min(390px, calc((100vh - 20px) * 1.18)); } #prep .btn { min-height: 46px; } #title .bar { gap: 9px; bottom: 10px; } #title .btn.go { min-height: 54px; font-size: 23px; } #talk { min-height: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } .drum i { animation-duration: 3s !important; } #credits div { animation-duration: 40s !important; } #daycard { animation-duration: 2s !important; } }
+/* on claude.ai the page draws its own Share button */
+claude-share { --claude-height: 44px; --claude-radius: 13px; --claude-background: #fffdf6; --claude-color: var(--ink); --claude-font-family: "National Park", sans-serif; align-self: center; } claude-share:not(:defined) { display: none; }
